@@ -336,7 +336,9 @@
   --text-3: #8b8b93;
   --accent: #f5b800;
   --accent-strong: #ffc933;
-  --accent-soft: #2a2410;
+  /* preto neutro, sem puxar para o amarelo: misturado, o amarelo escuro
+     virava marrom no item selecionado e nos ícones (pedido do dono) */
+  --accent-soft: #26262a;
   --accent-contrast: #111111;
   --danger: #f28b82;
   --success: #81c995;
