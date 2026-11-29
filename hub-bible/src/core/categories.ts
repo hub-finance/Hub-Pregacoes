@@ -19,6 +19,7 @@ export const HIGHLIGHT_CATEGORIES: HighlightCategory[] = [
   { id: 'graca', label: 'Graça', color: 'var(--hl-graca)' },
   { id: 'amor', label: 'Amor', color: 'var(--hl-amor)' },
   { id: 'ministerio', label: 'Ministério', color: 'var(--hl-ministerio)' },
+  { id: 'creme', label: 'Creme', color: 'var(--hl-creme)' },
 ];
 
 /** Categorias da Biblioteca Ministerial (seção 15 da especificação). */
@@ -58,6 +59,18 @@ export const CONTENT_CATEGORIES = [
 
 export function categoryColor(id: string): string {
   return HIGHLIGHT_CATEGORIES.find((c) => c.id === id)?.color ?? 'var(--hl-custom)';
+}
+
+/**
+ * As variáveis de estilo de um versículo grifado. O Creme (pedido do dono, o
+ * creme das mensagens em HTML) pinta mais forte que os outros: a 26%, como
+ * os demais, ficaria quase igual à Graça. `--hl-creme-mix` volta a ser fraco
+ * nos temas escuros, para a letra clara continuar legível.
+ */
+export function highlightVars(id: string): Record<string, string> {
+  return id === 'creme'
+    ? { '--hl-color': categoryColor(id), '--hl-mix': 'var(--hl-creme-mix)' }
+    : { '--hl-color': categoryColor(id) };
 }
 
 export function categoryLabel(id: string): string {

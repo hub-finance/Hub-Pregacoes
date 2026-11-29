@@ -28,7 +28,7 @@ import { getBook, getChapter, getChapterPericopes,
 import { getChapterCrossRefs } from '../../core/bible/reference-data';
 import { verseWords } from '../../core/bible/mybible';
 import type { StrongTag } from '../../core/db/types';
-import { categoryColor } from '../../core/categories';
+import { categoryColor, highlightVars } from '../../core/categories';
 import { listChapterHighlights, setHighlight } from '../../core/data/highlights';
 import { addFavorite, findFavoriteFor, removeFavorite } from '../../core/data/favorites';
 import { createNote } from '../../core/data/notes';
@@ -587,7 +587,7 @@ export default function BiblePage() {
                 <div
                   key={verse}
                   className="compare-row"
-                  style={category ? ({ '--hl-color': categoryColor(category) } as React.CSSProperties) : undefined}
+                  style={category ? (highlightVars(category) as React.CSSProperties) : undefined}
                 >
                   <div
                     className={`compare-cell${category ? ' highlighted' : ''}`}
@@ -662,7 +662,7 @@ export default function BiblePage() {
                 <span
                   id={`v-${verse}`}
                   className={classes}
-                  style={category ? ({ '--hl-color': categoryColor(category) } as React.CSSProperties) : undefined}
+                  style={category ? (highlightVars(category) as React.CSSProperties) : undefined}
                   onClick={() => handleVerseTap(verse)}
                   role="button"
                   tabIndex={0}

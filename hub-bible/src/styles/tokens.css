@@ -423,5 +423,12 @@
   --hl-graca: #d6a75c;
   --hl-amor: #ef5f5f;
   --hl-ministerio: #58b6c9;
+  --hl-creme: #e6cf9c;
+  --hl-creme-mix: 70%;
   --hl-custom: #9aa0a6;
+}
+/* fundo escuro: o creme forte apagaria a letra clara */
+:root[data-theme='preto'],
+:root[data-theme='amarelo'] {
+  --hl-creme-mix: 30%;
 }

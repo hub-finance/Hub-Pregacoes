@@ -112,7 +112,7 @@ export const TOPICS: Topic[] = [
     icon: 'highlighter',
     title: 'Marcações, favoritos e anotações',
     steps: [
-      'Marcações são grifos coloridos por tema: Promessas, Fé, Cura, Liderança e outros. Você pode criar categorias suas em Configurações.',
+      'Marcações são grifos coloridos por tema: Promessas, Fé, Cura, Liderança, Creme e outros. Você pode criar categorias suas em Configurações.',
       'Favoritos guardam o versículo com categoria e uma observação sua.',
       'Ao compartilhar um versículo como imagem, escolha a cor do fundo logo abaixo da prévia: Noite, Papel, Sépia, Azul, Oliveira, Púrpura ou Vinho. A escolha fica guardada para as próximas.',
       'Anotações podem nascer de um versículo ou ser livres, e ficam ligadas ao texto para sempre.',

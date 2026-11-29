@@ -53,8 +53,8 @@ node scripts/generate-icons.mjs   # regenera os ícones do PWA
 
 ### Ministério
 - **Favoritos** com categoria, observação, filtro e busca.
-- **Marcações** em 11 categorias (Promessas, Fé, Cura, Santidade, Espírito Santo, Liderança,
-  Família, Salvação, Graça, Amor, Ministério) + categorias personalizadas com cor própria.
+- **Marcações** em 12 categorias (Promessas, Fé, Cura, Santidade, Espírito Santo, Liderança,
+  Família, Salvação, Graça, Amor, Ministério, Creme) + categorias personalizadas com cor própria.
 - **Anotações** vinculadas a versículo, capítulo, livro, sermão, estudo ou devocional.
 - **Bloco de anotações flutuante** sobre a Bíblia — uma janela arrastável e redimensionável
   para escrever durante a pregação sem sair do capítulo. Salva sozinho, lembra a posição e

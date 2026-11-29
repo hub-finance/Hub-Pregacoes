@@ -33,6 +33,10 @@ const ENTRIES: WhatsNewEntry[] = [
         text: 'No documento do assistente, no fim: escolha "Mensagem por tópicos" ou "Apostila em página A4" e toque em "Gerar e abrir". Vai para Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com os versículos da sua Bíblia.',
       },
       {
+        title: 'Marca-texto Creme na Bíblia',
+        text: 'Toque no versículo e escolha a bolinha Creme: o mesmo creme das mensagens em HTML. Nos temas escuros ele fica mais suave, para a letra continuar legível.',
+      },
+      {
         title: 'Source Sans em tudo o que você baixa ou imprime',
         text: 'Os PDF de todos os modelos saem agora com a mesma letra da tela do app, a Source Sans. No Word, a mais parecida: Calibri.',
       },

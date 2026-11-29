@@ -39,7 +39,7 @@ O que falta, na ordem combinada:
    anotação, Gerador ou Rhema, que entram. Avaliar com o usuário se conversas
    e materiais devem entrar (materiais podem ser grandes).
 
-**Para a próxima atualização (pedido de 24/11):** marca-texto **Creme** na
+**✅ Feito em 29/11** (`highlightVars`, `--hl-creme` e `--hl-creme-mix`: 70% nos temas claros, 30% no Preto e no Preto e amarelo). Pedido original de 24/11: marca-texto **Creme** na
 Bíblia. O dono gostou do creme dourado das mensagens em HTML (`#f3e7c8`).
 Atenção: o marca-texto pinta a cor a 26% (`reader.css`, `.hl` com
 `color-mix`). Com `#f3e7c8` ele some no branco e no sépia. Usar um creme mais
