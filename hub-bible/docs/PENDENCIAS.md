@@ -48,7 +48,7 @@ temas claros, no Marinho (conteúdo branco), no Preto e no Preto e amarelo.
 Entra como categoria nova em `HIGHLIGHT_CATEGORIES` (`src/core/categories.ts`)
 e como token `--hl-creme` em `tokens.css`, com entrada em Novidades.
 
-**Para outro dia (pedido de 26/11): "Gerar em HTML" no assistente.** Quando
+**✅ Feito em 29/11 (antes era "para outro dia"): "Gerar em HTML" no assistente** — `src/core/ai/assistantHtml.ts`, modelo em `src/core/export/modelo-mensagem-topicos.html`. Pedido original: Quando
 o dono gostar de um estudo feito pelo assistente bíblico, ele toca num botão
 e o app monta o HTML pronto, em um de dois formatos:
 - **mensagem por tópicos**: o modelo do Gerador, com menu, "Próximo",

@@ -126,8 +126,9 @@ isolamento do usuário local) e a falha ao guardar. Os arquivos ficam em
 - **Sumário no Word:** os títulos aparecem em qualquer leitor; os números de
   página são calculados pelo leitor (o Word recalcula ao abrir e pede para
   atualizar os campos). O PDF já sai com os números definitivos.
-- **Fontes no Word:** o .docx indica Georgia e Calibri (as do Office); o PDF usa
-  Lora e Source Sans 3, embutidas. A aparência é próxima, não idêntica.
+- **Fonte oficial:** tudo o que se baixa ou imprime sai em Source Sans 3 (decisão
+  do dono, 29/11/2026). O PDF a leva embutida; o .docx indica Calibri, a mais
+  parecida entre as que acompanham o Office. A aparência é próxima, não idêntica.
 - **Tabelas** são escritas no texto, uma linha por linha da tabela, com as
   colunas separadas por `|`.
 - **Imagens:** só o logotipo da capa (PNG ou JPEG, até 2 MB). Os blocos do

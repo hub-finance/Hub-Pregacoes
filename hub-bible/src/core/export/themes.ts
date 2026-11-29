@@ -5,10 +5,13 @@
  * dos quadros. O texto é sempre o do autor; nenhum modelo acrescenta, tira ou
  * reordena conteúdo.
  *
- * As fontes: no PDF vão embutidas (Lora e Source Sans 3, licença OFL, em
- * `public/fonts/`), para que acentos e símbolos saiam iguais em qualquer
- * aparelho. No Word o arquivo indica Georgia e Calibri, que acompanham o
- * Office; embutir a fonte no .docx triplicaria o tamanho do arquivo.
+ * A fonte: o dono escolheu a Source Sans 3 (a mesma da tela do app) como a
+ * letra oficial de tudo o que se baixa ou imprime, por isso todos os modelos
+ * usam `sans`. No PDF ela vai embutida (licença OFL, em `public/fonts/`), e
+ * acentos e símbolos saem iguais em qualquer aparelho. No Word o arquivo
+ * indica Calibri, que acompanha o Office e é a mais parecida; embutir a fonte
+ * no .docx triplicaria o tamanho do arquivo. A Lora continua registrada para
+ * quem a escolher na leitura, mas os modelos não a usam mais.
  */
 
 export type FontKind = 'serif' | 'sans';
@@ -45,8 +48,8 @@ export const EXPORT_THEMES: ExportTheme[] = [
     id: 'classico',
     label: 'Clássico',
     description: 'Simples e formal, em preto, próprio para imprimir.',
-    body: 'serif',
-    headings: 'serif',
+    body: 'sans',
+    headings: 'sans',
     titleScale: 1.9,
     h1Scale: 1.3,
     h2Scale: 1.1,
@@ -67,8 +70,8 @@ export const EXPORT_THEMES: ExportTheme[] = [
     id: 'pastoral',
     label: 'Pastoral',
     description: 'Azul e dourado, para pregações, mensagens e devocionais.',
-    body: 'serif',
-    headings: 'serif',
+    body: 'sans',
+    headings: 'sans',
     titleScale: 1.85,
     h1Scale: 1.22,
     h2Scale: 1.08,
@@ -89,7 +92,7 @@ export const EXPORT_THEMES: ExportTheme[] = [
     id: 'academico',
     label: 'Acadêmico',
     description: 'Sóbrio e denso, para estudos aprofundados.',
-    body: 'serif',
+    body: 'sans',
     headings: 'sans',
     titleScale: 1.7,
     h1Scale: 1.2,

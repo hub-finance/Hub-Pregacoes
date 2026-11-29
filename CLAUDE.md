@@ -163,6 +163,9 @@ Use `npx tsc --noEmit -p .` to type-check. The `npm run typecheck` script runs
   repository and model output to be labelled `ai-comment`.
 - New business logic goes in `src/core/`, not in a component. Screens stay thin.
 - User-facing strings are Portuguese; keep the reverent, sober tone already used.
+- **Source Sans 3 is the official font for everything the user downloads or
+  prints** (owner's decision): every export theme uses `sans`. Lora stays only
+  as a reading choice on screen.
 - Accessibility is load-bearing: minimum 44px touch targets, visible focus
   states, `aria-label` on icon-only buttons, no horizontal scroll at any width.
 - Comments explain *why*, and only where the reason is not obvious from the code.

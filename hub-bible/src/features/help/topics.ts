@@ -284,6 +284,7 @@ export const TOPICS: Topic[] = [
       HAS_RHEMA
         ? 'O documento também segue para o Gerador (mensagem) ou para o Rhema (estudo), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.'
         : 'O documento também segue para o Gerador (mensagem), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.',
+      'Gerar em HTML, no fim do documento: escolha o formato — mensagem por tópicos (como no Gerador, com menu, "Próximo" e cronômetro) ou apostila em página A4 — e toque em "Gerar e abrir". Ela vai para Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados entram logo depois de onde são citados, com o texto da sua Bíblia. "Baixar HTML" guarda o arquivo para enviar.',
       'A letra das respostas e do documento se escolhe em "Letra", no alto da tela do assistente (ou em Configurações): as mesmas quatro opções da leitura, separadas dela.',
       'Dá para continuar a conversa: cada nova pergunta leva as respostas anteriores. As conversas ficam salvas no aparelho, em "Conversas". Para guardar de vez, use "Salvar como anotação" — a anotação entra no backup.',
       'As referências da resposta só viram toque quando existem de fato na sua tradução; o toque abre o versículo ao lado (tablet) ou embaixo (celular). Referência que não existe aparece como texto comum.',

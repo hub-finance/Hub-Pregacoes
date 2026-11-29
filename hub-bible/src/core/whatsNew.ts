@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-11-29-html-assistente',
+    title: 'Estudo do assistente em HTML e letra nova nos arquivos',
+    items: [
+      {
+        title: 'Gerar em HTML',
+        text: 'No documento do assistente, no fim: escolha "Mensagem por tópicos" ou "Apostila em página A4" e toque em "Gerar e abrir". Vai para Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com os versículos da sua Bíblia.',
+      },
+      {
+        title: 'Source Sans em tudo o que você baixa ou imprime',
+        text: 'Os PDF de todos os modelos saem agora com a mesma letra da tela do app, a Source Sans. No Word, a mais parecida: Calibri.',
+      },
+    ],
+  },
+  {
     id: '2026-11-26-estudos',
     title: 'Nova aba Estudos',
     items: [

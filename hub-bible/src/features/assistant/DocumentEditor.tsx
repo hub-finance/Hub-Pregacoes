@@ -16,6 +16,8 @@ import {
 import type { PreviewTarget } from '../bible/VersePreview';
 import { Markdown } from './Markdown';
 import { HAS_RHEMA } from '../../core/edition';
+import { SelectInput } from '../../components/ui';
+import { assistantHtmlFile, saveHtmlTo, type HtmlFormat, type HtmlTarget } from '../../core/ai/assistantHtml';
 
 interface Props {
   doc: AssistantDocument;
@@ -33,7 +35,7 @@ interface Props {
   onRef: (target: PreviewTarget, from: HTMLElement) => void;
 }
 
-type Busy = '' | 'pdf' | 'docx' | 'share' | 'study' | 'export';
+type Busy = '' | 'pdf' | 'docx' | 'share' | 'study' | 'export' | 'html' | 'html-file';
 
 /**
  * O documento montado da conversa: um texto só, corrido, que o pregador lê,
@@ -74,6 +76,23 @@ export function DocumentEditor({
     run('share', async () => {
       const { blob, filename } = await exportDocument(doc, messages, translation, 'pdf', author);
       notify(await shareExportFile(blob, filename));
+    });
+
+  const [htmlFormat, setHtmlFormat] = useState<HtmlFormat>('topicos');
+  // decisão do dono: vai para Estudos, a não ser que ele escolha outra aba
+  const [htmlTarget, setHtmlTarget] = useState<HtmlTarget>('estudos');
+  const htmlFile = () => assistantHtmlFile(doc, messages, translation, htmlFormat);
+
+  const generateHtml = () =>
+    run('html', async () => {
+      const file = await htmlFile();
+      navigate(await saveHtmlTo(htmlTarget, doc.title || file.name.replace(/\.html$/, ''), file));
+    });
+
+  const downloadHtml = () =>
+    run('html-file', async () => {
+      const file = await htmlFile();
+      notify(await deliverFile(file, file.name));
     });
 
   const revise = async () => {
@@ -224,6 +243,47 @@ export function DocumentEditor({
         <p className="small dim" style={{ margin: 0 }}>
           O arquivo sai só com o seu título e o seu texto.
         </p>
+      </div>
+
+      <div className="card assistant-doc-out">
+        <h2 className="section-title" style={{ margin: 0 }}>Gerar em HTML</h2>
+        <p className="small dim" style={{ margin: 0 }}>
+          Vira uma mensagem que abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado.
+          Os versículos marcados acima entram logo depois de onde são citados.
+        </p>
+        <div className="grid grid-2" style={{ gap: 'var(--sp-3)' }}>
+          <SelectInput
+            label="Formato"
+            value={htmlFormat}
+            onChange={(v) => setHtmlFormat(v as HtmlFormat)}
+            options={[
+              { value: 'topicos', label: 'Mensagem por tópicos (como no Gerador)' },
+              { value: 'a4', label: 'Apostila em página A4' },
+            ]}
+          />
+          <SelectInput
+            label="Guardar em"
+            value={htmlTarget}
+            onChange={(v) => setHtmlTarget(v as HtmlTarget)}
+            options={[
+              { value: 'estudos', label: 'Estudos' },
+              { value: 'sermoes', label: 'Gerador' },
+              ...(HAS_RHEMA
+                ? [{ value: 'rhema', label: 'Rhema' }, { value: 'escola', label: 'Escola de Ministros' }]
+                : []),
+            ]}
+          />
+        </div>
+        <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
+          <button className="btn btn-primary" disabled={!canExport} onClick={generateHtml}>
+            <Icon name="check" size={18} />
+            <span>{busy === 'html' ? 'Gerando…' : 'Gerar e abrir'}</span>
+          </button>
+          <button className="btn" disabled={!canExport} onClick={downloadHtml}>
+            <Icon name="download" size={18} />
+            <span>{busy === 'html-file' ? 'Gerando…' : 'Baixar HTML'}</span>
+          </button>
+        </div>
       </div>
     </section>
   );
