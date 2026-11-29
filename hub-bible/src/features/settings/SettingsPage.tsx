@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FONT_POINTS_MAX, FONT_POINTS_MIN, pointsToScale, scaleToPoints } from '../../core/settings/fontPoints';
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { TranslationManager } from './TranslationManager';
@@ -95,12 +96,12 @@ export default function SettingsPage() {
           />
           <RangeInput
             label="Tamanho da fonte"
-            value={Math.round(settings.fontScale * 100)}
-            min={80}
-            max={190}
-            step={5}
-            suffix="%"
-            onChange={(v) => update({ fontScale: v / 100 })}
+            value={scaleToPoints(settings.fontScale)}
+            min={FONT_POINTS_MIN}
+            max={FONT_POINTS_MAX}
+            step={1}
+            suffix=" pt"
+            onChange={(v) => update({ fontScale: pointsToScale(v) })}
           />
           <RangeInput
             label="Espaçamento entre linhas"
