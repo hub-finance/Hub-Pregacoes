@@ -88,7 +88,7 @@
   font-variant-numeric: tabular-nums;
 }
 .verse.highlighted {
-  background: color-mix(in srgb, var(--hl-color, var(--accent)) 26%, transparent);
+  background: color-mix(in srgb, var(--hl-color, var(--accent)) var(--hl-mix, 26%), transparent);
   box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--hl-color, var(--accent)) 18%, transparent);
 }
 .verse-mark {
@@ -608,7 +608,7 @@
 }
 /* as mesmas marcações do leitor: o que foi grifado lá aparece grifado aqui */
 .pane-verse.highlighted {
-  background: color-mix(in srgb, var(--hl-color, var(--accent)) 26%, transparent);
+  background: color-mix(in srgb, var(--hl-color, var(--accent)) var(--hl-mix, 26%), transparent);
 }
 .pane-verse.selected {
   background: color-mix(in srgb, var(--accent) 22%, transparent);

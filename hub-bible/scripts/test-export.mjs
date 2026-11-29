@@ -32,6 +32,7 @@ await build({
   define: {
     'import.meta.env': JSON.stringify({ BASE_URL: './', MODE: 'test', DEV: false, PROD: true }),
     __HUB_BUILD__: JSON.stringify('test'),
+    __HUB_EDITION__: JSON.stringify('completa'),
   },
 });
 

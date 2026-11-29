@@ -39,7 +39,7 @@ O que falta, na ordem combinada:
    anotação, Gerador ou Rhema, que entram. Avaliar com o usuário se conversas
    e materiais devem entrar (materiais podem ser grandes).
 
-**Para a próxima atualização (pedido de 24/11):** marca-texto **Creme** na
+**✅ Feito em 29/11** (`highlightVars`, `--hl-creme` e `--hl-creme-mix`: 70% nos temas claros, 30% no Preto e no Preto e amarelo). Pedido original de 24/11: marca-texto **Creme** na
 Bíblia. O dono gostou do creme dourado das mensagens em HTML (`#f3e7c8`).
 Atenção: o marca-texto pinta a cor a 26% (`reader.css`, `.hl` com
 `color-mix`). Com `#f3e7c8` ele some no branco e no sépia. Usar um creme mais
@@ -47,6 +47,28 @@ forte, perto de `#e9c987`, para que a 26% dê o creme visível, e conferir nos
 temas claros, no Marinho (conteúdo branco), no Preto e no Preto e amarelo.
 Entra como categoria nova em `HIGHLIGHT_CATEGORIES` (`src/core/categories.ts`)
 e como token `--hl-creme` em `tokens.css`, com entrada em Novidades.
+
+**✅ Feito em 29/11 (antes era "para outro dia"): "Gerar em HTML" no assistente** — `src/core/ai/assistantHtml.ts`, modelo em `src/core/export/modelo-mensagem-topicos.html`. Pedido original: Quando
+o dono gostar de um estudo feito pelo assistente bíblico, ele toca num botão
+e o app monta o HTML pronto, em um de dois formatos:
+- **mensagem por tópicos**: o modelo do Gerador, com menu, "Próximo",
+  marcar onde parou e cronômetro;
+- **apostila em página A4**: para o Rhema, a Escola e Estudos.
+
+**Destino (decisão do dono):** o HTML vai para **Estudos** por padrão. Só
+vai para outra aba (Gerador, Rhema ou Escola) quando ele escolher na hora.
+Abre no Modo Pregação ou no Modo Aula como qualquer HTML importado.
+
+Base: o modelo por tópicos lê o conteúdo de um bloco JSON
+(`script#mensagem`, com `titulo`, `abertura` e `topicos[].blocos` dos tipos
+`p`, `vs`, `h`, `b`, `q`, `fr`, `txt` e `decl`). Ver
+`docs/manual-mensagem-html/exemplo-mensagem.html` e
+`src/core/export/htmlMessage.ts`.
+
+Regras:
+- os versículos vêm da Bíblia do aparelho, nunca da IA;
+- o texto da IA continua marcado como comentário;
+- sem nome de livro, autor ou instituição no texto gerado.
 
 Pendências anteriores que continuam abertas:
 

@@ -8,7 +8,7 @@ import { VerseActionBar } from '../bible/VerseActionBar';
 import { useAsync } from '../../hooks';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { bookName } from '../../core/bible/canon';
-import { categoryColor } from '../../core/categories';
+import { highlightVars } from '../../core/categories';
 import { formatSelection, parseReference } from '../../core/bible/reference';
 import { getChapter, getMeta, loadCatalog } from '../../core/bible/repository';
 import { listChapterHighlights, setHighlight } from '../../core/data/highlights';
@@ -233,7 +233,7 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
               key={verse}
               className={classes}
               style={
-                category ? ({ '--hl-color': categoryColor(category) } as React.CSSProperties) : undefined
+                category ? (highlightVars(category) as React.CSSProperties) : undefined
               }
               onClick={() =>
                 setSelection((prev) =>
