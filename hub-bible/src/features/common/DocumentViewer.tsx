@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Sheet } from '../../components/Sheet';
+import { useSettings } from '../../core/settings/SettingsContext';
 import { Icon } from '../../components/Icon';
 import { downloadBlob } from '../../core/share/share';
 import { formatBytes } from '../../core/data/attachments';
@@ -129,6 +132,33 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfNote, setPdfNote] = useState('');
+  const navigate = useNavigate();
+  const { settings } = useSettings();
+  // a meta do Modo Pregação (Livre = 0): o cronômetro da mensagem abre nela
+  const minutes = settings.preachingMinutes ?? 0;
+  // PDF e Word viram mensagem em HTML (o texto é o do autor, sem IA)
+  const canHtml = attachment.format === 'pdf' || attachment.format === 'docx';
+  const [htmlOpen, setHtmlOpen] = useState(false);
+  const [htmlBusy, setHtmlBusy] = useState(false);
+  const [htmlError, setHtmlError] = useState('');
+  const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho'>('azul');
+  const makeHtml = async (format: 'topicos' | 'a4') => {
+    setHtmlBusy(true);
+    setHtmlError('');
+    try {
+      const { attachmentToHtmlFile, targetOf } = await import('../../core/export/fileToHtml');
+      const { saveHtmlTo } = await import('../../core/ai/assistantHtml');
+      const { target, title } = await targetOf(attachment);
+      const file = await attachmentToHtmlFile(attachment, format, title, htmlPalette);
+      const path = await saveHtmlTo(target, title || file.name.replace(/\.html$/, ''), file);
+      setHtmlOpen(false);
+      navigate(path);
+    } catch (err) {
+      setHtmlError(err instanceof Error ? err.message : 'Não foi possível transformar o arquivo.');
+    } finally {
+      setHtmlBusy(false);
+    }
+  };
 
   /** A mensagem em HTML vira PDF pelo app: funciona também no APK, onde o
       Android não imprime páginas da web. */
@@ -250,6 +280,14 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           // Pregação). Com os botões de letra da própria mensagem (#fsp/#fsm do
           // Modo Púlpito), usa eles; numa página comum, muda a letra da página.
           const bridge =
+            // título e tópicos do modelo Modo Púlpito crescem com a letra (--fs)
+            '<style>@media screen{html:has(#fsp) .kick{font-size:clamp(calc(var(--fs)*1.35),calc(var(--fs)*.9 + 2.4vw),calc(var(--fs)*2.1))}' +
+            'html:has(#fsp) h2{font-size:clamp(calc(var(--fs)*1.15),calc(var(--fs)*.8 + 1.8vw),calc(var(--fs)*1.7))}' +
+            'html:has(#fsp) .tag{font-size:calc(var(--fs)*.68)}}</style>' +
+            // a meta do cronômetro da mensagem segue a do Modo Pregação do app
+            `<script>(function(){var m=document.getElementById("meta"),v="${minutes}";if(!m)return;` +
+            'if(![].some.call(m.options,function(o){return o.value===v})){var o=document.createElement("option");o.value=o.textContent=v;m.insertBefore(o,m.lastElementChild)}' +
+            'm.value=v;m.dispatchEvent(new Event("change"));})();<\/script>' +
             '<script>(function(){var s=1;function letra(d){var b=document.getElementById(d>0?"fsp":"fsm");' +
             'if(b){b.click();return;}s=Math.max(0.6,Math.min(2.2,s+d*0.1));document.documentElement.style.fontSize=(s*100)+"%";}' +
             'addEventListener("message",function(e){if(e.data==="hub-imprimir"){try{print()}catch(_){}}' +
@@ -504,6 +542,12 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>A+</span>
         </button>
         </>)}
+        {canHtml && (
+          <button className="btn btn-sm" onClick={() => setHtmlOpen(true)} aria-label="Transformar em HTML">
+            <Icon name="layers" size={16} />
+            <span>HTML</span>
+          </button>
+        )}
         <button
           className="icon-btn"
           onClick={() => downloadBlob(attachment.blob, attachment.name)}
@@ -513,6 +557,35 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
         </button>
       </div>
       )}
+
+      <Sheet open={htmlOpen} title="Transformar em HTML" onClose={() => !htmlBusy && setHtmlOpen(false)}>
+        <div className="stack">
+          <p className="small dim" style={{ margin: 0 }}>
+            O texto do arquivo vira uma mensagem em HTML, que abre no Modo Pregação e no Modo Aula com a Bíblia ao lado.
+            Os títulos viram tópicos. O original continua aqui; o HTML entra como um item novo nesta mesma aba.
+          </p>
+          <div className="row row-wrap" role="radiogroup" aria-label="Cores" style={{ gap: 'var(--sp-2)' }}>
+            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto']] as const).map(([value, label]) => (
+              <button
+                key={value}
+                className={`chip${htmlPalette === value ? ' active' : ''}`}
+                role="radio"
+                aria-checked={htmlPalette === value}
+                onClick={() => setHtmlPalette(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button className="btn btn-primary" disabled={htmlBusy} onClick={() => makeHtml('topicos')}>
+            {htmlBusy ? 'Transformando…' : 'Mensagem por tópicos (como no Gerador)'}
+          </button>
+          <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('a4')}>
+            Apostila em página A4
+          </button>
+          {htmlError && <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>{htmlError}</p>}
+        </div>
+      </Sheet>
 
       {/* O painel de busca fica logo abaixo da barra, colado ao arquivo a que
           se refere, e some junto com ela no modo sem moldura. */}

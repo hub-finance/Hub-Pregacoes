@@ -302,7 +302,9 @@ const ROMAN: Record<string, string> = { I: '1', II: '2', III: '3' };
  */
 export function normalizeReferences(text: string): string {
   return text.replace(
-    /(^|[^\p{L}\d])(?:(I{1,3}|[1-3])\s?)?(\p{Lu}[\p{Ll}\p{Lu}]{1,14}\.?)\s(\d{1,3})(?:([.:])\s(\d{1,3})|(:)(\d{1,3}))/gu,
+    // só na mesma linha: "Salmo 23." no fim de uma linha e "1. Título" na
+    // seguinte não são uma referência (engolia o título do tópico)
+    /(^|[^\p{L}\d])(?:(I{1,3}|[1-3])[ \t]?)?(\p{Lu}[\p{Ll}\p{Lu}]{1,14}\.?)[ \t](\d{1,3})(?:([.:])[ \t](\d{1,3})|(:)(\d{1,3}))/gu,
     (all, pre: string, num: string | undefined, book: string, ch: string, sep1?: string, v1?: string, sep2?: string, v2?: string) => {
       const verse = v1 ?? v2;
       const sep = sep1 ?? sep2;

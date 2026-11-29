@@ -114,6 +114,9 @@ export default function SermonEditorPage() {
     (b) => b.title || b.comment || b.application || b.scripture,
   );
   const hasLegacy = legacyBlocks.length > 0 || !!doc.appeal?.trim();
+  // mensagem em HTML: fica só ela (pedido do dono), a não ser que já haja algo escrito embaixo
+  const onlyFile =
+    attachment.data?.format === 'html' && !content.length && !hasLegacy && !doc.theme.trim() && !doc.tags.length;
 
   /** Traz o conteúdo do formato em tópicos para o fim do sermão, como blocos. */
   const mergeLegacy = () => {
@@ -207,6 +210,7 @@ export default function SermonEditorPage() {
           </section>
         )}
 
+        {!onlyFile && (<>
         <div className="grid grid-2">
           <TextInput label="Tema" value={doc.theme} onChange={(theme) => set({ theme })} placeholder="Permanência" />
           <SelectInput
@@ -263,6 +267,7 @@ export default function SermonEditorPage() {
           <TextInput label="Data" value={doc.date} onChange={(date) => set({ date })} type="date" />
           <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
         </div>
+        </>)}
       </div>
     </EditorShell>
   );

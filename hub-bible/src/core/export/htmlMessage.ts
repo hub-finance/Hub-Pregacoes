@@ -89,11 +89,18 @@ export function htmlTitle(html: string): string | null {
 
 /* ───────────────────────────── o PDF ───────────────────────────── */
 
-// as cores da impressão do Modo Púlpito: azul-marinho e dourado
-const NAVY = '#1E2A3E';
-const BLUE = '#24427a';
-const GOLD = '#B8892A';
-const GOLD_LIGHT = '#F6EEDB';
+/** As cores da mensagem: azul-marinho e dourado, ou vermelho e preto. */
+export type HtmlPalette = 'azul' | 'vermelho';
+const PALETTES: Record<HtmlPalette, { NAVY: string; BLUE: string; GOLD: string; GOLD_LIGHT: string }> = {
+  azul: { NAVY: '#1E2A3E', BLUE: '#24427a', GOLD: '#B8892A', GOLD_LIGHT: '#F6EEDB' },
+  vermelho: { NAVY: '#141414', BLUE: '#8E1B26', GOLD: '#B3122E', GOLD_LIGHT: '#F8E3E5' },
+};
+// valem durante a montagem de um PDF (que é síncrona), na paleta da mensagem
+let { NAVY, BLUE, GOLD, GOLD_LIGHT } = PALETTES.azul;
+
+/** A paleta gravada no HTML gerado pelo app; os demais seguem no azul e dourado. */
+export const paletteOf = (html: string): HtmlPalette =>
+  /<meta\s+name="hub-paleta"\s+content="vermelho"/i.test(html) ? 'vermelho' : 'azul';
 const SOFT = '#F4F6FA';
 const MUTE = '#667085';
 
@@ -158,7 +165,8 @@ function block([kind, value]: MessageBlock): Content | null {
   }
 }
 
-export function messagePdfDefinition(msg: HtmlMessage): TDocumentDefinitions {
+export function messagePdfDefinition(msg: HtmlMessage, palette: HtmlPalette = 'azul'): TDocumentDefinitions {
+  ({ NAVY, BLUE, GOLD, GOLD_LIGHT } = PALETTES[palette]);
   const content: Content[] = [];
   if (msg.titulo) {
     content.push({ text: msg.titulo.toUpperCase(), style: 'kick' });
@@ -197,6 +205,6 @@ export function messagePdfDefinition(msg: HtmlMessage): TDocumentDefinitions {
 
 export async function htmlMessagePdf(html: string): Promise<{ blob: Blob; title: string }> {
   const msg = readHtmlMessage(html);
-  const blob = await pdfFromDefinition(messagePdfDefinition(msg));
+  const blob = await pdfFromDefinition(messagePdfDefinition(msg, paletteOf(html)));
   return { blob, title: msg.titulo || 'Mensagem' };
 }

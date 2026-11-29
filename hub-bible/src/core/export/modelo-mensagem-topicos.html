@@ -71,17 +71,24 @@ select{background:var(--soft2);border:0;border-radius:10px;padding:10px;min-heig
 @page{size:A4;margin:18mm 16mm}
 @media print{
  :root{--fs:12pt;--gold:#B5541B;--goldl:#F4F5F7;--soft:#F4F5F7}
- html,body{height:auto;overflow:visible;font-family:Calibri,Carlito,Arial,sans-serif;display:block}
+ html,body{height:auto;overflow:visible;font-family:'Source Sans 3','Source Sans Pro',Calibri,Carlito,Arial,sans-serif;display:block}
  .top,.bar,.fab,.menu{display:none!important}
  #deck{display:block;overflow:visible}.slide{overflow:visible;padding:0}.wrap{max-width:none}
- .kick{font-family:Calibri,Arial,sans-serif;font-size:22pt;text-transform:none}
- h2{font-family:Calibri,Arial,sans-serif;font-size:16pt;break-after:avoid}
- h3{font-family:Calibri,Arial,sans-serif;font-size:14pt;break-after:avoid}
- .tag{font-family:Calibri,Arial,sans-serif}
+ .kick{font-family:'Source Sans 3','Source Sans Pro',Calibri,Arial,sans-serif;font-size:22pt;text-transform:none}
+ h2{font-family:'Source Sans 3','Source Sans Pro',Calibri,Arial,sans-serif;font-size:16pt;break-after:avoid}
+ h3{font-family:'Source Sans 3','Source Sans Pro',Calibri,Arial,sans-serif;font-size:14pt;break-after:avoid}
+ .tag{font-family:'Source Sans 3','Source Sans Pro',Calibri,Arial,sans-serif}
  .vs,.fr,.qs,.decl,li{break-inside:avoid}
  .vs{margin-left:18px}
  .k.mark{box-shadow:none;background:none}
  .slide+.slide{break-before:page}
+}
+
+/* o título e os tópicos acompanham o A−/A+ da mensagem (pedido do dono) */
+@media screen{
+.kick{font-size:clamp(calc(var(--fs)*1.35),calc(var(--fs)*.9 + 2.4vw),calc(var(--fs)*2.1))}
+h2{font-size:clamp(calc(var(--fs)*1.15),calc(var(--fs)*.8 + 1.8vw),calc(var(--fs)*1.7))}
+.tag{font-size:calc(var(--fs)*.68)}
 }
 </style>
 </head>

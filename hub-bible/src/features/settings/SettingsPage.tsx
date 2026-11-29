@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { uiScaleSupported } from '../../core/settings/uiScale';
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { TranslationManager } from './TranslationManager';
@@ -95,21 +94,7 @@ export default function SettingsPage() {
             onChange={(on) => update({ contrast: on ? 'high' : 'normal' })}
           />
           <RangeInput
-            label="Tamanho geral da tela"
-            value={Math.round((settings.uiScale ?? 1) * 100)}
-            min={90}
-            max={150}
-            step={5}
-            suffix="%"
-            onChange={(v) => update({ uiScale: v / 100 })}
-          />
-          <p className="small dim" style={{ margin: 'calc(var(--sp-2) * -1) 0 0' }}>
-            {uiScaleSupported()
-              ? 'Aumenta menus, botões e textos de uma vez. No site, use para ficar do tamanho do aplicativo instalado, que segue a letra do Android.'
-              : 'Funciona no celular e no tablet. No computador, use o zoom do navegador: Ctrl e + (no Mac, ⌘ e +).'}
-          </p>
-          <RangeInput
-            label="Tamanho da letra da Bíblia"
+            label="Tamanho da fonte"
             value={Math.round(settings.fontScale * 100)}
             min={80}
             max={190}

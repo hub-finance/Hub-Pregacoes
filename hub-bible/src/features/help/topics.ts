@@ -85,7 +85,6 @@ export const TOPICS: Topic[] = [
       'Quem já sabe o endereço pula os três passos: escreva a referência inteira no campo de filtrar — "Jo 3:16", "Sl 23:1", "1co 13:4" — e toque no atalho "Ir para".',
       'O botão ao lado troca a tradução; ali também se liga a comparação lado a lado com uma segunda versão.',
       'Use "Aa" para ajustar tamanho da letra, espaçamento, largura da coluna, tema e alinhamento.',
-      'Para aumentar o aplicativo inteiro (menus, botões e textos de uma vez): Configurações › Aparência e leitura › "Tamanho geral da tela". O aplicativo instalado segue a letra do Android, e o Chrome não segue; use este ajuste para o site ficar do mesmo tamanho. Cada aparelho e cada navegador guardam o seu. No computador, use o zoom do navegador (Ctrl e +).',
       'Em "Aa" (ou em Configurações) há quatro tipos de letra: Serifada clássica, Lora (serifada elegante), Sem serifa moderna e Source Sans (sem serifa, bem legível). Todas funcionam sem internet.',
       'Leitura imersiva: ao começar a rolar, o menu lateral e as barras somem de cena e a tela fica só com o texto. Um toque em qualquer espaço em branco traz tudo de volta; outro toque esconde. Rolar para cima também traz. Tocar no versículo continua sendo selecionar o versículo.',
       'Sem o menu lateral, o botão de três traços no alto abre o menu inteiro. Se preferir as barras sempre à vista, desligue em "Aa" › Leitura imersiva.',
@@ -143,6 +142,8 @@ export const TOPICS: Topic[] = [
     icon: 'upload',
     title: 'Importar um sermão que já está pronto',
     steps: [
+      'PDF ou Word já guardado vira HTML: abra o arquivo e toque em "HTML", na barra dele. Escolha as cores (Azul e dourado ou Vermelho e preto) e o formato (mensagem por tópicos ou apostila A4). Os títulos do arquivo viram os tópicos, o texto continua o seu, e o HTML entra como um item novo na mesma aba; o original fica onde estava. PDF escaneado (foto da página) não tem texto para transformar.',
+      'Na mensagem em HTML, A− e A+ mudam o texto, o título e os tópicos juntos. O cronômetro abre com a meta do Modo Pregação (a mesma do "45 min ▾").',
       'Mensagem em HTML: o Gerador, Estudos, o Rhema, Cursos e a Escola de Ministros também aceitam a mensagem montada em HTML — por tópicos (com menu, "Próximo", marcar onde parou e cronômetro) ou como página A4. Ela abre e funciona dentro do app, também no Modo Aula: toque e vá aonde quiser na mensagem. A marca de onde parou vale enquanto a mensagem está aberta.',
       'Para imprimir ou levar em PDF: na barra do arquivo, "PDF" monta o arquivo em azul-marinho e dourado, um tópico por página (no aplicativo Android ele vai para a pasta Documentos). No navegador há também "Imprimir", com o visual de impressão da própria mensagem.',
       'Serve para o sermão que você já escreveu em PDF ou no Word e não quer digitar de novo.',
@@ -285,7 +286,7 @@ export const TOPICS: Topic[] = [
       HAS_RHEMA
         ? 'O documento também segue para o Gerador (mensagem) ou para o Rhema (estudo), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.'
         : 'O documento também segue para o Gerador (mensagem), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.',
-      'Gerar em HTML, no fim do documento: escolha o formato — mensagem por tópicos (como no Gerador, com menu, "Próximo" e cronômetro) ou apostila em página A4 — e toque em "Gerar e abrir". Ela vai para Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados entram logo depois de onde são citados, com o texto da sua Bíblia. "Baixar HTML" guarda o arquivo para enviar.',
+      'Gerar em HTML, no fim do documento: escolha as cores (Azul e dourado ou Vermelho e preto) e o formato — mensagem por tópicos (como no Gerador, com menu, "Próximo" e cronômetro) ou apostila em página A4 — e toque em "Gerar e abrir". Ela vai para Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados entram logo depois de onde são citados, com o texto da sua Bíblia. "Baixar HTML" guarda o arquivo para enviar.',
       'A letra das respostas e do documento se escolhe em "Letra", no alto da tela do assistente (ou em Configurações): as mesmas quatro opções da leitura, separadas dela.',
       'Dá para continuar a conversa: cada nova pergunta leva as respostas anteriores. As conversas ficam salvas no aparelho, em "Conversas". Para guardar de vez, use "Salvar como anotação" — a anotação entra no backup.',
       'As referências da resposta só viram toque quando existem de fato na sua tradução; o toque abre o versículo ao lado (tablet) ou embaixo (celular). Referência que não existe aparece como texto comum.',

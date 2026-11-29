@@ -17,7 +17,7 @@ import type { PreviewTarget } from '../bible/VersePreview';
 import { Markdown } from './Markdown';
 import { HAS_RHEMA } from '../../core/edition';
 import { SelectInput } from '../../components/ui';
-import { assistantHtmlFile, saveHtmlTo, type HtmlFormat, type HtmlTarget } from '../../core/ai/assistantHtml';
+import { assistantHtmlFile, saveHtmlTo, type HtmlFormat, type HtmlPalette, type HtmlTarget } from '../../core/ai/assistantHtml';
 
 interface Props {
   doc: AssistantDocument;
@@ -81,7 +81,8 @@ export function DocumentEditor({
   const [htmlFormat, setHtmlFormat] = useState<HtmlFormat>('topicos');
   // decisão do dono: vai para Estudos, a não ser que ele escolha outra aba
   const [htmlTarget, setHtmlTarget] = useState<HtmlTarget>('estudos');
-  const htmlFile = () => assistantHtmlFile(doc, messages, translation, htmlFormat);
+  const [htmlPalette, setHtmlPalette] = useState<HtmlPalette>('azul');
+  const htmlFile = () => assistantHtmlFile(doc, messages, translation, htmlFormat, htmlPalette);
 
   const generateHtml = () =>
     run('html', async () => {
@@ -259,6 +260,15 @@ export function DocumentEditor({
             options={[
               { value: 'topicos', label: 'Mensagem por tópicos (como no Gerador)' },
               { value: 'a4', label: 'Apostila em página A4' },
+            ]}
+          />
+          <SelectInput
+            label="Cores"
+            value={htmlPalette}
+            onChange={(v) => setHtmlPalette(v as HtmlPalette)}
+            options={[
+              { value: 'azul', label: 'Azul e dourado' },
+              { value: 'vermelho', label: 'Vermelho e preto' },
             ]}
           />
           <SelectInput

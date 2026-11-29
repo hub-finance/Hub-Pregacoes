@@ -25,12 +25,28 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
-    id: '2026-11-29-tamanho-geral',
-    title: 'Tamanho geral da tela',
+    id: '2026-11-30-pdf-em-html',
+    title: 'PDF vira HTML, e duas cores',
     items: [
       {
-        title: 'Aumente o app inteiro de uma vez',
-        text: 'Em Configurações › Aparência e leitura › "Tamanho geral da tela": menus, botões e textos crescem juntos. Use no site do tablet para ficar do tamanho do aplicativo instalado, que segue a letra do Android.',
+        title: 'Transformar PDF ou Word em HTML',
+        text: 'Abra a mensagem ou a apostila (Gerador, Estudos, Cursos…) e toque em "HTML", na barra do arquivo. Os títulos viram tópicos e o HTML entra como um item novo na mesma aba, sem apagar o original.',
+      },
+      {
+        title: 'Azul e dourado ou Vermelho e preto',
+        text: 'Ao gerar o HTML (no assistente ou a partir de um arquivo), escolha as cores. O PDF feito depois sai nas mesmas cores.',
+      },
+      {
+        title: 'Título e tópicos acompanham a letra',
+        text: 'Na mensagem em HTML, A− e A+ mudam o texto, o título e os tópicos juntos. E o cronômetro já abre com a meta do Modo Pregação, como 45 ou 50 minutos.',
+      },
+      {
+        title: 'Só a mensagem na tela',
+        text: 'Nas mensagens em HTML (e em tudo o que está em Estudos com arquivo), a tela mostra só o documento: Tema, Categoria, seções, versículos e etiquetas saem de baixo. Se você já tinha escrito algo neles, continuam à vista.',
+      },
+      {
+        title: 'O "Tamanho geral da tela" saiu',
+        text: 'O site voltou ao tamanho de antes.',
       },
     ],
   },
