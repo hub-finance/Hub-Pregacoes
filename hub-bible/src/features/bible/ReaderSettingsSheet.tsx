@@ -1,4 +1,5 @@
 import { Sheet } from '../../components/Sheet';
+import { FONT_POINTS_MAX, FONT_POINTS_MIN, pointsToScale, scaleToPoints } from '../../core/settings/fontPoints';
 import { Icon, type IconName } from '../../components/Icon';
 import { RangeInput, SelectInput } from '../../components/ui';
 import { MEASURE_PRESETS, READER_FONT_OPTIONS, useSettings, type ReaderFont, type ThemeChoice } from '../../core/settings/SettingsContext';
@@ -50,12 +51,12 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
 
       <RangeInput
         label="Tamanho da fonte"
-        value={Math.round(settings.fontScale * 100)}
-        min={80}
-        max={190}
-        step={5}
-        suffix="%"
-        onChange={(v) => update({ fontScale: v / 100 })}
+        value={scaleToPoints(settings.fontScale)}
+        min={FONT_POINTS_MIN}
+        max={FONT_POINTS_MAX}
+        step={1}
+        suffix=" pt"
+        onChange={(v) => update({ fontScale: pointsToScale(v) })}
       />
       <RangeInput
         label="Espaçamento entre linhas"

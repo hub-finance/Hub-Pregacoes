@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-11-30-fonte-pontos',
+    title: 'Tamanho da letra em números',
+    items: [
+      {
+        title: 'Como no Word: 10, 11, 12…',
+        text: 'Em "Aa" e em Configurações › Aparência e leitura, o tamanho da letra da Bíblia vai de 10 a 24, como no Word. O padrão é 13; quem já tinha ajustado continua com a mesma letra.',
+      },
+    ],
+  },
+  {
     id: '2026-11-30-preto-amarelo',
     title: 'Temas escuros em preto',
     items: [
