@@ -50,7 +50,7 @@
 
 /* menu lateral e item ativo */
 [data-theme='preto'] .rail {
-  background: #101114;
+  background: #0c0c0d;
 }
 [data-theme='preto'] .rail-item.active,
 [data-theme='preto'] .rail-item.active:hover {

@@ -30,9 +30,9 @@ const THEME_COLOR: Record<ResolvedTheme, string> = {
   safira: '#dce8f4',
   esmeralda: '#123d33',
   institucional: '#1f4373',
-  preto: '#141518',
+  preto: '#000000',
   marinho: '#082038',
-  amarelo: '#0e0e0f',
+  amarelo: '#000000',
 };
 
 /**

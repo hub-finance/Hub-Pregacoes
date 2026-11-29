@@ -73,24 +73,26 @@
 
 /* --------------------------------- preto --------------------------------- */
 /* Para ler à noite (pedido do pregador, com a foto de um app em fundo preto).
-   Quase preto, e não preto puro: no preto absoluto a borda das letras claras
-   "vibra" e cansa. O relevo das letras e dos botões fica em preto.css. */
+   Fundo preto (o dono pediu preto, e não quase preto, em 30/11); os quadros
+   e o item selecionado em grafite neutro, sem puxar para o azul. A letra fica
+   um pouco abaixo do branco puro para não "vibrar". O relevo das letras e dos
+   botões fica em preto.css. */
 :root[data-theme='preto'] {
   color-scheme: dark;
-  --bg: #141518;
-  --bg-elevated: #1b1c20;
-  --bg-sunken: #0f1012;
-  --surface: #1e1f23;
-  --surface-2: #26272c;
-  --surface-hover: #2f3036;
-  --border: #2c2d33;
-  --border-strong: #3e4047;
+  --bg: #000000;
+  --bg-elevated: #0c0c0d;
+  --bg-sunken: #000000;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --surface-hover: #232327;
+  --border: #26262b;
+  --border-strong: #38383f;
   --text: #e8e8eb;
   --text-2: #b4b5bc;
   --text-3: #8a8b93;
   --accent: #a8c7fa;
   --accent-strong: #c2d7fb;
-  --accent-soft: #1c2433;
+  --accent-soft: #1d1d21;
   --accent-contrast: #0d1320;
   --danger: #f28b82;
   --success: #81c995;
@@ -319,24 +321,26 @@
 
 /* ---------------------------- preto e amarelo ---------------------------- */
 /* Preto com destaques em amarelo-ouro (referência do pregador: o editor de
-   mensagens em fundo preto, com botões amarelos de letra preta). Quase preto,
-   como o tema Preto, para não cansar a vista. */
+   mensagens em fundo preto, com botões amarelos de letra preta). Fundo preto,
+   como o tema Preto, com os mesmos grafites neutros. */
 :root[data-theme='amarelo'] {
   color-scheme: dark;
-  --bg: #0e0e0f;
-  --bg-elevated: #161618;
-  --bg-sunken: #0a0a0b;
-  --surface: #18181b;
-  --surface-2: #202024;
-  --surface-hover: #29292e;
-  --border: #2a2a2f;
-  --border-strong: #3c3c43;
+  --bg: #000000;
+  --bg-elevated: #0c0c0d;
+  --bg-sunken: #000000;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --surface-hover: #232327;
+  --border: #26262b;
+  --border-strong: #38383f;
   --text: #f2f2f3;
   --text-2: #bdbdc3;
   --text-3: #8b8b93;
   --accent: #f5b800;
   --accent-strong: #ffc933;
-  --accent-soft: #2a2410;
+  /* preto neutro, sem puxar para o amarelo: misturado, o amarelo escuro
+     virava marrom no item selecionado e nos ícones (pedido do dono) */
+  --accent-soft: #1d1d21;
   --accent-contrast: #111111;
   --danger: #f28b82;
   --success: #81c995;
