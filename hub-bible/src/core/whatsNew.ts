@@ -26,11 +26,11 @@ export interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     id: '2026-11-30-preto-amarelo',
-    title: 'Preto e amarelo mais preto',
+    title: 'Temas escuros em preto',
     items: [
       {
-        title: 'Sem tom marrom',
-        text: 'No tema Preto e amarelo, o item selecionado do menu e os quadradinhos dos ícones agora são pretos; o amarelo fica só nos ícones e nas letras.',
+        title: 'Fundo preto no Preto e no Preto e amarelo',
+        text: 'Os dois temas escuros agora têm fundo preto. O item selecionado do menu e os quadradinhos dos ícones ficaram em grafite, sem o tom azulado nem o marrom: no Preto os ícones são azuis, no Preto e amarelo, amarelos.',
       },
     ],
   },
