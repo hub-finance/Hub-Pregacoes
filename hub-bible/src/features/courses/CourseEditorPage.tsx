@@ -45,6 +45,9 @@ export default function CourseEditorPage() {
   }
 
   const imported = !!doc.attachmentId;
+  // mensagem em HTML: fica só ela (pedido do dono), a não ser que já haja algo escrito embaixo
+  const onlyFile =
+    attachment.data?.format === 'html' && !doc.scripture.trim() && !doc.reflection.trim() && !doc.tags.length;
 
   const toMarkdown = () =>
     [
@@ -118,6 +121,7 @@ export default function CourseEditorPage() {
           </section>
         )}
 
+        {!onlyFile && (<>
         <div className="grid grid-2">
           <TextInput label="Data" value={doc.date} onChange={(date) => set({ date })} type="date" />
           <SelectInput
@@ -148,6 +152,7 @@ export default function CourseEditorPage() {
         <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
 
         <NotesPanel parentId={doc.id} targetType="devotional" contextLabel={doc.title || 'Curso'} />
+        </>)}
       </div>
 
       {doc.scriptureText && (

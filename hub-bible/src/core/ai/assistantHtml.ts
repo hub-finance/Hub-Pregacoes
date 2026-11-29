@@ -15,29 +15,46 @@
  */
 import modeloTopicos from '../export/modelo-mensagem-topicos.html?raw';
 import { escapeHtml } from '../backup';
-import { newSermon, newStudy, saveDoc } from '../data/documents';
+import { newDevotional, newSermon, newStudy, saveDoc } from '../data/documents';
 import { saveAttachment } from '../data/attachments';
 import { getMeta, getVerses } from '../bible/repository';
 import { formatReference, parseReference } from '../bible/reference';
 import { splitTitle, type AssistantDocument } from './assistantDocument';
 import type { AssistantMessage } from './assistant';
-import type { Sermon, Study } from '../db/types';
+import type { Devotional, Sermon, Study } from '../db/types';
 
 export type HtmlFormat = 'topicos' | 'a4';
-export type HtmlTarget = 'estudos' | 'sermoes' | 'rhema' | 'escola';
+/** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
+export type HtmlPalette = 'azul' | 'vermelho';
 
-type Block =
+const COLORS: Record<HtmlPalette, { dark: string; accent: string; accentText: string; light: string; quote: string }> = {
+  azul: { dark: '#1E2A3E', accent: '#B8892A', accentText: '#8A6A2F', light: '#F6F1E4', quote: '#F4F6FA' },
+  vermelho: { dark: '#141414', accent: '#B3122E', accentText: '#8E1B26', light: '#F8E3E5', quote: '#F5F5F5' },
+};
+
+/** Marca no HTML: o PDF feito depois pelo app sai nas mesmas cores. */
+const paletteMeta = (palette: HtmlPalette) => `<meta name="hub-paleta" content="${palette}">`;
+
+/** Vermelho e preto no modelo de tópicos: as variáveis dele e os poucos tons fixos. */
+const RED_TOPICS = `<style>
+:root{--navy:#141414;--blue:#8E1B26;--gold:#B3122E;--goldl:#F8E3E5}
+.top{background:#141414}.box{background:#2b2b2b}.lab{color:#c9c9c9}#tmr .big{color:#ff7b8a}
+@media print{:root{--gold:#B3122E;--goldl:#F5F5F5}}
+</style>`;
+export type HtmlTarget = 'estudos' | 'sermoes' | 'cursos' | 'rhema' | 'escola';
+
+export type Block =
   | ['p' | 'h' | 'fr' | 'txt', string]
   | ['b', string[]]
   | ['vs', [string, string]];
 
-interface Topic {
+export interface Topic {
   etiqueta: string;
   titulo: string;
   blocos: Block[];
 }
 
-interface Message {
+export interface Message {
   titulo: string;
   abertura: Block[];
   topicos: Topic[];
@@ -177,10 +194,41 @@ export async function buildMessage(
 /** JSON seguro dentro de <script>: nada fecha a tag antes da hora. */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-function topicsHtml(message: Message): string {
-  return modeloTopicos
+/**
+ * A meta de tempo do Modo Pregação (o "45 min ▾" do Gerador), para o
+ * cronômetro da mensagem já abrir nela. Livre = 0; sem nada salvo, 40.
+ */
+export function preachingMinutes(): number {
+  try {
+    const saved = JSON.parse(localStorage.getItem('hub-bible:appearance') ?? '{}');
+    if (saved.preachingMinutes === null) return 0;
+    const m = Number(saved.preachingMinutes);
+    return Number.isFinite(m) && m > 0 && m <= 240 ? Math.round(m) : 40;
+  } catch {
+    return 40;
+  }
+}
+
+/** O cronômetro do modelo abre na meta do app, e ela aparece na lista. */
+function withMinutes(html: string, minutes: number): string {
+  let out = html
+    .replace('store("mp-meta")??40', () => `store("mp-meta")??${minutes}`)
+    .replace('<option selected>40</option>', '<option>40</option>');
+  if (minutes && !new RegExp(`<option>${minutes}</option>`).test(out)) {
+    out = out.replace('<option value="0">Livre</option>', `<option>${minutes}</option><option value="0">Livre</option>`);
+  }
+  out = minutes === 0
+    ? out.replace('<option value="0">Livre</option>', '<option value="0" selected>Livre</option>')
+    : out.replace(`<option>${minutes}</option>`, `<option selected>${minutes}</option>`);
+  return out;
+}
+
+function topicsHtml(message: Message, palette: HtmlPalette): string {
+  const html = withMinutes(modeloTopicos, preachingMinutes())
     .replace('__TITULO__', () => escapeHtml(message.titulo))
     .replace('__MENSAGEM__', () => scriptJson(message));
+  const extra = paletteMeta(palette) + (palette === 'vermelho' ? RED_TOPICS : '');
+  return html.replace('</head>', () => `${extra}\n</head>`);
 }
 
 const rich = (text: string) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -197,7 +245,8 @@ function blockHtml(block: Block): string {
 }
 
 /** A apostila: página A4 corrida, com h1 e h2 (o app faz deles o menu). */
-function a4Html(message: Message): string {
+function a4Html(message: Message, palette: HtmlPalette): string {
+  const c = COLORS[palette];
   const body = [
     `<h1>${escapeHtml(message.titulo)}</h1>`,
     ...message.abertura.map(blockHtml),
@@ -212,24 +261,25 @@ function a4Html(message: Message): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(message.titulo)}</title>
+${paletteMeta(palette)}
 <style>
 @page{size:A4;margin:18mm 16mm}
 *{box-sizing:border-box}
 html{background:#fff}
-body{margin:0;color:#1d2433;font:400 12pt/1.6 'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif}
+body{margin:0;color:#1d2433;font:400 1rem/1.6 'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif}
 .folha{max-width:210mm;margin:0 auto;padding:16mm}
-h1{color:#1E2A3E;font-size:24pt;line-height:1.2;margin:0 0 14pt;padding-bottom:8pt;border-bottom:3px solid #B8892A}
-h2{color:#1E2A3E;font-size:16pt;line-height:1.25;margin:22pt 0 8pt;padding-left:10pt;border-left:4px solid #B8892A;break-after:avoid}
-h3{color:#8A6A2F;font-size:13pt;margin:14pt 0 6pt;break-after:avoid}
-p{margin:0 0 9pt}
-ul{margin:0 0 10pt;padding-left:20pt}
-li{margin-bottom:4pt}
-li::marker{color:#B8892A}
-.destaque{background:#F6F1E4;border-radius:6pt;padding:8pt 12pt}
-blockquote{margin:10pt 0 12pt;padding:9pt 13pt;background:#F4F6FA;border-left:4px solid #B8892A;border-radius:0 6pt 6pt 0;break-inside:avoid}
+h1{color:${c.dark};font-size:2em;line-height:1.2;margin:0 0 .9em;padding-bottom:.35em;border-bottom:3px solid ${c.accent}}
+h2{color:${c.dark};font-size:1.35em;line-height:1.25;margin:1.4em 0 .5em;padding-left:.6em;border-left:4px solid ${c.accent};break-after:avoid}
+h3{color:${c.accentText};font-size:1.1em;margin:1em 0 .4em;break-after:avoid}
+p{margin:0 0 .75em}
+ul{margin:0 0 .8em;padding-left:1.4em}
+li{margin-bottom:.3em}
+li::marker{color:${c.accent}}
+.destaque{background:${c.light};border-radius:6px;padding:.6em .9em}
+blockquote{margin:.8em 0 1em;padding:.7em 1em;background:${c.quote};border-left:4px solid ${c.accent};border-radius:0 6px 6px 0;break-inside:avoid}
 blockquote p{margin:0;font-style:italic}
-cite{display:block;margin-top:5pt;font-style:normal;font-weight:700;font-size:10pt;color:#8A6A2F}
-@media screen and (max-width:700px){.folha{padding:18px 16px}body{font-size:17px}}
+cite{display:block;margin-top:.4em;font-style:normal;font-weight:700;font-size:.85em;color:${c.accentText}}
+@media screen and (max-width:700px){.folha{padding:18px 16px}html{font-size:106%}}
 @media print{.folha{padding:0;max-width:none}}
 </style>
 </head>
@@ -242,11 +292,11 @@ ${body}
 `;
 }
 
-export function messageHtml(message: Message, format: HtmlFormat): string {
-  return format === 'a4' ? a4Html(message) : topicsHtml(message);
+export function messageHtml(message: Message, format: HtmlFormat, palette: HtmlPalette = 'azul'): string {
+  return format === 'a4' ? a4Html(message, palette) : topicsHtml(message, palette);
 }
 
-const fileBase = (title: string) =>
+export const fileBase = (title: string) =>
   title
     .normalize('NFC')
     // eslint-disable-next-line no-control-regex
@@ -261,9 +311,10 @@ export async function assistantHtmlFile(
   messages: AssistantMessage[],
   translation: string,
   format: HtmlFormat,
+  palette: HtmlPalette = 'azul',
 ): Promise<File> {
   const message = await buildMessage(doc, messages, translation);
-  const html = messageHtml(message, format);
+  const html = messageHtml(message, format, palette);
   return new File([html], `${fileBase(message.titulo)}.html`, { type: 'text/html' });
 }
 
@@ -277,6 +328,12 @@ export async function saveHtmlTo(target: HtmlTarget, title: string, file: File):
     const attachment = await saveAttachment(sermon.id, file);
     await saveDoc('sermon', { ...sermon, attachmentId: attachment.id, attachmentFormat: attachment.format });
     return `/sermoes/${sermon.id}`;
+  }
+  if (target === 'cursos') {
+    const course: Devotional = { ...newDevotional(), title, category: 'Curso' };
+    const attachment = await saveAttachment(course.id, file);
+    await saveDoc('devotional', { ...course, attachmentId: attachment.id, attachmentFormat: attachment.format });
+    return `/cursos/${course.id}`;
   }
   const shelf = target === 'rhema' ? {} : target === 'escola'
     ? { shelf: 'escola' as const, category: 'Escola de Ministros' }

@@ -59,6 +59,13 @@ export default function RhemaEditorPage() {
      leitura por `sectionsOf`; a primeira edição grava a lista, e os campos
      antigos ficam onde estão — nada do que já foi escrito se perde. */
   const sections = sectionsOf(doc);
+  /* Mensagem gerada em HTML, ou arquivo em Estudos: fica só o documento
+     (pedido do dono, que não usa os campos de baixo nesses casos). Se algo
+     já foi escrito neles, continuam à vista para nada sumir. */
+  const written =
+    !!doc.theme.trim() || doc.relatedVerses.length > 0 || doc.tags.length > 0 || sections.some((s) => s.text.trim());
+  const onlyFile =
+    !!doc.attachmentId && (attachment.data?.format === 'html' || doc.shelf === 'estudos') && !written;
   const setSections = (next: StudySection[]) => set({ sections: next });
 
   const addSection = (kind: StudySectionKind) => {
@@ -166,6 +173,7 @@ export default function RhemaEditorPage() {
           </section>
         )}
 
+        {!onlyFile && (<>
         <div className="grid grid-2">
           <TextInput label="Tema" value={doc.theme} onChange={(theme) => set({ theme })} />
           <SelectInput
@@ -291,6 +299,7 @@ export default function RhemaEditorPage() {
         </section>
 
         <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
+        </>)}
       </div>
 
       {/* O "+" pergunta qual seção antes de criá-la: é a escolha que dá a este
