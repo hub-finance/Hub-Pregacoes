@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-11-29-tamanho-geral',
+    title: 'Tamanho geral da tela',
+    items: [
+      {
+        title: 'Aumente o app inteiro de uma vez',
+        text: 'Em Configurações › Aparência e leitura › "Tamanho geral da tela": menus, botões e textos crescem juntos. Use no site do tablet para ficar do tamanho do aplicativo instalado, que segue a letra do Android.',
+      },
+    ],
+  },
+  {
     id: '2026-11-29-html-assistente',
     title: 'Estudo do assistente em HTML e letra nova nos arquivos',
     items: [

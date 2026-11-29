@@ -1,3 +1,4 @@
+import { applyUiScale } from './uiScale';
 import {
   createContext,
   useCallback,
@@ -77,6 +78,12 @@ export interface AppSettings {
   assistantFont: ReaderFont;
   /** Tamanho da letra no Assistente bíblico e na aba Estudar (1 = 100%). */
   assistantScale: number;
+  /**
+   * Tamanho geral da tela (1 = 100%): menus, botões e textos de uma vez.
+   * Serve para o site no navegador ficar do tamanho do APK, que segue a letra
+   * do Android enquanto o Chrome não segue (pedido do dono).
+   */
+  uiScale: number;
   verseLayout: 'paragraph' | 'lines';
   /** Alinhamento do texto bíblico. */
   textAlign: 'left' | 'justify';
@@ -136,6 +143,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   // a letra que o assistente sempre teve: nada muda até o pregador escolher
   assistantFont: 'sans',
   assistantScale: 1,
+  uiScale: 1,
   verseLayout: 'paragraph',
   textAlign: 'left',
   dropCap: true,
@@ -239,6 +247,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) meta.setAttribute('content', THEME_COLOR[resolvedTheme]);
   }, [resolvedTheme, settings.contrast, settings.fontScale, settings.leading, settings.measure, settings.readerFont, settings.assistantFont, settings.assistantScale]);
+
+  useEffect(() => applyUiScale(settings.uiScale ?? 1), [settings.uiScale]);
 
   useEffect(() => {
     try {
