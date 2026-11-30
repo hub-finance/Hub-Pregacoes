@@ -50,6 +50,41 @@ function messageFromJson(doc: Document): HtmlMessage | null {
   }
 }
 
+/** Texto puro de um trecho HTML do bloco de dados da folha. */
+const plainOf = (html: string) => (parse(`<div>${html}</div>`).body.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * A folha de apostila ("Aula", script#mp-dados): blocos {t, h} com h2 para
+ * os tópicos e h3, p, v (versículo com ref), li, ol, note, q, attr e table.
+ */
+function messageFromAula(doc: Document): HtmlMessage | null {
+  const node = doc.querySelector('script#mp-dados');
+  if (!node?.textContent) return null;
+  try {
+    const raw = JSON.parse(node.textContent) as { titulo?: string; blocos?: Array<{ t?: string; h?: string; ref?: string; rows?: string[][] }> };
+    if (!Array.isArray(raw.blocos)) return null;
+    const abertura: MessageBlock[] = [];
+    const topicos: MessageTopic[] = [];
+    const push = (b: MessageBlock) => (topicos.length ? topicos[topicos.length - 1].blocos : abertura).push(b);
+    for (const b of raw.blocos) {
+      const t = plainOf(String(b.h ?? ''));
+      switch (b.t) {
+        case 'h2': topicos.push({ etiqueta: '', titulo: t, blocos: [] }); break;
+        case 'h3': push(['h', t]); break;
+        case 'v': push(['vs', [t.replace(/^[“"]|[”"]$/g, ''), plainOf(String(b.ref ?? ''))]]); break;
+        case 'li': case 'ol': push(['b', [t]]); break;
+        case 'note': case 'q': push(['fr', t]); break;
+        case 'attr': push(['p', t]); break;
+        case 'table': (b.rows ?? []).forEach((row) => push(['p', row.join(' · ')])); break;
+        default: if (t) push(['p', t]);
+      }
+    }
+    return { titulo: plainOf(String(raw.titulo ?? '')), abertura, topicos };
+  } catch {
+    return null;
+  }
+}
+
 /** HTML comum: cada h1/h2 abre um tópico; o resto vira blocos. */
 function messageFromPage(doc: Document): HtmlMessage {
   doc.querySelectorAll('script, style, noscript, nav, header, footer, button, select').forEach((n) => n.remove());
@@ -75,13 +110,13 @@ function messageFromPage(doc: Document): HtmlMessage {
 
 export function readHtmlMessage(html: string): HtmlMessage {
   const doc = parse(html);
-  return messageFromJson(doc) ?? messageFromPage(doc);
+  return messageFromJson(doc) ?? messageFromAula(doc) ?? messageFromPage(doc);
 }
 
 /** O título da mensagem: o do bloco de dados, o <title> ou o primeiro título. */
 export function htmlTitle(html: string): string | null {
   const doc = parse(html);
-  const fromJson = messageFromJson(doc)?.titulo;
+  const fromJson = messageFromJson(doc)?.titulo || messageFromAula(doc)?.titulo;
   const t = fromJson || doc.title.replace(/\s+[—–-]\s+Modo Púlpito$/i, '') || doc.querySelector('h1')?.textContent || '';
   const clean = t.replace(/\s+/g, ' ').trim();
   return clean.length >= 3 && clean.length <= 160 ? clean : null;
@@ -90,17 +125,22 @@ export function htmlTitle(html: string): string | null {
 /* ───────────────────────────── o PDF ───────────────────────────── */
 
 /** As cores da mensagem: azul-marinho e dourado, ou vermelho e preto. */
-export type HtmlPalette = 'azul' | 'vermelho';
+export type HtmlPalette = 'azul' | 'vermelho' | 'vinho';
 const PALETTES: Record<HtmlPalette, { NAVY: string; BLUE: string; GOLD: string; GOLD_LIGHT: string }> = {
   azul: { NAVY: '#1E2A3E', BLUE: '#24427a', GOLD: '#B8892A', GOLD_LIGHT: '#F6EEDB' },
   vermelho: { NAVY: '#141414', BLUE: '#8E1B26', GOLD: '#B3122E', GOLD_LIGHT: '#F8E3E5' },
+  vinho: { NAVY: '#6D2E46', BLUE: '#8A4A63', GOLD: '#A26769', GOLD_LIGHT: '#F5EDE0' },
 };
 // valem durante a montagem de um PDF (que é síncrona), na paleta da mensagem
 let { NAVY, BLUE, GOLD, GOLD_LIGHT } = PALETTES.azul;
 
 /** A paleta gravada no HTML gerado pelo app; os demais seguem no azul e dourado. */
-export const paletteOf = (html: string): HtmlPalette =>
-  /<meta\s+name="hub-paleta"\s+content="vermelho"/i.test(html) ? 'vermelho' : 'azul';
+export const paletteOf = (html: string): HtmlPalette => {
+  const m = /<meta\s+name="hub-paleta"\s+content="(azul|vermelho|vinho)"/i.exec(html);
+  if (m) return m[1] as HtmlPalette;
+  // a folha de apostila do dono, sem marca, nasce em vinho e creme
+  return /id="mp-dados"/.test(html) ? 'vinho' : 'azul';
+};
 const SOFT = '#F4F6FA';
 const MUTE = '#667085';
 

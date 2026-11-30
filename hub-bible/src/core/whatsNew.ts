@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-11-30-aula-folha',
+    title: 'Novo formato: Aula — folha de apostila',
+    items: [
+      {
+        title: 'A folha de apostila com tópicos e cronômetro',
+        text: 'Ao gerar o HTML (no assistente ou no botão "HTML" do arquivo, no Gerador, Cursos, Estudos, Rhema e Escola), escolha "Aula — folha de apostila": a folha em letra de livro, com a hora atual, o cronômetro 40, 45 e 50 já na sua meta, os tópicos no menu, marcar onde parou e A−/A+.',
+      },
+      {
+        title: 'Cor Vinho e creme',
+        text: 'Mais uma opção de cores, ao lado de Azul e dourado e Vermelho e preto.',
+      },
+    ],
+  },
+  {
     id: '2026-11-30-fonte-pontos',
     title: 'Tamanho da letra em números',
     items: [

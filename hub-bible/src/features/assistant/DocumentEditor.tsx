@@ -259,6 +259,7 @@ export function DocumentEditor({
             onChange={(v) => setHtmlFormat(v as HtmlFormat)}
             options={[
               { value: 'topicos', label: 'Mensagem por tópicos (como no Gerador)' },
+              { value: 'aula', label: 'Aula — folha de apostila (com tópicos e cronômetro)' },
               { value: 'a4', label: 'Apostila em página A4' },
             ]}
           />
@@ -269,6 +270,7 @@ export function DocumentEditor({
             options={[
               { value: 'azul', label: 'Azul e dourado' },
               { value: 'vermelho', label: 'Vermelho e preto' },
+              { value: 'vinho', label: 'Vinho e creme' },
             ]}
           />
           <SelectInput
