@@ -70,6 +70,21 @@ Regras:
 - o texto da IA continua marcado como comentário;
 - sem nome de livro, autor ou instituição no texto gerado.
 
+**Para depois (pergunta de 30/11): edição em inglês da completa.** Viável,
+em etapas:
+1. preparar o app para trocar de idioma (hoje os textos estão escritos direto
+   nos componentes);
+2. traduzir as telas principais;
+3. traduzir o assistente (prompts, estudo sem IA, tipologia, guias) e a Ajuda;
+4. reconhecer os nomes dos livros em inglês;
+5. gerar como terceira edição (como a 2.0).
+
+A KJV (`public/bible/en_kjv`) já está no app. Antes de começar, perguntar ao
+dono:
+- para quem é a edição;
+- se precisa de tudo (Rhema, Escola, assistente);
+- se o inglês fica no mesmo app ou num APK separado.
+
 Pendências anteriores que continuam abertas:
 
 - **Piscada escura ao desbloquear o tablet** — ver "Retomar daqui (05/11)":

@@ -14,28 +14,42 @@
  * a não ser que ele escolha outra aba.
  */
 import modeloTopicos from '../export/modelo-mensagem-topicos.html?raw';
+import modeloAula from '../export/modelo-aula-folha.html?raw';
 import { escapeHtml } from '../backup';
 import { newDevotional, newSermon, newStudy, saveDoc } from '../data/documents';
 import { saveAttachment } from '../data/attachments';
 import { getMeta, getVerses } from '../bible/repository';
 import { formatReference, parseReference } from '../bible/reference';
-import { splitTitle, type AssistantDocument } from './assistantDocument';
+import { GOAL_LABEL, splitTitle, type AssistantDocument } from './assistantDocument';
 import type { AssistantMessage } from './assistant';
 import type { Devotional, Sermon, Study } from '../db/types';
 
-export type HtmlFormat = 'topicos' | 'a4';
+/**
+ * topicos: um tópico por tela, como no Gerador; aula: a folha de apostila
+ * corrida com os mesmos controles (o desenho da "Aula Pastoral" do dono);
+ * a4: a página simples, para estudar e imprimir.
+ */
+export type HtmlFormat = 'topicos' | 'aula' | 'a4';
 /** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
-export type HtmlPalette = 'azul' | 'vermelho';
+export type HtmlPalette = 'azul' | 'vermelho' | 'vinho';
 
 const COLORS: Record<HtmlPalette, { dark: string; accent: string; accentText: string; light: string; quote: string }> = {
   azul: { dark: '#1E2A3E', accent: '#B8892A', accentText: '#8A6A2F', light: '#F6F1E4', quote: '#F4F6FA' },
   vermelho: { dark: '#141414', accent: '#B3122E', accentText: '#8E1B26', light: '#F8E3E5', quote: '#F5F5F5' },
+  vinho: { dark: '#6D2E46', accent: '#A26769', accentText: '#6D2E46', light: '#F5EDE0', quote: '#F5EDE0' },
 };
 
 /** Marca no HTML: o PDF feito depois pelo app sai nas mesmas cores. */
 const paletteMeta = (palette: HtmlPalette) => `<meta name="hub-paleta" content="${palette}">`;
 
 /** Vermelho e preto no modelo de tópicos: as variáveis dele e os poucos tons fixos. */
+/** Vinho e creme no modelo de tópicos. */
+const WINE_TOPICS = `<style>
+:root{--navy:#6D2E46;--blue:#8A4A63;--gold:#A26769;--goldl:#F5EDE0}
+.top{background:#6D2E46}.box{background:#8A4A63}.lab{color:#ECE2D0}#tmr .big{color:#F2D9B8}
+@media print{:root{--gold:#6D2E46;--goldl:#F5EDE0}}
+</style>`;
+
 const RED_TOPICS = `<style>
 :root{--navy:#141414;--blue:#8E1B26;--gold:#B3122E;--goldl:#F8E3E5}
 .top{background:#141414}.box{background:#2b2b2b}.lab{color:#c9c9c9}#tmr .big{color:#ff7b8a}
@@ -227,7 +241,7 @@ function topicsHtml(message: Message, palette: HtmlPalette): string {
   const html = withMinutes(modeloTopicos, preachingMinutes())
     .replace('__TITULO__', () => escapeHtml(message.titulo))
     .replace('__MENSAGEM__', () => scriptJson(message));
-  const extra = paletteMeta(palette) + (palette === 'vermelho' ? RED_TOPICS : '');
+  const extra = paletteMeta(palette) + (palette === 'vermelho' ? RED_TOPICS : palette === 'vinho' ? WINE_TOPICS : '');
   return html.replace('</head>', () => `${extra}\n</head>`);
 }
 
@@ -292,7 +306,80 @@ ${body}
 `;
 }
 
-export function messageHtml(message: Message, format: HtmlFormat, palette: HtmlPalette = 'azul'): string {
+/* ───────────── Aula — folha de apostila (desenho do dono) ───────────── */
+
+/** Cores da folha: o modelo nasce em vinho e creme; as outras sobrepõem. */
+const AULA_COLORS: Record<HtmlPalette, string> = {
+  vinho: '',
+  azul: `<style>
+:root{--red:#1E2A3E;--red2:#B8892A;--gray:#F4F6FA;--bg:#E6EAF1}
+.ib,.mq{background:#34476a}.lab{color:#cdd6e4}#tmr.over .big{color:#e8c46a}
+.v:before{background:#B8892A}.mk.here{background:#FBF6EA;box-shadow:0 0 0 3px #B8892A}
+.drawer a.cur,.x{background:#EEF1F6!important}
+</style>`,
+  vermelho: `<style>
+:root{--red:#B3122E;--red2:#B3122E;--gray:#F5F5F5;--bg:#E9E9E9}
+.top{background:#141414}.ib,.mq{background:#2b2b2b}.lab{color:#cfcfcf}#tmr.over .big{color:#ff7b8a}
+.ib.gold,.mq.on{background:#fff;color:#141414}#bn.gold,#back,.pbar{background:#B3122E}
+.v:before{background:#B3122E}.mk.here{background:#FBEFF1}.drawer a.cur,.x{background:#F4F4F4!important}
+</style>`,
+};
+
+/** Texto com **negrito** no HTML da folha (o modelo insere como HTML). */
+const aulaRich = (text: string) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+interface AulaBlock {
+  t: 'p' | 'h2' | 'h3' | 'v' | 'li' | 'note' | 'attr';
+  h: string;
+  ref?: string;
+  lv?: number;
+}
+
+function aulaBlocks(blocks: Block[]): AulaBlock[] {
+  return blocks.flatMap((b): AulaBlock[] => {
+    switch (b[0]) {
+      case 'p': return [{ t: 'p', h: aulaRich(b[1]) }];
+      case 'h': return [{ t: 'h3', h: escapeHtml(b[1]) }];
+      case 'fr': return [{ t: 'note', h: aulaRich(b[1]) }];
+      case 'txt': return [{ t: 'attr', h: aulaRich(b[1]) }];
+      case 'b': return b[1].map((i) => ({ t: 'li' as const, h: aulaRich(i), lv: 1 }));
+      case 'vs': return [{ t: 'v', h: `<i>“${escapeHtml(b[1][0])}”</i>`, ref: escapeHtml(b[1][1]) }];
+    }
+  });
+}
+
+const slugOf = (title: string) =>
+  `${title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'aula'}-${Date.now().toString(36)}`;
+
+function aulaHtml(message: Message, palette: HtmlPalette, origin: string): string {
+  const dados = {
+    slug: slugOf(message.titulo),
+    titulo: message.titulo,
+    modulo: '',
+    kicker: '',
+    selo: '',
+    fonte: origin,
+    meta: preachingMinutes() || 40,
+    blocos: [
+      ...aulaBlocks(message.abertura),
+      ...message.topicos.flatMap((t) => [
+        { t: 'h2' as const, h: escapeHtml([t.etiqueta, t.titulo].filter(Boolean).join(' — ')) },
+        ...aulaBlocks(t.blocos),
+      ]),
+    ],
+  };
+  return modeloAula
+    .replace('__TITULO__', () => escapeHtml(message.titulo))
+    .replace('__DADOS__', () => scriptJson(dados))
+    .replace('</head>', () => `${paletteMeta(palette)}${AULA_COLORS[palette]}\n</head>`);
+}
+
+/**
+ * `origin`: a linha pequena acima do título na folha ("Estudo", "Gerador"…),
+ * no lugar do nome do curso que o modelo trazia.
+ */
+export function messageHtml(message: Message, format: HtmlFormat, palette: HtmlPalette = 'azul', origin = ''): string {
+  if (format === 'aula') return aulaHtml(message, palette, origin);
   return format === 'a4' ? a4Html(message, palette) : topicsHtml(message, palette);
 }
 
@@ -314,7 +401,8 @@ export async function assistantHtmlFile(
   palette: HtmlPalette = 'azul',
 ): Promise<File> {
   const message = await buildMessage(doc, messages, translation);
-  const html = messageHtml(message, format, palette);
+  // a linha pequena acima do título da folha: o tipo de trabalho
+  const html = messageHtml(message, format, palette, GOAL_LABEL[doc.goal] ?? '');
   return new File([html], `${fileBase(message.titulo)}.html`, { type: 'text/html' });
 }
 

@@ -98,6 +98,7 @@ versão.
 | `pdfmake` 0.2 | PDF | Pagina, gera sumário com os números de página reais, cabeçalho/rodapé por página, tabelas e listas; embute as fontes |
 | `jszip` (já existia) | Conferência do .docx | Abre o pacote gerado |
 | Lora e Source Sans 3 (`public/fonts/`, OFL) | Fontes do PDF | Acentos e símbolos iguais em qualquer aparelho; entram no precache (funciona offline) |
+| EB Garamond e Barlow Condensed (OFL, Copyright 2017 The EB Garamond Project Authors / The Barlow Project Authors), embutidas em `src/core/export/modelo-aula-folha.html` como "Garamond MP" e "Cond MP" | Letras do formato "Aula — folha de apostila" | Vieram no modelo do dono; cada HTML gerado leva as letras (≈200 KB) e fica igual em qualquer aparelho, sem internet |
 
 As três bibliotecas são carregadas **sob demanda**: o carregamento inicial do
 app não cresce.

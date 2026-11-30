@@ -141,8 +141,8 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [htmlBusy, setHtmlBusy] = useState(false);
   const [htmlError, setHtmlError] = useState('');
-  const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho'>('azul');
-  const makeHtml = async (format: 'topicos' | 'a4') => {
+  const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho' | 'vinho'>('azul');
+  const makeHtml = async (format: 'topicos' | 'aula' | 'a4') => {
     setHtmlBusy(true);
     setHtmlError('');
     try {
@@ -281,11 +281,15 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           // Modo Púlpito), usa eles; numa página comum, muda a letra da página.
           const bridge =
             // título e tópicos do modelo Modo Púlpito crescem com a letra (--fs)
-            '<style>@media screen{html:has(#fsp) .kick{font-size:clamp(calc(var(--fs)*1.35),calc(var(--fs)*.9 + 2.4vw),calc(var(--fs)*2.1))}' +
-            'html:has(#fsp) h2{font-size:clamp(calc(var(--fs)*1.15),calc(var(--fs)*.8 + 1.8vw),calc(var(--fs)*1.7))}' +
-            'html:has(#fsp) .tag{font-size:calc(var(--fs)*.68)}}</style>' +
+            // (só nele: a folha de apostila já mede tudo em em)
+            '<style>@media screen{html:has(#deck) .kick{font-size:clamp(calc(var(--fs)*1.35),calc(var(--fs)*.9 + 2.4vw),calc(var(--fs)*2.1))}' +
+            'html:has(#deck) h2{font-size:clamp(calc(var(--fs)*1.15),calc(var(--fs)*.8 + 1.8vw),calc(var(--fs)*1.7))}' +
+            'html:has(#deck) .tag{font-size:calc(var(--fs)*.68)}}</style>' +
             // a meta do cronômetro da mensagem segue a do Modo Pregação do app
-            `<script>(function(){var m=document.getElementById("meta"),v="${minutes}";if(!m)return;` +
+            // na folha de apostila a meta são botões (40, 45, 50): toca no certo
+            `<script>(function(){var v="${minutes}",q=document.getElementById("mq");` +
+            'if(q&&v!=="0"){var b=q.querySelector(\'[data-m="\'+v+\'"]\');if(!b){b=document.createElement("button");b.className="mq";b.dataset.m=v;b.textContent=v;q.appendChild(b)}b.click();return;}' +
+            'var m=document.getElementById("meta");if(!m)return;' +
             'if(![].some.call(m.options,function(o){return o.value===v})){var o=document.createElement("option");o.value=o.textContent=v;m.insertBefore(o,m.lastElementChild)}' +
             'm.value=v;m.dispatchEvent(new Event("change"));})();<\/script>' +
             '<script>(function(){var s=1;function letra(d){var b=document.getElementById(d>0?"fsp":"fsm");' +
@@ -565,7 +569,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             Os títulos viram tópicos. O original continua aqui; o HTML entra como um item novo nesta mesma aba.
           </p>
           <div className="row row-wrap" role="radiogroup" aria-label="Cores" style={{ gap: 'var(--sp-2)' }}>
-            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto']] as const).map(([value, label]) => (
+            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto'], ['vinho', 'Vinho e creme']] as const).map(([value, label]) => (
               <button
                 key={value}
                 className={`chip${htmlPalette === value ? ' active' : ''}`}
@@ -579,6 +583,9 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           </div>
           <button className="btn btn-primary" disabled={htmlBusy} onClick={() => makeHtml('topicos')}>
             {htmlBusy ? 'Transformando…' : 'Mensagem por tópicos (como no Gerador)'}
+          </button>
+          <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('aula')}>
+            Aula — folha de apostila (com tópicos e cronômetro)
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('a4')}>
             Apostila em página A4
