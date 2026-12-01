@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-01-levar-analise',
+    title: 'A análise da IA vai para Estudos',
+    items: [
+      {
+        title: 'Levar este estudo',
+        text: 'Na Bíblia, depois da análise da IA (como a exegese do capítulo), o quadro "Levar este estudo" manda para Estudos em HTML — na Aula, folha de apostila, por tópicos ou A4, nas cores que escolher — ou baixa em PDF.',
+      },
+      {
+        title: 'Análise mais legível',
+        text: 'Negritos, itálicos, listas e títulos da análise agora aparecem formatados, sem os asteriscos.',
+      },
+    ],
+  },
+  {
     id: '2026-11-30-aula-folha',
     title: 'Novo formato: Aula — folha de apostila',
     items: [
