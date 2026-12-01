@@ -6,6 +6,12 @@ import { parseReference } from '../../core/bible/reference';
 import { bookName } from '../../core/bible/canon';
 import { getChapter } from '../../core/bible/repository';
 import { findAnalysis, saveAnalysis } from '../../core/data/aiAnalyses';
+import { analysisText, analysisToDocument } from '../../core/ai/analysisExport';
+import { useSettings } from '../../core/settings/SettingsContext';
+import { useToast } from '../../components/Toast';
+import { SelectInput } from '../../components/ui';
+import { Markdown } from '../assistant/Markdown';
+import { previewLabel } from './VersePreview';
 
 const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
   { id: 'exegese', label: 'Exegese', icon: '🔬' },
@@ -35,6 +41,9 @@ interface Props {
   chapterMode?: boolean;
 }
 
+/** As referências da análise já vêm sem colchetes: nenhuma vira botão no texto. */
+const NO_REFS = new Set<string>();
+
 interface VersePreview {
   ref: string;
   label: string;
@@ -46,6 +55,85 @@ interface VersePreview {
  * seções. As análises daqui são rápidas e ficam salvas; o assistente é onde se
  * aprofunda (com IA ou sem ela, lendo materiais, montando o documento).
  */
+/**
+ * Depois da análise pronta: baixar em PDF ou mandar para Estudos em HTML
+ * (pedido do dono). Mesmos formatos e cores do "Gerar em HTML" do assistente.
+ */
+function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
+  result: AiResponse; taskLabel: string; reference: string; translation: string; onNavigate: () => void;
+}) {
+  const navigate = useNavigate();
+  const { notify } = useToast();
+  const { settings } = useSettings();
+  const [format, setFormat] = useState<'aula' | 'topicos' | 'a4'>('aula');
+  const [palette, setPalette] = useState<'azul' | 'vermelho' | 'vinho'>('azul');
+  const [busy, setBusy] = useState<'' | 'estudos' | 'pdf'>('');
+  const run = async (kind: 'estudos' | 'pdf') => {
+    setBusy(kind);
+    try {
+      const doc = analysisToDocument(result, taskLabel, reference);
+      if (kind === 'pdf') {
+        const [{ exportDocument }, { deliverFile }] = await Promise.all([
+          import('../../core/ai/assistantDocument'),
+          import('../../core/export/deliver'),
+        ]);
+        const { blob, filename } = await exportDocument(doc, [], translation, 'pdf', settings.userName);
+        notify(await deliverFile(blob, filename));
+      } else {
+        const { assistantHtmlFile, saveHtmlTo } = await import('../../core/ai/assistantHtml');
+        const file = await assistantHtmlFile(doc, [], translation, format, palette);
+        const path = await saveHtmlTo('estudos', doc.title, file);
+        onNavigate();
+        navigate(path);
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Não foi possível levar o estudo.');
+    } finally {
+      setBusy('');
+    }
+  };
+  return (
+    <div className="card stack ai-take" style={{ gap: 'var(--sp-3)' }}>
+      <strong>Levar este estudo</strong>
+      <div className="grid grid-2" style={{ gap: 'var(--sp-2)' }}>
+        <SelectInput
+          label="Formato"
+          value={format}
+          onChange={(v) => setFormat(v as typeof format)}
+          options={[
+            { value: 'aula', label: 'Aula — folha de apostila' },
+            { value: 'topicos', label: 'Mensagem por tópicos' },
+            { value: 'a4', label: 'Apostila em página A4' },
+          ]}
+        />
+        <SelectInput
+          label="Cores"
+          value={palette}
+          onChange={(v) => setPalette(v as typeof palette)}
+          options={[
+            { value: 'azul', label: 'Azul e dourado' },
+            { value: 'vermelho', label: 'Vermelho e preto' },
+            { value: 'vinho', label: 'Vinho e creme' },
+          ]}
+        />
+      </div>
+      <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
+        <button className="btn btn-primary" disabled={!!busy} onClick={() => run('estudos')}>
+          <Icon name="folder" size={18} />
+          <span>{busy === 'estudos' ? 'Gerando…' : 'Mandar para Estudos'}</span>
+        </button>
+        <button className="btn" disabled={!!busy} onClick={() => run('pdf')}>
+          <Icon name="download" size={18} />
+          <span>{busy === 'pdf' ? 'Gerando…' : 'Baixar PDF'}</span>
+        </button>
+      </div>
+      <p className="small dim" style={{ margin: 0 }}>
+        Em Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.
+      </p>
+    </div>
+  );
+}
+
 function DeepenInAssistant({ reference, onNavigate }: { reference: string; onNavigate: () => void }) {
   const navigate = useNavigate();
   const go = () => {
@@ -244,11 +332,15 @@ export function AiContent({
               </div>
             )}
 
-            {result.segments.map((seg, i) => (
-              <div key={i} className="ai-segment">
-                <p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{seg.text}</p>
-              </div>
-            ))}
+            {/* negrito, itálico, listas e títulos, como no assistente (antes
+                os asteriscos apareciam crus) */}
+            <div className="ai-segment">
+              <Markdown
+                text={analysisText(result)}
+                validRefs={NO_REFS}
+                onRef={(t) => openRef(previewLabel(t))}
+              />
+            </div>
 
             {result.suggestedReferences.length > 0 && (
               <div>
@@ -300,6 +392,15 @@ export function AiContent({
             <p className="small dim" style={{ fontStyle: 'italic', margin: 0 }}>
               {result.disclaimer}
             </p>
+            {activeTask && (
+              <TakeStudy
+                result={result}
+                taskLabel={taskList.find((t) => t.id === activeTask)?.label ?? 'Estudo'}
+                reference={reference}
+                translation={translation}
+                onNavigate={onNavigate}
+              />
+            )}
             <DeepenInAssistant reference={reference} onNavigate={onNavigate} />
             <p className="small dim" style={{ margin: 0 }}>
               Fonte: {result.provider}
