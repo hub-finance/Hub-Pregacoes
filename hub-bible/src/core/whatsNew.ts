@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-02-html-escuro',
+    title: 'HTML no escuro: preto e dourado',
+    items: [
+      {
+        title: 'Preto e dourado (escuro)',
+        text: 'Ao gerar o HTML (do PDF, do assistente ou da análise da Bíblia), escolha "Preto e dourado (escuro)". Na Aula — folha de apostila, o botão ◐ troca entre claro e escuro a qualquer momento (no celular, fica no menu ☰). Impresso e PDF saem sempre claros.',
+      },
+    ],
+  },
+  {
     id: '2026-12-02-ia-direta',
     title: 'IA mais direta',
     items: [

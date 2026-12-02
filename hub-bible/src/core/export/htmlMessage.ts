@@ -125,18 +125,20 @@ export function htmlTitle(html: string): string | null {
 /* ───────────────────────────── o PDF ───────────────────────────── */
 
 /** As cores da mensagem: azul-marinho e dourado, ou vermelho e preto. */
-export type HtmlPalette = 'azul' | 'vermelho' | 'vinho';
+export type HtmlPalette = 'azul' | 'vermelho' | 'vinho' | 'escuro';
 const PALETTES: Record<HtmlPalette, { NAVY: string; BLUE: string; GOLD: string; GOLD_LIGHT: string }> = {
   azul: { NAVY: '#1E2A3E', BLUE: '#24427a', GOLD: '#B8892A', GOLD_LIGHT: '#F6EEDB' },
   vermelho: { NAVY: '#141414', BLUE: '#8E1B26', GOLD: '#B3122E', GOLD_LIGHT: '#F8E3E5' },
   vinho: { NAVY: '#6D2E46', BLUE: '#8A4A63', GOLD: '#A26769', GOLD_LIGHT: '#F5EDE0' },
+  // o PDF sai em papel branco: preto e dourado
+  escuro: { NAVY: '#111111', BLUE: '#2b2b2b', GOLD: '#B8892A', GOLD_LIGHT: '#F6F1E4' },
 };
 // valem durante a montagem de um PDF (que é síncrona), na paleta da mensagem
 let { NAVY, BLUE, GOLD, GOLD_LIGHT } = PALETTES.azul;
 
 /** A paleta gravada no HTML gerado pelo app; os demais seguem no azul e dourado. */
 export const paletteOf = (html: string): HtmlPalette => {
-  const m = /<meta\s+name="hub-paleta"\s+content="(azul|vermelho|vinho)"/i.exec(html);
+  const m = /<meta\s+name="hub-paleta"\s+content="(azul|vermelho|vinho|escuro)"/i.exec(html);
   if (m) return m[1] as HtmlPalette;
   // a folha de apostila do dono, sem marca, nasce em vinho e creme
   return /id="mp-dados"/.test(html) ? 'vinho' : 'azul';
