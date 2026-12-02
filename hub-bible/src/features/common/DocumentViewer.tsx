@@ -141,7 +141,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [htmlBusy, setHtmlBusy] = useState(false);
   const [htmlError, setHtmlError] = useState('');
-  const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho' | 'vinho'>('azul');
+  const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho' | 'vinho' | 'escuro'>('azul');
   const makeHtml = async (format: 'topicos' | 'aula' | 'a4') => {
     setHtmlBusy(true);
     setHtmlError('');
@@ -569,7 +569,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             Os títulos viram tópicos. O original continua aqui; o HTML entra como um item novo nesta mesma aba.
           </p>
           <div className="row row-wrap" role="radiogroup" aria-label="Cores" style={{ gap: 'var(--sp-2)' }}>
-            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto'], ['vinho', 'Vinho e creme']] as const).map(([value, label]) => (
+            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto'], ['vinho', 'Vinho e creme'], ['escuro', 'Preto e dourado (escuro)']] as const).map(([value, label]) => (
               <button
                 key={value}
                 className={`chip${htmlPalette === value ? ' active' : ''}`}

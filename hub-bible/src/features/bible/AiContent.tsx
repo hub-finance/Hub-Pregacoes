@@ -66,7 +66,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
   const { notify } = useToast();
   const { settings } = useSettings();
   const [format, setFormat] = useState<'aula' | 'topicos' | 'a4'>('aula');
-  const [palette, setPalette] = useState<'azul' | 'vermelho' | 'vinho'>('azul');
+  const [palette, setPalette] = useState<'azul' | 'vermelho' | 'vinho' | 'escuro'>('azul');
   const [busy, setBusy] = useState<'' | 'estudos' | 'pdf'>('');
   const run = async (kind: 'estudos' | 'pdf') => {
     setBusy(kind);
@@ -114,6 +114,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
             { value: 'azul', label: 'Azul e dourado' },
             { value: 'vermelho', label: 'Vermelho e preto' },
             { value: 'vinho', label: 'Vinho e creme' },
+            { value: 'escuro', label: 'Preto e dourado (escuro)' },
           ]}
         />
       </div>

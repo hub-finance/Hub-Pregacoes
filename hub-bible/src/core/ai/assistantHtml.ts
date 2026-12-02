@@ -31,12 +31,14 @@ import type { Devotional, Sermon, Study } from '../db/types';
  */
 export type HtmlFormat = 'topicos' | 'aula' | 'a4';
 /** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
-export type HtmlPalette = 'azul' | 'vermelho' | 'vinho';
+export type HtmlPalette = 'azul' | 'vermelho' | 'vinho' | 'escuro';
 
 const COLORS: Record<HtmlPalette, { dark: string; accent: string; accentText: string; light: string; quote: string }> = {
   azul: { dark: '#1E2A3E', accent: '#B8892A', accentText: '#8A6A2F', light: '#F6F1E4', quote: '#F4F6FA' },
   vermelho: { dark: '#141414', accent: '#B3122E', accentText: '#8E1B26', light: '#F8E3E5', quote: '#F5F5F5' },
   vinho: { dark: '#6D2E46', accent: '#A26769', accentText: '#6D2E46', light: '#F5EDE0', quote: '#F5EDE0' },
+  // escuro na tela; estas são as cores do impresso (preto e dourado no papel branco)
+  escuro: { dark: '#111111', accent: '#B8892A', accentText: '#8A6A2F', light: '#F6F1E4', quote: '#F5F5F5' },
 };
 
 /** Marca no HTML: o PDF feito depois pelo app sai nas mesmas cores. */
@@ -48,6 +50,20 @@ const WINE_TOPICS = `<style>
 :root{--navy:#6D2E46;--blue:#8A4A63;--gold:#A26769;--goldl:#F5EDE0}
 .top{background:#6D2E46}.box{background:#8A4A63}.lab{color:#ECE2D0}#tmr .big{color:#F2D9B8}
 @media print{:root{--gold:#6D2E46;--goldl:#F5EDE0}}
+</style>`;
+
+/** Preto e dourado no modelo de tópicos (só na tela; impresso sai claro). */
+const DARK_TOPICS = `<style>
+@media screen{
+:root{color-scheme:dark;--bg:#0F0F12;--soft:#18181D;--soft2:#202024;--ink:#E8E8EA;--mute:#9A9AA2;--navy:#F5C518;--blue:#F5C518;--gold:#F5C518;--goldl:#17171C}
+.top{background:#000!important;border-bottom:1px solid #222}.box,.top .ib{background:#1E1E22!important;color:#F2F2F2!important}
+.lab{color:#9A9AA2}#tmr .big{color:#F5C518}.ib{color:#F2F2F2}
+.ib.gold,.top .ib.gold,#back,.tag{color:#111!important}
+.top .ib.gold{background:#F5C518!important}
+b,.fr,.qs p{color:#FFFFFF}.vs{color:#E9E2C8}.decl{background:#1A1A1F;color:#EEE}
+.k.mark{background:#2A2410}.sheet{background:#0F0F12;color:#EEE}.bar{border-color:#222}
+.chip b{color:#F5C518}
+}
 </style>`;
 
 const RED_TOPICS = `<style>
@@ -241,7 +257,7 @@ function topicsHtml(message: Message, palette: HtmlPalette): string {
   const html = withMinutes(modeloTopicos, preachingMinutes())
     .replace('__TITULO__', () => escapeHtml(message.titulo))
     .replace('__MENSAGEM__', () => scriptJson(message));
-  const extra = paletteMeta(palette) + (palette === 'vermelho' ? RED_TOPICS : palette === 'vinho' ? WINE_TOPICS : '');
+  const extra = paletteMeta(palette) + (palette === 'vermelho' ? RED_TOPICS : palette === 'vinho' ? WINE_TOPICS : palette === 'escuro' ? DARK_TOPICS : '');
   return html.replace('</head>', () => `${extra}\n</head>`);
 }
 
@@ -259,6 +275,12 @@ function blockHtml(block: Block): string {
 }
 
 /** A apostila: página A4 corrida, com h1 e h2 (o app faz deles o menu). */
+/** A apostila A4 no escuro (só na tela). */
+const A4_DARK = `@media screen{html{background:#050506}body{color:#E8E8EA}.folha{background:#0F0F12}
+h1,h2{color:#F5C518!important}h3,cite{color:#F5C518!important}h1{border-color:#F5C518}h2{border-color:#F5C518}
+.destaque{background:#17171C}blockquote{background:#18181D;border-color:#F5C518}blockquote p{color:#E9E2C8}
+strong{color:#fff}li::marker{color:#F5C518}}`;
+
 function a4Html(message: Message, palette: HtmlPalette): string {
   const c = COLORS[palette];
   const body = [
@@ -295,6 +317,7 @@ blockquote p{margin:0;font-style:italic}
 cite{display:block;margin-top:.4em;font-style:normal;font-weight:700;font-size:.85em;color:${c.accentText}}
 @media screen and (max-width:700px){.folha{padding:18px 16px}html{font-size:106%}}
 @media print{.folha{padding:0;max-width:none}}
+${palette === 'escuro' ? A4_DARK : ''}
 </style>
 </head>
 <body>
@@ -311,6 +334,8 @@ ${body}
 /** Cores da folha: o modelo nasce em vinho e creme; as outras sobrepõem. */
 const AULA_COLORS: Record<HtmlPalette, string> = {
   vinho: '',
+  // a folha nasce escura (D.escuro) e o botão ◐ troca; no claro, o azul e dourado
+  escuro: '',
   azul: `<style>
 :root{--red:#1E2A3E;--red2:#B8892A;--gray:#F4F6FA;--bg:#E6EAF1}
 .ib,.mq{background:#34476a}.lab{color:#cdd6e4}#tmr.over .big{color:#e8c46a}
@@ -324,6 +349,9 @@ const AULA_COLORS: Record<HtmlPalette, string> = {
 .v:before{background:#B3122E}.mk.here{background:#FBEFF1}.drawer a.cur,.x{background:#F4F4F4!important}
 </style>`,
 };
+
+// no claro, a folha escura usa o azul e dourado
+AULA_COLORS.escuro = AULA_COLORS.azul;
 
 /** Texto com **negrito** no HTML da folha (o modelo insere como HTML). */
 const aulaRich = (text: string) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -360,6 +388,7 @@ function aulaHtml(message: Message, palette: HtmlPalette, origin: string): strin
     selo: '',
     fonte: origin,
     meta: preachingMinutes() || 40,
+    escuro: palette === 'escuro',
     blocos: [
       ...aulaBlocks(message.abertura),
       ...message.topicos.flatMap((t) => [

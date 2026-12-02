@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Cond MP","Arial Narrow",
 main{padding:122px 12px 90px}
 .sheet{max-width:210mm;margin:0 auto;background:#fff;box-shadow:0 6px 28px rgba(74,29,48,.16);padding:14mm 15mm 20mm;font-family:"Garamond MP","Adobe Garamond Pro",Garamond,Georgia,serif;font-size:var(--fs);line-height:1.5;color:var(--ink)}
 @media (max-width:700px){.sheet{padding:20px 16px 40px}.top{gap:6px;padding-left:8px;padding-right:8px}.big{font-size:22px;min-width:64px}.lab{font-size:10px}.mq{min-width:38px}}
-@media (max-width:480px){.top>.box:first-child{display:none}.lab{display:none}.top{gap:5px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}.big{font-size:20px;min-width:56px}.ib{min-width:38px;padding:0 6px}.mq{min-width:34px;font-size:15px}#fsm,#fsp{display:none}.pos{top:calc(52px + env(safe-area-inset-top))}main{padding-top:96px}#resume{top:calc(96px + env(safe-area-inset-top))}html{scroll-padding-top:96px}}
+@media (max-width:480px){.top>.box:first-child{display:none}.lab{display:none}.top{gap:5px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}.big{font-size:20px;min-width:56px}.ib{min-width:38px;padding:0 6px}.mq{min-width:34px;font-size:15px}#fsm,#fsp,#thm{display:none}.pos{top:calc(52px + env(safe-area-inset-top))}main{padding-top:96px}#resume{top:calc(96px + env(safe-area-inset-top))}html{scroll-padding-top:96px}}
 .run{font-family:"Cond MP",sans-serif;font-size:.6em;letter-spacing:.06em;color:var(--ink);margin-bottom:1.6em}
 .run b{font-weight:700}
 .cover{display:flex;align-items:flex-start;justify-content:space-between;gap:1em;margin:0 0 2em}
@@ -85,6 +85,42 @@ td{border:1px solid var(--ink);padding:.25em .5em;vertical-align:top;text-align:
 #resume{position:fixed;z-index:25;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));background:var(--red);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .4s;pointer-events:none;font-family:inherit}
 #resume.on{opacity:1}
 @media print{.top,.pos,.fab,#back,.menu,#resume{display:none!important}body{background:#fff}main{padding:0}.sheet{box-shadow:none;max-width:none;font-family:'Source Sans 3','Source Sans Pro',Calibri,Arial,sans-serif}}
+
+/* ===== Escuro: preto e dourado (no desenho do dono). Só na tela: impresso sai claro ===== */
+@media screen{
+html.dark body{background:#050506!important}
+html.dark .top{background:#000!important;border-bottom:1px solid #222}
+html.dark .ib,html.dark .mq{background:#1E1E22!important;color:#F2F2F2!important}
+html.dark .ib.gold,html.dark .mq.on,html.dark #bn,html.dark #back{background:#F5C518!important;color:#111!important}
+html.dark .lab{color:#9A9AA2!important}
+html.dark #tmr.over .big{color:#FF4D4D!important}
+html.dark .pos{background:#0D0D10!important;border-color:#222!important;color:#8C8C94!important}
+html.dark .pos b{color:#F5C518!important}
+html.dark .pbar{background:#F5C518!important}
+html.dark .sheet{background:#0F0F12!important;color:#E8E8EA!important;box-shadow:0 0 0 1px #1F1F24!important}
+html.dark .sheet h1,html.dark .sheet h2,html.dark .sheet h3,html.dark .cover h1,html.dark .cover .k{color:#F5C518!important}
+html.dark .run,html.dark .run b{color:#BDBDC4!important}
+html.dark p,html.dark .li,html.dark .ol,html.dark td{color:#E8E8EA!important}
+html.dark .li:before{color:#F5C518!important}
+html.dark .sheet b{color:#FFFFFF!important}
+html.dark .v{background:#18181D!important;color:#E9E2C8!important}
+html.dark .v i{color:#E9E2C8!important}
+html.dark .v:before{background:#F5C518!important}
+html.dark .v .ref{color:#F5C518!important}
+html.dark .note,html.dark .q{background:#17171C!important;color:#E6E6EA!important;border-color:#F5C518!important}
+html.dark .note{padding:.6em .9em;border-left:3px solid #F5C518}
+html.dark .attr{color:#F5C518!important}
+html.dark th{background:#F5C518!important;color:#111!important;border-color:#3A3A40!important}
+html.dark td{background:#141418!important;border-color:#2E2E34!important}
+html.dark .mk.here{background:#2A2410!important;box-shadow:0 0 0 3px #F5C518!important}
+html.dark .drawer{background:#0F0F12!important;color:#EEE}
+html.dark .drawer h4,html.dark .drawer a{color:#F5C518!important}
+html.dark .drawer a.s,html.dark .note2{color:#A0A0A8!important}
+html.dark .drawer a.cur{background:#2A2410!important}
+html.dark .set .ib{background:#1E1E22!important}
+html.dark .x{background:#1E1E22!important;color:#F5C518!important}
+html.dark #resume{background:#F5C518!important;color:#111!important}
+}
 </style>
 </head>
 <body>
@@ -97,6 +133,7 @@ td{border:1px solid var(--ink);padding:.25em .5em;vertical-align:top;text-align:
   <div class="box"><span class="lab">Meta (min)</span>
     <div class="trow" id="mq"><button class="mq" data-m="40">40</button><button class="mq" data-m="45">45</button><button class="mq" data-m="50">50</button></div></div>
   <span class="sp"></span>
+  <button class="ib" id="thm" aria-label="Trocar cor: claro ou escuro"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:middle"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <button class="ib" id="fsm" aria-label="Diminuir letra">A−</button>
   <button class="ib" id="fsp" aria-label="Aumentar letra">A+</button>
   <button class="ib" id="mnu" aria-label="Mapa da mensagem e ajustes">☰</button>
@@ -115,6 +152,7 @@ td{border:1px solid var(--ink);padding:.25em .5em;vertical-align:top;text-align:
     <button class="ib" id="clr">Limpar marcação</button>
     <button class="ib" id="ini">Começar do início</button>
     <button class="ib" id="full">Tela cheia</button>
+    <button class="ib" id="thm2" aria-label="Trocar cor: claro ou escuro">Claro / escuro</button>
     <button class="ib" id="fsm2" aria-label="Diminuir letra">Letra A−</button>
     <button class="ib" id="fsp2" aria-label="Aumentar letra">Letra A+</button>
   </div>
@@ -176,6 +214,10 @@ $("clr").onclick=()=>{mark=null;store("mark","");paint();};
 /* Tamanho da letra */
 let fs=+(store("fs")||19);
 const setFs=v=>{fs=Math.max(15,Math.min(30,v));document.documentElement.style.setProperty("--fs",fs+"px");store("fs",String(fs));upd();};
+/* Claro ou escuro: começa na cor escolhida ao gerar e lembra a troca */
+const theme=d=>{document.documentElement.classList.toggle("dark",d);store("tema",d?"dark":"light");};
+{const t=store("tema");theme(t?t==="dark":!!D.escuro);}
+$("thm").onclick=$("thm2").onclick=()=>theme(!document.documentElement.classList.contains("dark"));
 $("fsm").onclick=()=>setFs(fs-1);$("fsp").onclick=()=>setFs(fs+1);$("fsm2").onclick=()=>setFs(fs-1);$("fsp2").onclick=()=>setFs(fs+1);
 /* Cronômetro */
 let meta=+(store("meta")||D.meta||40),run=false,acc=0,t0=0,lock=null;

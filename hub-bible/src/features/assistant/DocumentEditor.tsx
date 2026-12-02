@@ -271,6 +271,7 @@ export function DocumentEditor({
               { value: 'azul', label: 'Azul e dourado' },
               { value: 'vermelho', label: 'Vermelho e preto' },
               { value: 'vinho', label: 'Vinho e creme' },
+              { value: 'escuro', label: 'Preto e dourado (escuro)' },
             ]}
           />
           <SelectInput
