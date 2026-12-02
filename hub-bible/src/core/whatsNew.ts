@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-02-ia-direta',
+    title: 'IA mais direta',
+    items: [
+      {
+        title: 'Respostas objetivas e profundas',
+        text: 'O assistente e as análises da Bíblia agora respondem de forma prática e direta: sem introdução genérica nem palavreado, cada parágrafo com conteúdo e a referência que o sustenta. Na exegese, cada parte traz só o essencial, e a parte que não se aplica ao texto é pulada.',
+      },
+    ],
+  },
+  {
     id: '2026-12-01-levar-analise',
     title: 'A análise da IA vai para Estudos',
     items: [
