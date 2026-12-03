@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-03-busca-levar',
+    title: 'Da Busca para a mensagem',
+    items: [
+      {
+        title: 'Copiar, enviar e levar versículos',
+        text: 'Na Busca, toque num resultado: o versículo já vem marcado, e você pode tocar em outros do capítulo para juntar. Depois: Copiar, Enviar (WhatsApp, e-mail…) ou "Levar para mensagem ou estudo" — uma mensagem nova no Gerador, um estudo novo em Estudos, ou acrescentar a um que você já tem.',
+      },
+    ],
+  },
+  {
     id: '2026-12-02-html-escuro',
     title: 'HTML no escuro: preto e dourado',
     items: [

@@ -13,6 +13,16 @@ import { addFavorite } from '../../core/data/favorites';
 import { createNote } from '../../core/data/notes';
 import { useAsync, useDebounced, useIsWide } from '../../hooks';
 import { useToast } from '../../components/Toast';
+import { copyToClipboard, formatShareText, shareText } from '../../core/share/share';
+import { studyRoute } from '../../core/data/documents';
+import {
+  addToSermon,
+  addToStudy,
+  pickedReference,
+  pickedText,
+  recentTargets,
+  type PickedVerses,
+} from '../../core/data/collectVerses';
 
 type Scope = 'all' | 'AT' | 'NT' | string;
 
@@ -37,6 +47,10 @@ export default function SearchPage() {
   const [previewHit, setPreviewHit] = useState<SearchHit | null>(null);
   const [previewContext, setPreviewContext] = useState<string[]>([]);
   const [previewLoading, setPreviewLoading] = useState(false);
+  // versículos escolhidos na prévia: o encontrado e os que o usuário tocar
+  const [picked, setPicked] = useState<number[]>([]);
+  const [takeOpen, setTakeOpen] = useState(false);
+  const targets = useAsync(() => (takeOpen ? recentTargets() : Promise.resolve(null)), [takeOpen]);
 
   const translation = settings.defaultTranslation;
   const meta = useAsync(() => getMeta(translation), [translation]);
@@ -80,6 +94,7 @@ export default function SearchPage() {
 
   const openPreview = useCallback(async (hit: SearchHit) => {
     setPreviewHit(hit);
+    setPicked([hit.verse]);
     setPreviewLoading(true);
     try {
       const verses = await getChapter(translation, hit.book, hit.chapter);
@@ -112,6 +127,50 @@ export default function SearchPage() {
     ? `${previewHit.bookName} ${previewHit.chapter}:${previewHit.verse}`
     : '';
 
+  const togglePick = (v: number) =>
+    setPicked((cur) => (cur.includes(v) ? (cur.length > 1 ? cur.filter((x) => x !== v) : cur) : [...cur, v].sort((a, b) => a - b)));
+
+  const pickedVerses = (): PickedVerses | null =>
+    previewHit && previewContext.length
+      ? {
+          book: previewHit.book,
+          chapter: previewHit.chapter,
+          verses: picked,
+          texts: picked.map((v) => previewContext[v - 1] ?? ''),
+          translationLabel: meta.data?.shortName ?? translation,
+        }
+      : null;
+
+  const copyPicked = async () => {
+    const p = pickedVerses();
+    if (!p) return;
+    const ok = await copyToClipboard(formatShareText(pickedText(p), pickedReference(p), p.translationLabel));
+    notify(ok ? 'Versículo copiado.' : 'Não foi possível copiar.');
+  };
+
+  const sharePicked = async () => {
+    const p = pickedVerses();
+    if (!p) return;
+    const result = await shareText({ title: pickedReference(p), text: formatShareText(pickedText(p), pickedReference(p), p.translationLabel) });
+    if (result === 'copied') notify('Copiado — cole onde quiser enviar.');
+    else if (result === 'failed') notify('Não foi possível enviar.');
+  };
+
+  const takeTo = async (kind: 'sermon' | 'study', id?: string) => {
+    const p = pickedVerses();
+    if (!p) return;
+    if (kind === 'sermon') {
+      const sid = await addToSermon(p, id);
+      notify(id ? 'Versículo acrescentado à mensagem.' : 'Mensagem nova criada no Gerador.');
+      navigate(`/sermoes/${sid}`);
+    } else {
+      const st = await addToStudy(p, id);
+      notify(id ? 'Versículo acrescentado ao estudo.' : 'Estudo novo criado em Estudos.');
+      navigate(`${studyRoute(st)}/${st.id}`);
+    }
+    setTakeOpen(false);
+  };
+
   const previewBody = previewHit && (
     <div className="stack" style={{ gap: 'var(--sp-3)' }}>
       {previewLoading ? (
@@ -121,12 +180,18 @@ export default function SearchPage() {
           <div className="verse-preview-context">
             {previewContext.map((text, i) => {
               const v = i + 1;
-              const isCurrent = v === previewHit.verse;
+              const isCurrent = picked.includes(v);
               return (
                 <p
                   key={v}
                   className={`verse-preview-line${isCurrent ? ' current' : ''}`}
                   id={`preview-v-${v}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isCurrent}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => togglePick(v)}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), togglePick(v))}
                 >
                   <sup className="verse-num">{v}</sup> {text}
                 </p>
@@ -135,9 +200,32 @@ export default function SearchPage() {
           </div>
         </>
       )}
+      {!previewLoading && previewContext.length > 0 && (
+        <>
+          <p className="small dim" style={{ margin: 0 }}>
+            {picked.length === 1
+              ? 'Toque em outros versículos para juntar a este.'
+              : `${picked.length} versículos escolhidos — toque de novo para tirar.`}
+          </p>
+          <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
+            <button className="btn btn-sm" onClick={copyPicked}>
+              <Icon name="copy" size={16} />
+              Copiar
+            </button>
+            <button className="btn btn-sm" onClick={sharePicked}>
+              <Icon name="share" size={16} />
+              Enviar
+            </button>
+            <button className="btn btn-sm btn-primary" onClick={() => setTakeOpen(true)}>
+              <Icon name="plus" size={16} />
+              Levar para mensagem ou estudo
+            </button>
+          </div>
+        </>
+      )}
       <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
         <button
-          className="btn btn-sm btn-primary"
+          className="btn btn-sm"
           onClick={() => navigate(`/biblia/${previewHit.book}/${previewHit.chapter}?v=${previewHit.verse}`)}
         >
           <Icon name="book" size={16} />
@@ -332,6 +420,44 @@ export default function SearchPage() {
           description='Digite uma palavra ("graça"), uma expressão entre aspas ("não temas") ou uma referência (João 3:16).'
         />
       )}
+
+      <Sheet open={takeOpen} title="Levar para…" onClose={() => setTakeOpen(false)}>
+        <div className="stack" style={{ gap: 'var(--sp-3)' }}>
+          {(() => { const p = pickedVerses(); return p ? <p className="small dim" style={{ margin: 0 }}>{pickedReference(p)}</p> : null; })()}
+          <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
+            <button className="btn btn-primary" onClick={() => takeTo('sermon')}>
+              <Icon name="sermon" size={16} />
+              Nova mensagem no Gerador
+            </button>
+            <button className="btn btn-primary" onClick={() => takeTo('study')}>
+              <Icon name="folder" size={16} />
+              Novo estudo em Estudos
+            </button>
+          </div>
+          {targets.data && targets.data.sermons.length > 0 && (
+            <div className="stack" style={{ gap: 'var(--sp-1)' }}>
+              <strong className="small">Acrescentar a uma mensagem</strong>
+              {targets.data.sermons.map((s) => (
+                <button key={s.id} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={() => takeTo('sermon', s.id)}>
+                  <Icon name="sermon" size={16} />
+                  <span className="truncate">{s.title || 'Mensagem sem título'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {targets.data && targets.data.studies.length > 0 && (
+            <div className="stack" style={{ gap: 'var(--sp-1)' }}>
+              <strong className="small">Acrescentar a um estudo</strong>
+              {targets.data.studies.map((s) => (
+                <button key={s.id} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={() => takeTo('study', s.id)}>
+                  <Icon name="folder" size={16} />
+                  <span className="truncate">{s.title || 'Estudo sem título'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </Sheet>
 
       {isWide && previewHit ? (
         <div className="search-layout has-panel">

@@ -101,6 +101,7 @@ export const TOPICS: Topic[] = [
     icon: 'search',
     title: 'Buscar no texto',
     steps: [
+      'Toque num resultado para ver o capítulo: o versículo encontrado já vem marcado, e você pode tocar em outros para juntar. Embaixo: Copiar, Enviar e "Levar para mensagem ou estudo" (mensagem nova no Gerador, estudo novo em Estudos, ou acrescentar a um que você já tem). O texto vem da sua Bíblia.',
       'Palavra solta: encontra todos os versículos que a contenham.',
       'Várias palavras: traz os versículos em que todas aparecem.',
       'Expressão exata: coloque entre aspas — "não temas" — ou ligue o filtro "Frase exata".',
