@@ -19,7 +19,7 @@ import { listPlans, nextPendingDay, planProgress } from '../../core/data/plans';
 /**
  * Tela inicial — o painel (pedido do dono: mais vivo e interativo, na
  * identidade azul e ouro do brasão). Destaque com o versículo do dia, onde
- * parou, os números do ministério, as ações do dia, os recentes, a semana de
+ * parou, os números do ministério, os recentes, a semana de
  * leitura e a próxima pregação; no fim, todos os atalhos.
  */
 export default function HomePage() {
@@ -61,13 +61,6 @@ export default function HomePage() {
     notify('Mensagem nova criada com o versículo do dia.');
     navigate(`/sermoes/${id}`);
   };
-
-  const actions = [
-    { to: '/sermoes', icon: 'sermon' as const, title: 'Preparar mensagem', text: 'Gerador com tópicos e Modo Pregação' },
-    { to: '/assistente', icon: 'bible-study' as const, title: 'Estudar com o assistente', text: 'Exegese, doutrina e documento' },
-    { to: '/estudos', icon: 'folder' as const, title: 'Abrir Estudos', text: 'Apostilas e material de apoio' },
-    { to: '/pregacao', icon: 'preach' as const, title: 'Pregar agora', text: 'Tela cheia com a Bíblia ao lado' },
-  ];
 
   return (
     <div className="page dash">
@@ -173,19 +166,6 @@ export default function HomePage() {
           <span className="dash-kpi-ico"><Icon name="note" size={22} /></span>
           <span><b>{counts.data?.notes ?? 0}</b><small>anotações e marcações</small></span>
         </Link>
-      </section>
-
-      <section className="dash-today">
-        <div className="dash-head"><h2>O que vamos fazer hoje?</h2></div>
-        <div className="dash-actions">
-          {actions.map((a) => (
-            <Link key={a.to} to={a.to} className="dash-action">
-              <span className="dash-ico"><Icon name={a.icon} size={22} /></span>
-              <b>{a.title}</b>
-              <small>{a.text}</small>
-            </Link>
-          ))}
-        </div>
       </section>
 
       <section className="card dash-recents">

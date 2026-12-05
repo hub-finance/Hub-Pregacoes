@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-05-painel-leve',
+    title: 'Painel mais leve',
+    items: [
+      {
+        title: 'Letras menores e na fonte do aplicativo',
+        text: 'A tela inicial e o nome no menu voltaram para a mesma fonte do resto do app, em tamanho mais harmonioso. Saiu o bloco "O que vamos fazer hoje?". No tema Preto, o botão "Ler o capítulo" voltou a aparecer.',
+      },
+    ],
+  },
+  {
     id: '2026-12-05-identidade',
     title: 'Novo brasão, novo menu e um painel vivo',
     items: [
@@ -38,7 +48,7 @@ const ENTRIES: WhatsNewEntry[] = [
       },
       {
         title: 'Painel na tela inicial',
-        text: 'Versículo do dia em destaque (leve para uma mensagem com um toque), onde você parou com o plano, os números do seu ministério, as ações do dia, os recentes, a semana de leitura e a próxima pregação.',
+        text: 'Versículo do dia em destaque (leve para uma mensagem com um toque), onde você parou com o plano, os números do seu ministério, os recentes, a semana de leitura e a próxima pregação.',
       },
       {
         title: 'Saíram os temas Esmeralda e Azul safira',
