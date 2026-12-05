@@ -61,9 +61,10 @@ async function main() {
     ctx.drawImage(img, 0, 0);
     const data = ctx.getImageData(0, 0, W, H);
     const px = data.data;
-    // só o que está dentro do quadrado arredondado azul do original
+    // só o que está dentro do quadrado arredondado azul do original, com
+    // folga: a borda clara dos cantos viraria um risco dourado
     const inside = (x, y) => {
-      const [x0, y0, x1, y1, r] = [24, 20, 487, 491, 104];
+      const [x0, y0, x1, y1, r] = [28, 24, 483, 487, 124];
       if (x < x0 || x > x1 || y < y0 || y > y1) return false;
       const cx = Math.min(Math.max(x, x0 + r), x1 - r);
       const cy = Math.min(Math.max(y, y0 + r), y1 - r);
@@ -90,7 +91,7 @@ async function main() {
     const img = new Image();
     img.src = src;
     await img.decode();
-    const [x, y, w, h] = [30, 24, 452, 434];
+    const [x, y, w, h] = [34, 56, 448, 402];
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;

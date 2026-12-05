@@ -14,8 +14,8 @@ interface Props {
   title?: string;
 }
 
-// proporção do recorte gerado (452 × 434)
-const RATIO = 452 / 434;
+// proporção do recorte gerado (448 × 402)
+const RATIO = 448 / 402;
 
 export function BrandCrest({ size = 40, className, title }: Props) {
   return (
