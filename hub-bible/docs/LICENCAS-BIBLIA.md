@@ -63,7 +63,12 @@ A lista sai de `LICENSED_SLOTS`, em `scripts/build-bible-data.mjs`; `catalog.jso
 editora** — nunca texto.
 
 O texto importado fica **somente no dispositivo do usuário** (IndexedDB). Ele não é
-enviado a servidores nem embutido no build.
+enviado a servidores nem embutido no build — nem pela sincronização opcional:
+a tabela `books` fica fora de `SYNCABLE_TABLES` e deve continuar fora.
+
+As apostilas e os arquivos do usuário (Rhema, Escola e os demais anexos) **podem**
+sincronizar, por decisão do dono (05/12/2026): sobem só para a área privada da
+conta dele, que nenhuma outra conta lê. Não é distribuição a terceiros.
 
 ## Antes de incluir uma nova tradução no repositório
 

@@ -5,6 +5,24 @@ verificado; nada aqui é suposição. O que já foi entregue está no `README.md
 
 ---
 
+### Sincronização (05/12/2026)
+
+Ligada nas duas edições: Configurações › Sincronização, com e-mail e senha
+(opcional). Servidor: o projeto Supabase padrão do dono (não o
+fiscal-intelligence, que não deve ser pausado nem tocado). Detalhes em
+`docs/ARQUITETURA.md`, seção "Sincronização".
+
+- **No servidor, "Confirm email" está ligado.** O e-mail padrão do Supabase só
+  chega a quem é da equipe do projeto. Para o dono criar a conta sem depender do
+  e-mail: Supabase › Authentication › Sign In / Providers › Email › desligar
+  "Confirm email". Ou ele cria a conta e confirma pelo e-mail que chegar.
+- Ainda não sincronizam: conversas do assistente e materiais dele (ficam em
+  `settings`), Gerar e Exportar, análises de IA e o histórico de leitura.
+- O plano gratuito do Supabase pausa o projeto depois de uma semana sem uso; a
+  primeira chamada o acorda (pode levar alguns segundos).
+
+---
+
 ### Retomar daqui (07/11) — próxima sessão
 
 **No ar em 07/11:** site e APK #70 (PRs #99 e #100). O usuário testou o
@@ -1792,16 +1810,15 @@ duas etapas:
    *O upload automático de verdade no Drive (sem o toque) exigiria um client ID
    OAuth criado pelo usuário no Google Cloud; entra como mais um `BackupTarget`
    se a folha se mostrar insuficiente.*
-2. **Depois — servidor com conta e sincronização.** Foi a opção que ele quis
-   para o futuro ("muito bom essa segunda opção"). O contrato já existe em
-   `core/sync/syncAdapter.ts`: `SYNCABLE_TABLES`, `collectLocalChanges`,
-   `applyRemoteChanges` e resolução por `updatedAt`. Ligar um servidor é
-   registrar um adaptador, sem mexer em tela.
+2. **Servidor com conta e sincronização — feito em 05/12/2026.** Ver
+   `docs/ARQUITETURA.md`, seção "Sincronização".
 
 **A trava de licença vale aqui também.** As traduções importadas (ARA, Bíblia+…)
 **não podem** subir para servidor nem sincronizar entre pessoas: sair do aparelho
-deixa de ser uso pessoal e vira distribuição. `SYNCABLE_TABLES` já não inclui
-`books` nem `attachments` — manter assim.
+deixa de ser uso pessoal e vira distribuição. `SYNCABLE_TABLES` não inclui
+`books` — manter assim. `attachments` passou a sincronizar em 05/12/2026, por
+decisão do dono: as apostilas (Rhema e Escola incluídas) vão para a área
+privada da conta dele.
 
 Ao construir, usar um contrato de destino (`BackupTarget`) em vez de chamar o
 Google direto das telas, para que o servidor da etapa 2 entre pelo mesmo lugar.
