@@ -121,7 +121,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
       <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
         <button className="btn btn-primary" disabled={!!busy} onClick={() => run('estudos')}>
           <Icon name="folder" size={18} />
-          <span>{busy === 'estudos' ? 'Gerando…' : 'Mandar para Estudos'}</span>
+          <span>{busy === 'estudos' ? 'Gerando…' : 'Mandar para o Centro de Estudos'}</span>
         </button>
         <button className="btn" disabled={!!busy} onClick={() => run('pdf')}>
           <Icon name="download" size={18} />
@@ -129,7 +129,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
         </button>
       </div>
       <p className="small dim" style={{ margin: 0 }}>
-        Em Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.
+        No Centro de Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.
       </p>
     </div>
   );

@@ -1,16 +1,10 @@
 /**
- * Os números e os recentes do painel da tela inicial (pedido do dono: um
- * painel mais vivo). Tudo lido do aparelho; nada sai dele.
+ * Os recentes e a próxima pregação do painel da tela inicial. Tudo lido do
+ * aparelho; nada sai dele.
  */
 import { db } from '../db/db';
 import { studyRoute } from './documents';
 import { HAS_RHEMA } from '../edition';
-
-export interface DashboardCounts {
-  sermons: number;
-  studies: number;
-  notes: number;
-}
 
 export interface RecentItem {
   id: string;
@@ -19,16 +13,6 @@ export interface RecentItem {
   title: string;
   path: string;
   updatedAt: number;
-}
-
-export async function dashboardCounts(): Promise<DashboardCounts> {
-  const [sermons, studies, notes, highlights] = await Promise.all([
-    db.sermons.count(),
-    db.studies.count(),
-    db.notes.count(),
-    db.highlights.count(),
-  ]);
-  return { sermons, studies, notes: notes + highlights };
 }
 
 /** As últimas mensagens, estudos e cursos mexidos, do mais recente. */

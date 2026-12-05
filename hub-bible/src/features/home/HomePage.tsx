@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS } from '../../app/navigation';
 import { ShareSheet } from '../share/ShareSheet';
 import { BrandCrest } from '../../components/BrandCrest';
+import heroSea from '../../assets/hero-mar.svg';
 import { Icon } from '../../components/Icon';
 import { useToast } from '../../components/Toast';
 import { useAsync } from '../../hooks';
@@ -12,15 +13,17 @@ import { getMeta } from '../../core/bible/repository';
 import { getVerseOfDay } from '../../core/data/verseOfDay';
 import { addFavorite } from '../../core/data/favorites';
 import { addToSermon } from '../../core/data/collectVerses';
-import { dashboardCounts, latestSermon, recentItems, sinceLabel } from '../../core/data/dashboard';
-import { readingStats } from '../../core/data/reading';
+import { latestSermon, recentItems, sinceLabel } from '../../core/data/dashboard';
 import { listPlans, nextPendingDay, planProgress } from '../../core/data/plans';
 
 /**
- * Tela inicial — o painel (pedido do dono: mais vivo e interativo, na
- * identidade azul e ouro do brasão). Destaque com o versículo do dia, onde
- * parou, os números do ministério, os recentes, a semana de
- * leitura e a próxima pregação; no fim, todos os atalhos.
+ * Tela inicial — o painel. Pedido do dono: menos poluído, mais estruturado;
+ * a qualidade do espaço e informações objetivas, não a quantidade.
+ *
+ * Faixas, de cima para baixo: o destaque (versículo do dia, com a imagem do
+ * farol sobre o mar); "Hoje" (onde parou, o plano e a próxima pregação, um
+ * cartão cada); a grade de ícones de tudo (o dono gosta dela, e a quer logo
+ * ali, em todos os tamanhos); e os recentes.
  */
 export default function HomePage() {
   const { settings } = useSettings();
@@ -30,9 +33,7 @@ export default function HomePage() {
 
   const meta = useAsync(() => getMeta(settings.defaultTranslation), [settings.defaultTranslation]);
   const daily = useAsync(() => getVerseOfDay(settings.defaultTranslation), [settings.defaultTranslation]);
-  const stats = useAsync(() => readingStats(), []);
   const plans = useAsync(() => listPlans(), []);
-  const counts = useAsync(() => dashboardCounts(), []);
   const recents = useAsync(() => recentItems(5), []);
   const sermon = useAsync(() => latestSermon(), []);
 
@@ -45,9 +46,6 @@ export default function HomePage() {
   const hour = now.getHours();
   const hello = `${hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'}${firstName ? `, ${firstName}` : ''}`;
   const today = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const week = stats.data?.last7 ?? [];
-  const weekMax = Math.max(1, ...week.map((d) => d.count));
-  const readDays = week.filter((d) => d.count > 0).length;
 
   const takeToSermon = async () => {
     if (!daily.data) return;
@@ -62,172 +60,120 @@ export default function HomePage() {
     navigate(`/sermoes/${id}`);
   };
 
+  const continueTo = position ? `/biblia/${position.book}/${position.chapter}` : '/biblia';
+
   return (
     <div className="page dash">
       <section className="dash-hero">
-        <BrandCrest size={240} className="dash-hero-crest" />
-        <p className="dash-hello">
-          {hello} · <span>{today}</span>
-        </p>
-        <h1 className="dash-hero-title">Versículo do dia</h1>
-        {daily.loading && <p className="dash-verse">Carregando…</p>}
-        {daily.data && (
-          <>
-            <p className="dash-verse">“{daily.data.text}”</p>
-            <p className="dash-ref">
-              {daily.data.reference}
-              {meta.data?.shortName ? ` · ${meta.data.shortName}` : ''}
-            </p>
-            <div className="dash-hero-actions">
-              <button
-                className="btn dash-btn-gold"
-                onClick={() => navigate(`/biblia/${daily.data!.book}/${daily.data!.chapter}?v=${daily.data!.verse}`)}
-              >
-                <Icon name="book" size={17} /> Ler o capítulo
-              </button>
-              <button className="btn dash-btn-ghost" onClick={() => setShareOpen(true)}>
-                <Icon name="share" size={17} /> Compartilhar
-              </button>
-              <button className="btn dash-btn-ghost" onClick={takeToSermon}>
-                <Icon name="sermon" size={17} /> Levar para mensagem
-              </button>
-              <button
-                className="btn dash-btn-ghost"
-                onClick={async () => {
-                  await addFavorite({
-                    ref: { translation: settings.defaultTranslation, book: daily.data!.book, chapter: daily.data!.chapter, verse: daily.data!.verse },
-                    reference: daily.data!.reference,
-                    text: daily.data!.text,
-                    category: 'promessas',
-                  });
-                  notify('Adicionado aos favoritos.');
-                }}
-                aria-label="Favoritar o versículo do dia"
-              >
-                <Icon name="star" size={17} />
-              </button>
-            </div>
-          </>
-        )}
-        {!daily.loading && !daily.data && (
-          <p className="dash-verse">
-            Abra a Bíblia uma vez para baixar o texto, e o versículo do dia aparece aqui.{' '}
-            <Link to="/biblia" className="dash-ref">Abrir a Bíblia →</Link>
+        <div className="dash-hero-art" aria-hidden="true">
+          <img src={heroSea} alt="" className="dash-hero-sea" draggable={false} />
+          <BrandCrest size={210} className="dash-hero-farol" />
+        </div>
+        <div className="dash-hero-body">
+          <p className="dash-hello">
+            <b>{hello}</b>
+            <span>{today}</span>
           </p>
-        )}
-      </section>
-
-      <section className="card dash-continue">
-        <div className="dash-head">
-          <h2>Continue de onde parou</h2>
-          {position && <Link to={`/biblia/${position.book}/${position.chapter}`}>Abrir →</Link>}
-        </div>
-        {position ? (
-          <Link to={`/biblia/${position.book}/${position.chapter}`} className="dash-continue-main">
-            <b>{bookName(position.book)} {position.chapter}</b>
-            <span>{meta.data?.name ?? position.translation}</span>
-          </Link>
-        ) : (
-          <p className="dim small" style={{ margin: 0 }}>Comece a leitura na Bíblia: o lugar onde parou aparece aqui.</p>
-        )}
-        {activePlan ? (
-          <Link to={`/planos/${activePlan.id}`} className="dash-plan">
-            <ProgressRing value={progress} />
-            <span>
-              <b>{activePlan.name}</b>
-              <small>Dia {nextPendingDay(activePlan)} · toque para marcar a leitura</small>
-            </span>
-          </Link>
-        ) : (
-          <Link to="/planos" className="dash-plan">
-            <ProgressRing value={0} />
-            <span>
-              <b>Plano de leitura</b>
-              <small>Escolha um plano e acompanhe o progresso aqui</small>
-            </span>
-          </Link>
-        )}
-      </section>
-
-      <section className="dash-kpis">
-        <Link to="/painel" className="card card-link dash-kpi">
-          <span className="dash-kpi-ico"><Icon name="flame" size={22} /></span>
-          <span><b>{stats.data?.streak ?? 0} {stats.data?.streak === 1 ? 'dia' : 'dias'}</b><small>seguidos de leitura</small></span>
-        </Link>
-        <Link to="/sermoes" className="card card-link dash-kpi">
-          <span className="dash-kpi-ico"><Icon name="sermon" size={22} /></span>
-          <span><b>{counts.data?.sermons ?? 0}</b><small>mensagens no Gerador</small></span>
-        </Link>
-        <Link to="/estudos" className="card card-link dash-kpi">
-          <span className="dash-kpi-ico"><Icon name="folder" size={22} /></span>
-          <span><b>{counts.data?.studies ?? 0}</b><small>estudos e apostilas</small></span>
-        </Link>
-        <Link to="/anotacoes" className="card card-link dash-kpi">
-          <span className="dash-kpi-ico"><Icon name="note" size={22} /></span>
-          <span><b>{counts.data?.notes ?? 0}</b><small>anotações e marcações</small></span>
-        </Link>
-      </section>
-
-      <section className="card dash-recents">
-        <div className="dash-head"><h2>Recentes</h2></div>
-        {recents.data && recents.data.length > 0 ? (
-          recents.data.map((r) => (
-            <Link key={r.id} to={r.path} className="dash-recent">
-              <span className="dash-recent-ico"><Icon name={r.icon} size={18} /></span>
-              <span className="dash-recent-text">
-                <small>{r.kind}</small>
-                <b className="truncate">{r.title}</b>
-              </span>
-              <span className="dash-when">{sinceLabel(r.updatedAt)}</span>
-              <Icon name="chevron-right" size={16} className="dim" />
-            </Link>
-          ))
-        ) : (
-          <p className="dim small" style={{ margin: 0 }}>As mensagens, estudos e cursos em que você mexer aparecem aqui.</p>
-        )}
-      </section>
-
-      <section className="card dash-week">
-        <div className="dash-head">
-          <h2>Esta semana</h2>
-          <span className="dash-accent">{readDays} de 7 dias</span>
-        </div>
-        <div className="dash-bars" role="img" aria-label={`Leitura nos últimos 7 dias: ${readDays} dias com leitura`}>
-          {week.map((d) => {
-            const date = new Date(`${d.day}T12:00:00`);
-            const label = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
-            return (
-              <div key={d.day} className="dash-bar" title={`${label}: ${d.count} ${d.count === 1 ? 'capítulo' : 'capítulos'}`}>
-                <i className={d.count ? 'on' : ''} style={{ height: `${d.count ? Math.max(18, (d.count / weekMax) * 100) : 6}%` }} />
-                <span>{label.slice(0, 3)}</span>
+          <h1 className="dash-kicker">Versículo do dia</h1>
+          {daily.loading && <p className="dash-verse">Carregando…</p>}
+          {daily.data && (
+            <>
+              <blockquote className="dash-verse">“{daily.data.text}”</blockquote>
+              <p className="dash-ref">
+                {daily.data.reference}
+                {meta.data?.shortName ? ` · ${meta.data.shortName}` : ''}
+              </p>
+              <div className="dash-hero-actions">
+                <button
+                  className="btn dash-btn-gold"
+                  onClick={() => navigate(`/biblia/${daily.data!.book}/${daily.data!.chapter}?v=${daily.data!.verse}`)}
+                >
+                  <Icon name="book" size={17} /> Ler o capítulo
+                </button>
+                <button className="btn dash-btn-ghost" onClick={takeToSermon}>
+                  <Icon name="sermon" size={17} /> Levar para mensagem
+                </button>
+                <button className="btn dash-btn-ghost dash-btn-icon" onClick={() => setShareOpen(true)} aria-label="Compartilhar o versículo do dia">
+                  <Icon name="share" size={17} />
+                </button>
+                <button
+                  className="btn dash-btn-ghost dash-btn-icon"
+                  onClick={async () => {
+                    await addFavorite({
+                      ref: { translation: settings.defaultTranslation, book: daily.data!.book, chapter: daily.data!.chapter, verse: daily.data!.verse },
+                      reference: daily.data!.reference,
+                      text: daily.data!.text,
+                      category: 'promessas',
+                    });
+                    notify('Adicionado aos favoritos.');
+                  }}
+                  aria-label="Favoritar o versículo do dia"
+                >
+                  <Icon name="star" size={17} />
+                </button>
               </div>
-            );
-          })}
+            </>
+          )}
+          {!daily.loading && !daily.data && (
+            <p className="dash-verse">
+              Abra a Bíblia uma vez para baixar o texto, e o versículo do dia aparece aqui.{' '}
+              <Link to="/biblia" className="dash-ref">Abrir a Bíblia →</Link>
+            </p>
+          )}
         </div>
       </section>
 
-      <section className="card dash-next">
-        <div className="dash-head">
-          <h2>Próxima pregação</h2>
-          {sermon.data && <Link to={`/sermoes/${sermon.data.id}`}>Abrir →</Link>}
+      <section className="dash-today" aria-label="Hoje">
+        <Link to={continueTo} className="card dash-tile">
+          <span className="dash-tile-label">
+            <Icon name="book" size={15} /> Continue lendo
+          </span>
+          <b className="dash-tile-title truncate">
+            {position ? `${bookName(position.book)} ${position.chapter}` : 'Abrir a Bíblia'}
+          </b>
+          <span className="dash-tile-meta truncate">
+            {position ? meta.data?.shortName ?? meta.data?.name ?? position.translation : 'O lugar onde parou aparece aqui'}
+          </span>
+          <Icon name="chevron-right" size={18} className="dash-tile-go" />
+        </Link>
+
+        <Link to={activePlan ? `/planos/${activePlan.id}` : '/planos'} className="card dash-tile dash-tile-plan">
+          <ProgressRing value={progress} />
+          <span className="dash-tile-text">
+            <span className="dash-tile-label">Plano de leitura</span>
+            <b className="dash-tile-title truncate">{activePlan ? activePlan.name : 'Escolher um plano'}</b>
+            <span className="dash-tile-meta truncate">
+              {activePlan ? `Dia ${nextPendingDay(activePlan)} · marcar a leitura` : 'Acompanhe o progresso aqui'}
+            </span>
+          </span>
+        </Link>
+
+        <div className="card dash-tile">
+          <span className="dash-tile-label">
+            <Icon name="preach" size={15} /> Próxima pregação
+          </span>
+          {sermon.data ? (
+            <>
+              <Link to={`/sermoes/${sermon.data.id}`} className="dash-tile-title truncate">
+                {sermon.data.title || 'Mensagem sem título'}
+              </Link>
+              <span className="dash-tile-meta">
+                {settings.preachingMinutes ? `${settings.preachingMinutes} min` : 'Tempo livre'}
+                {' · '}
+                <button className="dash-link" onClick={() => navigate(`/pregacao/${sermon.data!.id}`)}>
+                  Pregar agora
+                </button>
+              </span>
+            </>
+          ) : (
+            <>
+              <b className="dash-tile-title">Nenhuma ainda</b>
+              <span className="dash-tile-meta">
+                <Link to="/sermoes" className="dash-link">Preparar no Gerador</Link>
+              </span>
+            </>
+          )}
         </div>
-        {sermon.data ? (
-          <>
-            <b className="dash-next-title">{sermon.data.title || 'Mensagem sem título'}</b>
-            <p className="dim small" style={{ margin: '4px 0 12px' }}>
-              {sermon.data.attachmentId ? 'Arquivo importado' : 'Escrita no Gerador'} · meta {settings.preachingMinutes ?? 'livre'}
-              {settings.preachingMinutes ? ' min' : ''}
-            </p>
-            <button className="btn dash-btn-gold" onClick={() => navigate(`/pregacao/${sermon.data!.id}`)}>
-              <Icon name="preach" size={17} /> Pregar agora
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="dim small" style={{ margin: '0 0 12px' }}>Prepare a primeira mensagem no Gerador.</p>
-            <Link className="btn dash-btn-gold" to="/sermoes"><Icon name="sermon" size={17} /> Abrir o Gerador</Link>
-          </>
-        )}
       </section>
 
       <section className="dash-all">
@@ -242,6 +188,24 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="card dash-recents">
+        <div className="dash-head"><h2>Recentes</h2></div>
+        {recents.data && recents.data.length > 0 ? (
+          recents.data.map((r) => (
+            <Link key={r.id} to={r.path} className="dash-recent">
+              <span className="dash-recent-ico"><Icon name={r.icon} size={18} /></span>
+              <span className="dash-recent-text">
+                <b className="truncate">{r.title}</b>
+                <small>{r.kind === 'Estudo' ? 'Centro de Estudos' : r.kind}</small>
+              </span>
+              <span className="dash-when">{sinceLabel(r.updatedAt)}</span>
+            </Link>
+          ))
+        ) : (
+          <p className="dim small" style={{ margin: 0 }}>As mensagens, estudos e cursos em que você mexer aparecem aqui.</p>
+        )}
       </section>
 
       {daily.data && (
@@ -261,7 +225,7 @@ export default function HomePage() {
 function ProgressRing({ value }: { value: number }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <svg className="dash-ring" width="64" height="64" viewBox="0 0 36 36" role="img" aria-label={`${pct}% do plano`}>
+    <svg className="dash-ring" width="52" height="52" viewBox="0 0 36 36" role="img" aria-label={`${pct}% do plano`}>
       <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-2)" strokeWidth="4" />
       <circle
         cx="18"

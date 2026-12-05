@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-05-inicio-estruturado',
+    title: 'Início mais limpo e o Centro de Estudos',
+    items: [
+      {
+        title: 'Tela inicial mais estruturada',
+        text: 'O versículo do dia vem em destaque, com o farol sobre o mar. Logo abaixo, três cartões: Continue lendo, Plano de leitura e Próxima pregação. Depois, a grade com todos os ícones e, no fim, os Recentes.',
+      },
+      {
+        title: 'Estudos agora é Centro de Estudos',
+        text: 'A aba mudou de nome no menu; o que estava lá continua no mesmo lugar.',
+      },
+    ],
+  },
+  {
     id: '2026-12-05-farol-dourado',
     title: 'O farol de sempre, em dourado — e um painel mais leve',
     items: [

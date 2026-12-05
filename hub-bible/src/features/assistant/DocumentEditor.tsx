@@ -279,7 +279,7 @@ export function DocumentEditor({
             value={htmlTarget}
             onChange={(v) => setHtmlTarget(v as HtmlTarget)}
             options={[
-              { value: 'estudos', label: 'Estudos' },
+              { value: 'estudos', label: 'Centro de Estudos' },
               { value: 'sermoes', label: 'Gerador' },
               ...(HAS_RHEMA
                 ? [{ value: 'rhema', label: 'Rhema' }, { value: 'escola', label: 'Escola de Ministros' }]

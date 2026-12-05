@@ -29,7 +29,7 @@ const ALL_ITEMS: NavItem[] = [
   { to: '/favoritos', label: 'Favoritos', icon: 'star', quick: true, group: 'ler' },
   { to: '/anotacoes', label: 'Anotações', icon: 'note', quick: true, group: 'ler' },
   { to: '/assistente', label: 'Assistente bíblico', shortLabel: 'Assistente', icon: 'bible-study', quick: true, group: 'preparar' },
-  { to: '/estudos', label: 'Estudos', icon: 'folder', quick: true, group: 'preparar' },
+  { to: '/estudos', label: 'Centro de Estudos', icon: 'folder', quick: true, group: 'preparar' },
   { to: '/sermoes', label: 'Gerador', icon: 'sermon', quick: true, group: 'preparar' },
   { to: '/guias', label: 'Guias Doutrinários', shortLabel: 'Guias', icon: 'layers', quick: true, group: 'preparar' },
   { to: '/cursos', label: 'Cursos', icon: 'library', quick: true, group: 'ensinar' },

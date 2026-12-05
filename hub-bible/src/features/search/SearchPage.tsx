@@ -165,7 +165,7 @@ export default function SearchPage() {
       navigate(`/sermoes/${sid}`);
     } else {
       const st = await addToStudy(p, id);
-      notify(id ? 'Versículo acrescentado ao estudo.' : 'Estudo novo criado em Estudos.');
+      notify(id ? 'Versículo acrescentado ao estudo.' : 'Estudo novo criado no Centro de Estudos.');
       navigate(`${studyRoute(st)}/${st.id}`);
     }
     setTakeOpen(false);
@@ -431,7 +431,7 @@ export default function SearchPage() {
             </button>
             <button className="btn btn-primary" onClick={() => takeTo('study')}>
               <Icon name="folder" size={16} />
-              Novo estudo em Estudos
+              Novo estudo no Centro de Estudos
             </button>
           </div>
           {targets.data && targets.data.sermons.length > 0 && (

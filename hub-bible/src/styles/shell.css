@@ -388,29 +388,22 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 
 /* ------------------------- painel (tela inicial) ------------------------- */
+/* Pedido do dono: menos poluído e mais estruturado — poucas faixas, muito
+   respiro, cada cartão com uma informação objetiva. */
 .page.dash {
+  max-width: 1180px;
   display: grid;
   gap: var(--sp-4);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'hero' 'continue' 'kpis' 'recents' 'week' 'next' 'all';
+  grid-template-areas: 'hero' 'today' 'all' 'recents';
 }
 .dash-hero { grid-area: hero; }
-.dash-continue { grid-area: continue; }
-.dash-kpis { grid-area: kpis; }
+.dash-today { grid-area: today; }
 .dash-recents { grid-area: recents; }
-.dash-week { grid-area: week; }
-.dash-next { grid-area: next; }
 .dash-all { grid-area: all; }
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .page.dash {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    grid-template-areas:
-      'hero continue'
-      'kpis kpis'
-      'recents week'
-      'recents next'
-      'all all';
-    align-items: start;
+    gap: var(--sp-5);
   }
 }
 
@@ -423,70 +416,98 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-head h2 {
   margin: 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-3);
+  font-size: 0.95rem;
   font-weight: 700;
+  color: var(--text);
 }
-.dash-head a,
-.dash-accent {
-  font-size: 0.85rem;
-  font-weight: 700;
+.dash-head a {
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--accent-strong);
+  white-space: nowrap;
 }
 
+/* destaque: o versículo do dia, com o farol sobre o mar */
 .dash-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
-  padding: var(--sp-5) var(--sp-5) var(--sp-5);
+  border-radius: 24px;
   background: var(--rail-bg);
   color: #fff;
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
   isolation: isolate;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
 }
-.dash-hero-crest {
+.dash-hero-art {
   position: absolute;
-  right: -20px;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0.1;
+  inset: 0;
   z-index: -1;
+  pointer-events: none;
+}
+.dash-hero-sea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+}
+.dash-hero-farol {
+  position: absolute;
+  right: 7%;
+  bottom: 14%;
+  width: auto;
+  height: 70%;
+  max-height: 230px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+}
+.dash-hero-body {
+  position: relative;
+  padding: var(--sp-5) var(--sp-6, 40px);
+  max-width: 62%;
 }
 .dash-hello {
-  margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--rail-accent);
-  font-weight: 700;
-}
-.dash-hello span {
+  margin: 0 0 var(--sp-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.85rem;
   color: var(--rail-muted);
 }
-.dash-hero-title {
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin: 4px 0 var(--sp-2);
+.dash-hello b {
   color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.dash-hello span::first-letter {
+  text-transform: uppercase;
+}
+.dash-kicker {
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rail-accent);
 }
 .dash-verse {
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  line-height: 1.55;
-  color: #e9ecf2;
-  max-width: 44rem;
   margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1.12rem;
+  line-height: 1.55;
+  font-weight: 500;
+  color: #eef1f6;
+  max-width: 38rem;
 }
 .dash-ref {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--rail-accent-2);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  font-size: 0.74rem;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.8rem;
 }
 .dash-hero-actions {
   display: flex;
@@ -508,113 +529,139 @@ html .app-shell > .rail.collapsed .rail-item {
 .btn.dash-btn-ghost:hover {
   border-color: var(--rail-accent);
 }
-
-.dash-continue-main {
-  display: block;
-  margin-bottom: var(--sp-3);
+.btn.dash-btn-icon {
+  width: var(--tap);
+  padding: 0;
+  justify-content: center;
 }
-.dash-continue-main b {
+
+/* Hoje: três cartões iguais, um assunto cada */
+.dash-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+/* tablet: dois lado a lado e a pregação embaixo, larga; computador: três */
+@media (min-width: 700px) {
+  .dash-today {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-today > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1200px) {
+  .dash-today {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+  .dash-today > :last-child {
+    grid-column: auto;
+  }
+}
+/* sem o computador largo, o destaque dá mais espaço ao texto */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .dash-hero-body {
+    max-width: 68%;
+  }
+  .dash-hero-farol {
+    right: 3%;
+    height: 62%;
+  }
+}
+.card.dash-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sp-4);
+  min-width: 0;
+  color: var(--text);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+a.card.dash-tile:hover {
+  border-color: color-mix(in srgb, var(--rail-accent) 60%, var(--border));
+}
+.dash-tile-plan {
+  flex-direction: row !important;
+  align-items: center;
+  gap: var(--sp-3) !important;
+}
+.dash-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.dash-tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rail-accent) 80%, var(--text));
+  white-space: nowrap;
+}
+.dash-tile-title {
   display: block;
-  font-family: var(--font-ui);
-  font-size: 1.12rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text);
+  padding-right: 22px;
+  min-width: 0;
 }
-.dash-continue-main span {
-  color: var(--text-3);
+.dash-tile-meta {
   font-size: 0.8rem;
-}
-.dash-plan {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2);
-  margin: 0 calc(var(--sp-2) * -1);
-  border-radius: var(--r-md);
-  color: var(--text);
-}
-.dash-plan:hover {
-  background: var(--surface-hover);
-}
-.dash-plan b {
-  display: block;
-}
-.dash-plan b {
-  font-size: 0.92rem;
-}
-.dash-plan small {
   color: var(--text-3);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  display: block;
+}
+.dash-tile-go {
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+}
+.dash-link {
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 .dash-ring {
   flex: none;
 }
 
-.dash-kpis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3);
-}
-@media (min-width: 700px) {
-  .dash-kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.card.dash-kpi {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-}
-.dash-kpi-ico {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--rail-accent) 16%, var(--surface));
-  color: color-mix(in srgb, var(--rail-accent) 70%, var(--text));
-}
-.dash-kpi b {
-  display: block;
-  font-size: 1.15rem;
-  line-height: 1.15;
-  color: var(--text);
-}
-.dash-kpi small {
-  display: block;
-  color: var(--text-3);
-  font-size: 0.74rem;
-  line-height: 1.3;
-}
-
+/* recentes */
 .dash-recent {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 10px 2px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
   color: var(--text-3);
   min-height: var(--tap);
 }
-.dash-recent:last-child {
-  border-bottom: 0;
+.dash-head + .dash-recent {
+  border-top: 0;
+  padding-top: 0;
 }
 .dash-recent:hover .dash-recent-text b {
   color: var(--accent-strong);
 }
 .dash-recent-ico {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--surface-2);
-  color: var(--text-2);
+  background: color-mix(in srgb, var(--rail-accent) 12%, var(--surface));
+  color: color-mix(in srgb, var(--rail-accent) 70%, var(--text));
 }
 .dash-recent-text {
   flex: 1;
@@ -622,77 +669,53 @@ html .app-shell > .rail.collapsed .rail-item {
   display: flex;
   flex-direction: column;
 }
-.dash-recent-text small {
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--rail-accent) 75%, var(--text));
-  font-weight: 700;
-}
 .dash-recent-text b {
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dash-recent-text small {
+  font-size: 0.74rem;
+  color: var(--text-3);
 }
 .dash-when {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   flex: none;
 }
 
-.dash-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-2);
-  height: 120px;
-}
-.dash-bar {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-}
-.dash-bar i {
-  display: block;
-  width: 100%;
-  max-width: 30px;
-  border-radius: 8px;
-  background: var(--surface-2);
-}
-.dash-bar i.on {
-  background: var(--gold-grad);
-}
-.dash-bar span {
-  font-size: 0.7rem;
-  color: var(--text-3);
-  text-transform: capitalize;
-}
-.dash-next-title {
-  display: block;
-  font-size: 0.95rem;
-  color: var(--text);
-}
-
-/* celular: o destaque encosta nas bordas, como uma capa */
+/* celular e tablet em pé: o destaque encosta nas bordas, como uma capa, e o
+   farol fica atrás do texto, mais apagado */
 @media (max-width: 899px) {
   .dash-hero {
     margin: calc(var(--sp-4) * -1) calc(var(--sp-4) * -1) 0;
     border-radius: 0 0 24px 24px;
+    min-height: 0;
+  }
+  .dash-hero-body {
+    max-width: none;
     padding: var(--sp-5) var(--sp-4);
   }
-  .dash-hero-actions .btn {
+  /* no celular o texto ocupa a largura: a cena e o farol ficam só como
+     um brilho discreto no canto, longe dos botões */
+  .dash-hero-sea {
+    display: none;
+  }
+  .dash-hero-farol {
+    right: -18px;
+    top: 14px;
+    bottom: auto;
+    height: 112px;
+    opacity: 0.16;
+    filter: none;
+  }
+  .dash-hero-actions .btn:not(.dash-btn-icon) {
     flex: 1 1 auto;
   }
 }
 
-.page.dash {
-  max-width: 1320px;
-}
-
 /* os temas de relevo (Preto) dão fundo próprio aos botões; o dourado e o
    contorno do destaque do painel continuam valendo neles */
-:root .dash-hero .btn.dash-btn-gold.dash-btn-gold {
+:root .page.dash .btn.dash-btn-gold.dash-btn-gold {
   background: var(--gold-grad);
   color: var(--rail-ink);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--rail-accent) 30%, transparent);
