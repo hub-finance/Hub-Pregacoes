@@ -65,7 +65,7 @@ export default function HomePage() {
   return (
     <div className="page dash">
       <section className="dash-hero">
-        <BrandCrest size={260} fill="none" className="dash-hero-crest" />
+        <BrandCrest size={240} className="dash-hero-crest" />
         <p className="dash-hello">
           {hello} · <span>{today}</span>
         </p>

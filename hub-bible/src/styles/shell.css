@@ -1,14 +1,14 @@
 /* ==========================================================================
    Casca do aplicativo — menu lateral, barra de baixo e cartões (pedido do dono
    em 05/12/2026: menu menos "sistema administrativo", identidade em azul e
-   ouro com o brasão, cartões mais refinados).
+   ouro com o farol, cartões mais refinados).
 
    Vem depois dos arquivos de tema: as cores do menu são variáveis definidas
    aqui por tema, e as regras do menu leem só essas variáveis.
    ========================================================================== */
 
 :root {
-  /* azul-grafite com ouro: a identidade do brasão (Claro, Sépia e os demais) */
+  /* azul-grafite com ouro: a identidade do farol (Claro, Sépia e os demais) */
   --rail-bg: linear-gradient(180deg, #262e3f 0%, #1b2130 100%);
   --rail-fg: #cdd3de;
   --rail-strong: #ffffff;
@@ -72,7 +72,7 @@ html .app-shell > .rail {
   position: sticky;
   isolation: isolate;
 }
-/* o brasão em marca-d'água, bem apagado, no fundo do menu */
+/* o farol em marca-d'água, bem apagado, no fundo do menu */
 html .app-shell > .rail::after {
   content: '';
   position: absolute;
@@ -81,7 +81,7 @@ html .app-shell > .rail::after {
   width: 230px;
   height: 270px;
   background: no-repeat center / contain
-    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath d='M60 6 L108 20 V62 C108 96 86 120 60 133 C34 120 12 96 12 62 V20 Z' fill='none' stroke='%23C9A45C' stroke-width='2'/%3E%3C/svg%3E");
+    url('../assets/farol-mark.png');
   opacity: 0.06;
   pointer-events: none;
   z-index: -1;
@@ -448,9 +448,10 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-hero-crest {
   position: absolute;
-  right: -30px;
-  top: -24px;
-  opacity: 0.12;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.1;
   z-index: -1;
 }
 .dash-hello {

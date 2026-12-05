@@ -90,7 +90,7 @@ function AppShell({ children }: { children: ReactNode }) {
     >
       <nav className={`rail${collapsed ? ' collapsed' : ''}`} aria-label="Menu principal">
         <div className="brand rail-brand">
-          <BrandCrest size={46} className="rail-crest" title="Farol da Palavra" />
+          <BrandCrest size={48} className="rail-crest" title="Farol da Palavra" />
           {/* o nome numa linha só, em duas alturas: FAROL / DA PALAVRA */}
           <span className="rail-brand-text">
             <span className="rail-brand-name" ref={nameRef}>Farol</span>
