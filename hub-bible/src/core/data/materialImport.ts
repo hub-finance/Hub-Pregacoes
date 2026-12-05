@@ -38,8 +38,12 @@ function decodeXml(value: string): string {
 /**
  * Word: lê `word/document.xml` direto do pacote. Títulos (estilos Título /
  * Heading) viram `# `, itens de lista viram `- `, e o resto, parágrafos.
+ *
+ * Com `levels` (a transformação em HTML, que precisa separar tópico de
+ * assunto): "Título 1"/"Heading 1"/"Title" continuam `# ` (tópico), os níveis
+ * de baixo e o parágrafo curto todo em negrito viram `## ` (assunto).
  */
-export async function docxToText(data: ArrayBuffer): Promise<string> {
+export async function docxToText(data: ArrayBuffer, levels = false): Promise<string> {
   const { default: JSZip } = await import('jszip');
   const zip = await JSZip.loadAsync(data);
   const xml = await zip.file('word/document.xml')?.async('string');
@@ -57,11 +61,37 @@ export async function docxToText(data: ArrayBuffer): Promise<string> {
       continue;
     }
     // "Heading1" no Word em inglês; "Ttulo1" (o í some no id do estilo) no português
-    if (/^(heading|title|t[ií]?tulo)/i.test(style)) lines.push(`# ${text}`);
-    else if (/<w:numPr>/.test(p)) lines.push(`- ${text}`);
+    const heading = /^(heading|title|t[ií]?tulo|subtitle|subt[ií]?tulo)/i.test(style);
+    if (levels) {
+      const level = Number(/(\d)$/.exec(style)?.[1] ?? (/^(title|t[ií]?tulo)$/i.test(style) ? 1 : 2));
+      if (heading) {
+        lines.push(`${level <= 1 ? '#' : '##'} ${text}`, '');
+        continue;
+      }
+      if (isBoldParagraph(p) && text.length <= 90 && !/[.;,]$/.test(text) && !/<w:numPr>/.test(p)) {
+        lines.push(`## ${text}`, '');
+        continue;
+      }
+    } else if (/^(heading|title|t[ií]?tulo)/i.test(style)) {
+      lines.push(`# ${text}`);
+      continue;
+    }
+    if (/<w:numPr>/.test(p)) lines.push(`- ${text}`);
     else lines.push(text, '');
   }
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Todos os trechos com texto do parágrafo estão em negrito. */
+function isBoldParagraph(p: string): boolean {
+  const runs = (p.match(/<w:r[ >][\s\S]*?<\/w:r>/g) ?? []).filter((r) => /<w:t[ >][^<]*\S/.test(r));
+  if (!runs.length) return false;
+  const paraBold = /<w:pPr>[\s\S]*?<w:rPr>[\s\S]*?<w:b(?:\s+w:val="(?:1|true|on)")?\s*\/>/.test(p);
+  return runs.every((r) => {
+    const m = /<w:b(?:\s+w:val="([^"]*)")?\s*\/>/.exec(r);
+    if (m) return !m[1] || /^(1|true|on)$/i.test(m[1]);
+    return paraBold;
+  });
 }
 
 /**
@@ -334,36 +364,146 @@ export function fixOcr(text: string): string {
   return damaged ? fixed.replace(LOOSE_CAPITAL, '$1$2') : fixed;
 }
 
-export async function pdfToText(data: ArrayBuffer, onPage?: (page: number, total: number) => void): Promise<string> {
+/** Como uma linha do PDF aparece: o maior tamanho de letra e quanto é negrito. */
+interface LineLook {
+  size: number;
+  chars: number;
+  boldChars: number;
+}
+
+/** Título com número ou nome de parte: "1.", "II –", "Tópico 3", "Lição 2". */
+const NUMBERED_TOPIC = /^(\d{1,2}[.)º°]?\s|[IVXLC]{1,5}\s*[.)–—-]\s|(t[oó]pico|cap[ií]tulo|li[cç][aã]o|m[oó]dulo|parte|aula|unidade)\s+[\divxlc]+\b)/i;
+
+/**
+ * Para a transformação em HTML: marca no texto do PDF os títulos que só se
+ * reconhecem pela letra — `# ` para tópico, `## ` para assunto.
+ *
+ * - O tamanho do corpo é o tamanho com mais letras no arquivo.
+ * - Linha curta com letra bem maior que o corpo é título. Havendo mais de um
+ *   tamanho de título, o maior é tópico e os outros, assunto (o maior que
+ *   aparece uma vez só é o nome do documento: fica tópico, e não conta).
+ * - Linha curta toda em negrito, no tamanho do corpo, é assunto — ou tópico,
+ *   quando não há título maior e ela vem numerada ("1.", "II –", "Tópico 2").
+ * - Título quebrado em duas linhas do mesmo jeito volta a ser um só.
+ */
+function markHeadings(pages: string[][], looks: LineLook[][]): void {
+  const weight = new Map<number, number>();
+  for (const pg of looks) for (const l of pg) weight.set(l.size, (weight.get(l.size) ?? 0) + l.chars);
+  const body = [...weight.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+  if (!body) return;
+
+  // o que se repete em várias páginas é cabeçalho ou rodapé, não título
+  const seen = new Map<string, number>();
+  for (const pg of pages) for (const t of pg) seen.set(t.trim(), (seen.get(t.trim()) ?? 0) + 1);
+  const candidate = (text: string) => {
+    const t = text.trim();
+    return (seen.get(t) ?? 0) < 3 && t.length >= 2 && t.length <= 100 && /\p{L}/u.test(t) && !/[.,;]$/.test(t) && !/^\d+$/.test(t);
+  };
+  const kind = (text: string, l: LineLook): 'big' | 'bold' | null => {
+    if (!candidate(text) || !l.chars) return null;
+    if (l.size >= body * 1.12) return 'big';
+    if (l.boldChars / l.chars >= 0.9 && l.size >= body * 0.95) return 'bold';
+    return null;
+  };
+
+  // tamanhos de título, do maior para o menor
+  const bigCount = new Map<number, number>();
+  pages.forEach((pg, i) => pg.forEach((t, j) => {
+    if (kind(t, looks[i][j]) === 'big') bigCount.set(looks[i][j].size, (bigCount.get(looks[i][j].size) ?? 0) + 1);
+  }));
+  const sizes = [...bigCount.keys()].sort((a, b) => b - a);
+  const ranked = sizes.length > 1 && bigCount.get(sizes[0]) === 1 ? sizes.slice(1) : sizes;
+  const topicSize = ranked[0];
+
+  pages.forEach((pg, i) => {
+    for (let j = 0; j < pg.length; j++) {
+      const l = looks[i][j];
+      const k = kind(pg[j], l);
+      if (!k) continue;
+      const level =
+        k === 'big' ? (l.size >= (topicSize ?? 0) ? '#' : '##') : topicSize === undefined && NUMBERED_TOPIC.test(pg[j].trim()) ? '#' : '##';
+      let text = pg[j].trim();
+      // a segunda linha do mesmo título, com a mesma letra
+      while (j + 1 < pg.length && kind(pg[j + 1], looks[i][j + 1]) === k && looks[i][j + 1].size === l.size && text.length + pg[j + 1].length <= 120 && !NUMBERED_TOPIC.test(pg[j + 1].trim())) {
+        text = `${text} ${pg[j + 1].trim()}`;
+        pg.splice(j + 1, 1);
+        looks[i].splice(j + 1, 1);
+      }
+      pg[j] = `${level} ${text}`;
+    }
+  });
+}
+
+export async function pdfToText(
+  data: ArrayBuffer,
+  onPage?: (page: number, total: number) => void,
+  levels = false,
+): Promise<string> {
   const pdfjs = await import('pdfjs-dist');
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(data) }).promise;
   let pages: string[] = [];
   const raw: string[][] = [];
+  const looks: LineLook[][] = [];
   try {
     for (let i = 1; i <= pdf.numPages; i++) {
       onPage?.(i, pdf.numPages);
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      let line = '';
-      const lines: string[] = [];
-      for (const item of content.items as Array<{ str?: string; hasEOL?: boolean }>) {
-        line += item.str ?? '';
-        if (item.hasEOL) {
-          lines.push(line.trimEnd());
-          line = '';
+      // o nome da fonte ("Calibri-Bold") só existe depois de a página carregar as fontes
+      const boldFont = new Map<string, boolean>();
+      if (levels) {
+        await page.getOperatorList().catch(() => null);
+        for (const item of content.items as Array<{ fontName?: string }>) {
+          const f = item.fontName;
+          if (!f || boldFont.has(f)) continue;
+          let bold = false;
+          try {
+            const font = page.commonObjs.get(f) as { name?: string; bold?: boolean; black?: boolean } | undefined;
+            bold = !!font && (!!font.bold || !!font.black || /bold|black|heavy|semibold|demi/i.test(font.name ?? ''));
+          } catch {
+            /* fonte ainda não carregada: conta como normal */
+          }
+          boldFont.set(f, bold);
         }
       }
-      if (line.trim()) lines.push(line.trimEnd());
+      let line = '';
+      let look: LineLook = { size: 0, chars: 0, boldChars: 0 };
+      const lines: string[] = [];
+      const pageLooks: LineLook[] = [];
+      for (const item of content.items as Array<{ str?: string; hasEOL?: boolean; height?: number; transform?: number[]; fontName?: string }>) {
+        const str = item.str ?? '';
+        line += str;
+        const n = str.replace(/\s/g, '').length;
+        if (n) {
+          const t = item.transform;
+          const size = t ? Math.hypot(t[2], t[3]) : item.height ?? 0;
+          look.size = Math.max(look.size, Math.round(size * 2) / 2);
+          look.chars += n;
+          if (boldFont.get(item.fontName ?? '')) look.boldChars += n;
+        }
+        if (item.hasEOL) {
+          lines.push(line.trimEnd());
+          pageLooks.push(look);
+          line = '';
+          look = { size: 0, chars: 0, boldChars: 0 };
+        }
+      }
+      if (line.trim()) {
+        lines.push(line.trimEnd());
+        pageLooks.push(look);
+      }
       raw.push(lines);
+      looks.push(pageLooks);
     }
+    if (levels) markHeadings(raw, looks);
     // linhas quebradas no meio da frase voltam a formar o parágrafo
     pages = stripRunningLines(raw).map((lines) =>
       lines
         // a entrada do sumário não se emenda à de baixo, mesmo que ela comece
         // com minúscula (o escaneado lê "Índices" como "índices")
-        .map((l) => (TOC_LINE.test(l) ? `${l}\n` : l))
+        .map((l) => (TOC_LINE.test(l) || /^#{1,2} /.test(l) ? `${l}\n` : l))
         .join('\n')
         .replace(/-\n(?=\p{Ll})/gu, '')
         .replace(/([^\n.!?:;])\n(?=\p{Ll})/gu, '$1 '),
@@ -371,6 +511,9 @@ export async function pdfToText(data: ArrayBuffer, onPage?: (page: number, total
     // os marcadores do PDF (o índice clicável do livro) dizem onde cada capítulo começa
     const marks = await outlineMarks(pdf).catch(() => []);
     if (marks.length >= 3) {
+      // os marcadores já dizem quais são os tópicos: os títulos achados pela
+      // letra descem um nível e viram assuntos dentro deles
+      if (levels) pages = pages.map((pg) => pg.replace(/^# /gm, '## '));
       for (const m of [...marks].reverse()) {
         // tira o título repetido no alto da página, que já vira o título da parte
         const body = pages[m.page].split('\n');
@@ -596,15 +739,20 @@ export function splitIntoSections(text: string, fallbackTitle = 'Conteúdo'): Pa
   const toc = splitByToc(lines);
   if (toc) return clean(toc);
 
+  // com `# ` e `## ` no mesmo texto, só o nível de cima divide em partes;
+  // os de baixo ficam dentro delas (são os assuntos do tópico)
+  const mdLevels = lines.map((l) => /^(#{1,4})\s+\S/.exec(l.trim())?.[1].length).filter((n): n is number => !!n);
+  const topLevel = mdLevels.length ? Math.min(...mdLevels) : 1;
   const strong = (t: string): string | null => {
-    const md = /^#{1,4}\s+(.+?)\s*#*$/.exec(t);
-    if (md) return md[1];
+    const md = /^(#{1,4})\s+(.+?)\s*#*$/.exec(t);
+    if (md) return md[1].length === topLevel ? md[2] : null;
     if (/^(cap[ií]tulo|li[cç][aã]o|m[oó]dulo|parte|aula|unidade|semana|dia|se[cç][cç]?[aã]o|sess[aã]o|t[oó]pico|livro)\s+[\divxlc]+\b.{0,80}$/i.test(t)) return t;
     return null;
   };
   const counts = new Map<string, number>();
   for (const l of lines) counts.set(l.trim(), (counts.get(l.trim()) ?? 0) + 1);
   const caps = (t: string): string | null =>
+    !t.startsWith('#') &&
     t.length >= 4 &&
     t.length <= 70 &&
     t === t.toUpperCase() &&
@@ -668,20 +816,25 @@ export interface ReadFile {
 const baseName = (name: string) => name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Material importado';
 
 /** Lê o PDF ou o Word e divide em partes (capítulos, lições, seções). */
-export async function readMaterialFile(file: File, onProgress?: (message: string) => void): Promise<ReadFile> {
+export async function readMaterialFile(
+  file: File,
+  onProgress?: (message: string) => void,
+  /** separar tópico (`# `) de assunto (`## `) pela letra e pelo estilo: a transformação em HTML */
+  levels = false,
+): Promise<ReadFile> {
   if (file.size > MAX_MATERIAL_BYTES) throw new Error('O arquivo passa de 30 MB.');
   const name = file.name.toLowerCase();
   let text: string;
   let format: ReadFile['format'];
   if (name.endsWith('.docx')) {
     format = 'docx';
-    text = await docxToText(await file.arrayBuffer());
+    text = await docxToText(await file.arrayBuffer(), levels);
   } else if (name.endsWith('.doc')) {
     format = 'docx';
     text = await docToText(await file.arrayBuffer());
   } else if (name.endsWith('.pdf') || file.type === 'application/pdf') {
     format = 'pdf';
-    text = await pdfToText(await file.arrayBuffer(), (p, t) => onProgress?.(`Lendo página ${p} de ${t}…`));
+    text = await pdfToText(await file.arrayBuffer(), (p, t) => onProgress?.(`Lendo página ${p} de ${t}…`), levels);
   } else {
     throw new Error('Formato não aceito. Use PDF ou Word (.docx ou .doc).');
   }

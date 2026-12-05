@@ -5,10 +5,14 @@
  * cronômetro) ou a apostila A4, e passa a abrir no Modo Pregação e no Modo
  * Aula como qualquer HTML.
  *
- * O texto é o do autor, sem IA: só é reorganizado. Cada parte que o leitor de
- * materiais acha (capítulos, títulos em maiúsculas, "Tópico 2"…) vira um
- * tópico; dentro dela, parágrafos, listas e subtítulos. O original fica onde
- * estava — o HTML entra como um item novo na mesma aba.
+ * O texto é o do autor, sem IA: só é reorganizado. O leitor de materiais lê
+ * os títulos também pela letra (pedido do dono: os tópicos e os assuntos têm
+ * de sair certinhos, como nas apostilas do Rhema) — no PDF, a letra maior é
+ * tópico e a em negrito ou um tamanho abaixo é assunto; no Word, "Título 1" é
+ * tópico e "Título 2" ou o parágrafo todo em negrito, assunto. Cada tópico
+ * vira uma parte, com a etiqueta ("TÓPICO 2") separada do título; dentro
+ * dele, os assuntos, parágrafos e listas. O original fica onde estava — o
+ * HTML entra como um item novo na mesma aba.
  */
 import { db } from '../db/db';
 import type { Attachment } from '../db/types';
@@ -62,6 +66,15 @@ export function textToBlocks(text: string): Block[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!line) { flushPara(); flushList(); continue; }
+    // assunto marcado pelo leitor (letra em negrito ou um nível abaixo do tópico)
+    const subject = /^#{1,4}\s+(.+)$/.exec(line);
+    if (subject) {
+      flushPara();
+      flushList();
+      const t = subject[1].trim();
+      blocks.push(['h', tidy(t)]);
+      continue;
+    }
     if (shortItem(line) && (shortItem(lines[i + 1]) || list.length) && (para.length === 0 || /[.!?:]$/.test(para[para.length - 1]))) {
       flushPara();
       list.push(line);
@@ -79,7 +92,7 @@ export function textToBlocks(text: string): Block[] {
     }
     flushList();
     if (!para.length && looksLikeHeading(line)) {
-      blocks.push(['h', capitalize(line === line.toUpperCase() ? line.toLowerCase() : line)]);
+      blocks.push(['h', tidy(line)]);
       continue;
     }
     para.push(line);
@@ -90,18 +103,50 @@ export function textToBlocks(text: string): Block[] {
   return blocks;
 }
 
+/** Nomes que seguem com maiúscula quando o título em MAIÚSCULAS é baixado. */
+const PROPER = /\b(deus|jesus|cristo|senhor|esp[ií]rito santo|esp[ií]rito|b[ií]blia|israel|jerusal[eé]m|igreja|pai|filho|trindade|palavra de deus)\b/giu;
+const keepProper = (t: string) =>
+  t.replace(PROPER, (w) => w.replace(/(^|\s)(\p{Ll})/gu, (_, sp: string, c: string) => sp + c.toUpperCase()));
+
+/** Título em maiúsculas vira "Primeira maiúscula"; o resto fica como o autor escreveu. */
+const tidy = (t: string) => capitalize(t === t.toUpperCase() && /\p{Lu}{3}/u.test(t) ? keepProper(t.toLowerCase()) : t);
+
+/**
+ * "Tópico 2 — Direção", "LIÇÃO 3: A fé", "1. Provisão", "II – A graça": a
+ * etiqueta ("TÓPICO 2", "LIÇÃO 3", "TÓPICO 1", "TÓPICO II") sai do título,
+ * como nas apostilas. Sem nome depois do número, o título fica inteiro.
+ */
+export function splitTopicTitle(raw: string): { etiqueta: string; titulo: string } {
+  const t = raw.trim().replace(/\s+/g, ' ');
+  const named = /^(t[oó]pico|cap[ií]tulo|li[cç][aã]o|m[oó]dulo|parte|aula|unidade|se[cç][aã]o)\s+([\divxlc]+)\s*[—–:.-]?\s*(.*)$/i.exec(t);
+  if (named && named[3]) return { etiqueta: `${named[1]} ${named[2]}`.toUpperCase(), titulo: tidy(named[3]) };
+  const numbered = /^(\d{1,2}|[IVXLC]{1,5})\s*[.)º°–—-]\s*(\S.*)$/.exec(t);
+  if (numbered) return { etiqueta: `TÓPICO ${numbered[1]}`, titulo: tidy(numbered[2]) };
+  return { etiqueta: '', titulo: tidy(t) };
+}
+
 /** O arquivo guardado no app como mensagem: título e tópicos. */
 export async function attachmentToMessage(attachment: Attachment, title?: string): Promise<Message> {
   const file = new File([attachment.blob], attachment.name, { type: attachment.mime });
-  const read = await readMaterialFile(file);
+  const read = await readMaterialFile(file, undefined, true);
   const topicos = read.parts
-    .map((p) => ({ etiqueta: '', titulo: capitalize(p.title.trim()) || 'Parte', blocos: textToBlocks(p.text) }))
+    .map((p) => {
+      const { etiqueta, titulo } = splitTopicTitle(p.title);
+      return { etiqueta, titulo: titulo || 'Parte', blocos: textToBlocks(p.text) };
+    })
     .filter((t) => t.blocos.length);
   if (!topicos.length) throw new Error('Não foi possível ler o texto deste arquivo. Se for um PDF escaneado (foto da página), ele não tem texto para transformar.');
-  const titulo = (title || read.title).trim() || 'Mensagem';
-  // a primeira parte com o mesmo nome da mensagem é a abertura, não um tópico
+  // a primeira parte sem etiqueta, antes de tópicos numerados, é o nome do
+  // documento com a introdução: vira a abertura da mensagem, e o nome, o
+  // título (quando a aba não deu um)
+  const first = topicos[0];
+  const lead =
+    topicos.length > 1 && !first.etiqueta && topicos.slice(1).every((t) => t.etiqueta) ? first : null;
+  const leadTitle = lead && !/^introdu[cç][aã]o$/i.test(lead.titulo) ? lead.titulo : '';
+  const titulo = (title || leadTitle || read.title).trim() || 'Mensagem';
+  // a primeira parte com o mesmo nome da mensagem também é a abertura
   const key = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '');
-  const abertura = topicos.length > 1 && key(topicos[0].titulo) === key(titulo) ? topicos.shift()!.blocos : [];
+  const abertura = lead || (topicos.length > 1 && key(first.titulo) === key(titulo)) ? topicos.shift()!.blocos : [];
   return { titulo, abertura, topicos };
 }
 
