@@ -26,7 +26,7 @@ Scripts auxiliares:
 ```bash
 npm run bible:build  # reconstrói o texto bíblico a partir das fontes livres
 npm run test:export  # testes do Gerar e Exportar (gera e confere Word, PDF e Markdown)
-node scripts/generate-icons.mjs   # regenera os ícones do PWA
+NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os ícones (PWA e Android) a partir do brasão
 ```
 
 ---

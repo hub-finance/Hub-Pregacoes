@@ -25,6 +25,28 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-05-identidade',
+    title: 'Novo brasão, novo menu e um painel vivo',
+    items: [
+      {
+        title: 'O brasão do Farol',
+        text: 'Escudo com o farol sobre a Bíblia aberta, em azul-grafite e dourado — no ícone do aplicativo, no menu e na tela inicial.',
+      },
+      {
+        title: 'Menu pelo caminho do pregador',
+        text: 'Ler, Preparar, Ensinar e Pregar, com a busca e "Continuar lendo" no alto e o seu cartão (tema e configurações) embaixo. No celular, o botão dourado + cria mensagem, estudo, pergunta ou anotação.',
+      },
+      {
+        title: 'Painel na tela inicial',
+        text: 'Versículo do dia em destaque (leve para uma mensagem com um toque), onde você parou com o plano, os números do seu ministério, as ações do dia, os recentes, a semana de leitura e a próxima pregação.',
+      },
+      {
+        title: 'Saíram os temas Esmeralda e Azul safira',
+        text: 'Quem usava um deles passou para o Marinho e ouro. Os demais temas continuam.',
+      },
+    ],
+  },
+  {
     id: '2026-12-03-busca-levar',
     title: 'Da Busca para a mensagem',
     items: [

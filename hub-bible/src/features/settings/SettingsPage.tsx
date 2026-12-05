@@ -80,8 +80,6 @@ export default function SettingsPage() {
               { value: 'sepia', label: 'Sépia' },
               { value: 'azul', label: 'Noite azul' },
               { value: 'ministerial', label: 'Ministerial (azul-marinho)' },
-              { value: 'safira', label: 'Azul safira' },
-              { value: 'esmeralda', label: 'Esmeralda (creme e verde)' },
               { value: 'institucional', label: 'Institucional (claro com menu azul)' },
               { value: 'marinho', label: 'Marinho e ouro' },
               { value: 'preto', label: 'Preto (leitura à noite, com relevo)' },

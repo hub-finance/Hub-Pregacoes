@@ -11,28 +11,36 @@ export interface NavItem {
   icon: IconName;
   /** Mostrado nos atalhos da tela inicial. */
   quick?: boolean;
-  group: 'principal' | 'ministerio' | 'sistema';
+  /**
+   * O caminho do pregador (pedido do dono, para o menu não parecer de sistema
+   * administrativo): ler a Palavra, preparar, ensinar e pregar.
+   */
+  group: 'ler' | 'preparar' | 'ensinar' | 'pregar' | 'sistema';
+  /** Fica fora da lista do menu lateral, que tem atalho próprio para ele. */
+  railHidden?: boolean;
 }
 
 const ALL_ITEMS: NavItem[] = [
-  { to: '/', label: 'Início', icon: 'home', group: 'principal' },
-  { to: '/biblia', label: 'Bíblia', icon: 'book', quick: true, group: 'principal' },
-  { to: '/busca', label: 'Buscar', icon: 'search', quick: true, group: 'principal' },
-  { to: '/favoritos', label: 'Favoritos', icon: 'star', quick: true, group: 'principal' },
-  { to: '/anotacoes', label: 'Anotações', icon: 'note', quick: true, group: 'principal' },
-  { to: '/dicionario', label: 'Dicionário', icon: 'dictionary', quick: true, group: 'principal' },
-  { to: '/estudos', label: 'Estudos', icon: 'folder', quick: true, group: 'ministerio' },
-  { to: '/cursos', label: 'Cursos', icon: 'library', quick: true, group: 'ministerio' },
-  { to: '/rhema', label: 'Rhema', icon: 'study', quick: true, group: 'ministerio' },
-  { to: '/escola', label: 'Escola de Ministros', shortLabel: 'Escola', icon: 'school', quick: true, group: 'ministerio' },
-  { to: '/sermoes', label: 'Gerador', icon: 'sermon', quick: true, group: 'ministerio' },
-  { to: '/guias', label: 'Guias Doutrinários', shortLabel: 'Guias', icon: 'layers', quick: true, group: 'ministerio' },
-  { to: '/assistente', label: 'Assistente bíblico', shortLabel: 'Assistente', icon: 'bible-study', quick: true, group: 'ministerio' },
-  { to: '/planos', label: 'Plano de leitura', icon: 'calendar', quick: true, group: 'ministerio' },
-  { to: '/exportar', label: 'Gerar e Exportar', shortLabel: 'Exportar', icon: 'download', quick: true, group: 'ministerio' },
-  { to: '/pregacao', label: 'Modo Pregação', icon: 'preach', quick: true, group: 'ministerio' },
+  { to: '/', label: 'Início', icon: 'home', group: 'ler' },
+  { to: '/biblia', label: 'Bíblia', icon: 'book', quick: true, group: 'ler' },
+  // no menu lateral, a busca é o campo do alto
+  { to: '/busca', label: 'Buscar', icon: 'search', quick: true, group: 'ler', railHidden: true },
+  { to: '/dicionario', label: 'Dicionário', icon: 'dictionary', quick: true, group: 'ler' },
+  { to: '/favoritos', label: 'Favoritos', icon: 'star', quick: true, group: 'ler' },
+  { to: '/anotacoes', label: 'Anotações', icon: 'note', quick: true, group: 'ler' },
+  { to: '/assistente', label: 'Assistente bíblico', shortLabel: 'Assistente', icon: 'bible-study', quick: true, group: 'preparar' },
+  { to: '/estudos', label: 'Estudos', icon: 'folder', quick: true, group: 'preparar' },
+  { to: '/sermoes', label: 'Gerador', icon: 'sermon', quick: true, group: 'preparar' },
+  { to: '/guias', label: 'Guias Doutrinários', shortLabel: 'Guias', icon: 'layers', quick: true, group: 'preparar' },
+  { to: '/cursos', label: 'Cursos', icon: 'library', quick: true, group: 'ensinar' },
+  { to: '/rhema', label: 'Rhema', icon: 'study', quick: true, group: 'ensinar' },
+  { to: '/escola', label: 'Escola de Ministros', shortLabel: 'Escola', icon: 'school', quick: true, group: 'ensinar' },
+  { to: '/pregacao', label: 'Modo Pregação', icon: 'preach', quick: true, group: 'pregar' },
+  { to: '/planos', label: 'Plano de leitura', icon: 'calendar', quick: true, group: 'pregar' },
+  { to: '/exportar', label: 'Gerar e Exportar', shortLabel: 'Exportar', icon: 'download', quick: true, group: 'pregar' },
   { to: '/painel', label: 'Minha vida ministerial', icon: 'chart', group: 'sistema' },
-  { to: '/config', label: 'Configurações', icon: 'settings', quick: true, group: 'sistema' },
+  // no menu lateral, as configurações ficam no cartão do perfil, embaixo
+  { to: '/config', label: 'Configurações', icon: 'settings', quick: true, group: 'sistema', railHidden: true },
   { to: '/ajuda', label: 'Ajuda', icon: 'info', group: 'sistema' },
 ];
 
@@ -42,8 +50,10 @@ export const NAV_ITEMS: NavItem[] = ALL_ITEMS.filter(
 );
 
 export const GROUP_LABEL: Record<NavItem['group'], string> = {
-  principal: 'Bíblia',
-  ministerio: 'Ministério',
+  ler: 'Ler',
+  preparar: 'Preparar',
+  ensinar: 'Ensinar',
+  pregar: 'Pregar',
   sistema: 'Aplicativo',
 };
 
