@@ -1,11 +1,19 @@
 #!/usr/bin/env node
 /**
- * Gera os ícones do aplicativo a partir do brasão (escudo com o farol sobre a
- * Bíblia aberta, dourado sobre azul-grafite) — o mesmo desenho de
- * `src/components/BrandCrest.tsx`; ao mudar um, mude o outro.
+ * Gera os ícones do aplicativo a partir do farol antigo
+ * (`scripts/icon-source/farol-antigo.png`): o mesmo desenho, no mesmo
+ * formato, só com as cores da identidade nova — o farol, os fachos e as
+ * ondas em dourado sobre azul-grafite. Pedido do dono: "o farol antigo, o
+ * mesmo, só mudei as cores".
+ *
+ * Como recolore: o fundo azul do original quase não tem vermelho, e o farol,
+ * os fachos e as ondas são claros. O vermelho de cada ponto vira a opacidade
+ * e o brilho vira o tom, do dourado escuro ao dourado claro. Assim a janela,
+ * a porta e o vão entre as ondas ficam vazados, como no original.
  *
  * Saída:
- *   public/icons/icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png,
+ *   src/assets/farol-mark.png (o farol sem fundo: menu e painel);
+ *   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
  *   apple-touch-icon.png (PWA);
  *   android/app/src/main/res/mipmap-*\/ic_launcher*.png e a cor de fundo do
  *   ícone adaptável (APK).
@@ -21,65 +29,128 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SOURCE = path.join(ROOT, 'scripts', 'icon-source', 'farol-antigo.png');
 const ICONS = path.join(ROOT, 'public', 'icons');
+const MARK = path.join(ROOT, 'src', 'assets', 'farol-mark.png');
 const RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
 const BG_TOP = '#2C3548';
 const BG_BOTTOM = '#1B2130';
 
-const crest = (fill) => `
-  <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CD8E"/><stop offset="1" stop-color="#B8893F"/></linearGradient></defs>
-  <path d="M60 6 L108 20 V62 C108 96 86 120 60 133 C34 120 12 96 12 62 V20 Z" fill="${fill}" stroke="url(#gold)" stroke-width="3"/>
-  <path d="M60 14 L100 26 V62 C100 91 81 112 60 124 C39 112 20 91 20 62 V26 Z" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".75"/>
-  <g stroke="url(#gold)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M53 33 L60 25 L67 33 Z" fill="url(#gold)"/><rect x="54.5" y="33" width="11" height="10" rx="1"/><path d="M52 43 H68"/>
-    <path d="M55 43 L52.5 92 H67.5 L65 43"/><path d="M54.2 60 H65.8 M53.4 76 H66.6"/>
-    <path d="M51 38 L33 31 M51 41 L31 43 M69 38 L87 31 M69 41 L89 43" stroke-width="1.6" opacity=".9"/>
-    <path d="M30 98 C40 94 52 95 60 100 C68 95 80 94 90 98 V110 C80 106 68 107 60 112 C52 107 40 106 30 110 Z"/><path d="M60 100 V112"/>
-  </g>`;
-
-/**
- * O ícone: o brasão centrado. `scale` é a altura do brasão em relação ao lado
- * (o ícone adaptável do Android corta as bordas, então ali ele é menor);
- * `radius` arredonda o fundo; `bg` false deixa o fundo transparente.
- */
-function iconSvg({ scale = 0.74, radius = 0.22, bg = true } = {}) {
-  const h = 512 * scale;
-  const w = h * (120 / 140);
-  const x = (512 - w) / 2;
-  const y = (512 - h) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Farol da Palavra">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${BG_TOP}"/><stop offset="1" stop-color="${BG_BOTTOM}"/></linearGradient></defs>
-  ${bg ? `<rect width="512" height="512" rx="${512 * radius}" fill="url(#bg)"/>` : ''}
-  <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 120 140">${crest(bg ? '#232A39' : '#232A39')}</svg>
-</svg>`;
-}
-
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
+const b64 = (file) => `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
+const fromDataUrl = (url) => Buffer.from(url.split(',')[1], 'base64');
+
 async function main() {
-  fs.writeFileSync(path.join(ICONS, 'icon.svg'), iconSvg());
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   const page = await browser.newPage();
-  const png = async (svg, size, out) => {
-    await page.setViewportSize({ width: size, height: size });
-    await page.setContent(
-      `<html><body style="margin:0;background:transparent">${svg.replace('<svg ', `<svg width="${size}" height="${size}" `)}</body></html>`,
+  await page.setContent('<html><body></body></html>');
+
+  // 1) o farol recolorido, sem fundo, no tamanho do original (512)
+  const markFull = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const W = img.width;
+    const H = img.height;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, W, H);
+    const px = data.data;
+    // só o que está dentro do quadrado arredondado azul do original
+    const inside = (x, y) => {
+      const [x0, y0, x1, y1, r] = [24, 20, 487, 491, 104];
+      if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+      const cx = Math.min(Math.max(x, x0 + r), x1 - r);
+      const cy = Math.min(Math.max(y, y0 + r), y1 - r);
+      return Math.hypot(x - cx, y - cy) <= r;
+    };
+    const D = [184, 137, 63]; // dourado escuro
+    const L = [247, 230, 182]; // dourado claro
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
+        const a = inside(x, y) ? Math.max(0, Math.min(1, (r - 12) / 200)) : 0;
+        const t = Math.max(0, Math.min(1, ((r + g + b) / 3 - 60) / 180));
+        for (let k = 0; k < 3; k++) px[i + k] = Math.round(D[k] + (L[k] - D[k]) * t);
+        px[i + 3] = Math.round(255 * a);
+      }
+    }
+    ctx.putImageData(data, 0, 0);
+    return c.toDataURL('image/png');
+  }, b64(SOURCE));
+
+  // 2) a marca para o menu e o painel: recortada em volta do desenho
+  const markCrop = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const [x, y, w, h] = [30, 24, 452, 434];
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
+    return c.toDataURL('image/png');
+  }, markFull);
+  fs.mkdirSync(path.dirname(MARK), { recursive: true });
+  fs.writeFileSync(MARK, fromDataUrl(markCrop));
+
+  /**
+   * O ícone: o quadrado arredondado do original, agora em grafite, com o
+   * farol na mesma posição. `scale` encolhe o farol (o ícone adaptável do
+   * Android e o maskable cortam as bordas); `radius` arredonda o fundo;
+   * `bg` false deixa o fundo transparente.
+   */
+  const icon = (size, { scale = 1, radius = 0.22, bg = true } = {}) =>
+    page.evaluate(
+      async ({ src, size, scale, radius, bg, top, bottom }) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        if (bg) {
+          const g = ctx.createLinearGradient(0, 0, size * 0.35, size);
+          g.addColorStop(0, top);
+          g.addColorStop(1, bottom);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, size * radius);
+          ctx.fill();
+        }
+        // no original o quadrado azul vai de (20,16) a (491,495): ele passa
+        // a ocupar o ícone todo, e o farol acompanha
+        const k = (size / 472) * scale;
+        const cx = 255.5;
+        const cy = 255.5;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.setTransform(k, 0, 0, k, size / 2 - cx * k, size / 2 - cy * k);
+        ctx.drawImage(img, 0, 0);
+        return c.toDataURL('image/png');
+      },
+      { src: markFull, size, scale, radius, bg, top: BG_TOP, bottom: BG_BOTTOM },
     );
-    await page.screenshot({ path: out, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } });
-  };
+  const write = async (file, size, opts) => fs.writeFileSync(file, fromDataUrl(await icon(size, opts)));
+
   // PWA
-  await png(iconSvg(), 192, path.join(ICONS, 'icon-192.png'));
-  await png(iconSvg(), 512, path.join(ICONS, 'icon-512.png'));
-  await png(iconSvg({ radius: 0, scale: 0.6 }), 512, path.join(ICONS, 'icon-maskable-512.png'));
-  await png(iconSvg({ radius: 0 }), 180, path.join(ICONS, 'apple-touch-icon.png'));
+  await write(path.join(ICONS, 'icon-192.png'), 192);
+  await write(path.join(ICONS, 'icon-512.png'), 512);
+  await write(path.join(ICONS, 'icon-maskable-512.png'), 512, { radius: 0, scale: 0.8 });
+  await write(path.join(ICONS, 'apple-touch-icon.png'), 180, { radius: 0 });
   // Android: ícone comum, redondo e a frente do ícone adaptável (área segura ≈ 66%)
   const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
   for (const [dpi, s] of Object.entries(sizes)) {
     const dir = path.join(RES, `mipmap-${dpi}`);
-    await png(iconSvg(), s, path.join(dir, 'ic_launcher.png'));
-    await png(iconSvg({ radius: 0.5, scale: 0.66 }), s, path.join(dir, 'ic_launcher_round.png'));
-    await png(iconSvg({ bg: false, scale: 0.6 }), Math.round(s * 2.25), path.join(dir, 'ic_launcher_foreground.png'));
+    await write(path.join(dir, 'ic_launcher.png'), s);
+    await write(path.join(dir, 'ic_launcher_round.png'), s, { radius: 0.5, scale: 0.86 });
+    await write(path.join(dir, 'ic_launcher_foreground.png'), Math.round(s * 2.25), { bg: false, scale: 0.66 });
   }
   fs.writeFileSync(
     path.join(RES, 'values', 'ic_launcher_background.xml'),

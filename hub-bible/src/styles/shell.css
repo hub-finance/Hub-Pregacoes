@@ -1,14 +1,14 @@
 /* ==========================================================================
    Casca do aplicativo — menu lateral, barra de baixo e cartões (pedido do dono
    em 05/12/2026: menu menos "sistema administrativo", identidade em azul e
-   ouro com o brasão, cartões mais refinados).
+   ouro com o farol, cartões mais refinados).
 
    Vem depois dos arquivos de tema: as cores do menu são variáveis definidas
    aqui por tema, e as regras do menu leem só essas variáveis.
    ========================================================================== */
 
 :root {
-  /* azul-grafite com ouro: a identidade do brasão (Claro, Sépia e os demais) */
+  /* azul-grafite com ouro: a identidade do farol (Claro, Sépia e os demais) */
   --rail-bg: linear-gradient(180deg, #262e3f 0%, #1b2130 100%);
   --rail-fg: #cdd3de;
   --rail-strong: #ffffff;
@@ -72,7 +72,7 @@ html .app-shell > .rail {
   position: sticky;
   isolation: isolate;
 }
-/* o brasão em marca-d'água, bem apagado, no fundo do menu */
+/* o farol em marca-d'água, bem apagado, no fundo do menu */
 html .app-shell > .rail::after {
   content: '';
   position: absolute;
@@ -81,7 +81,7 @@ html .app-shell > .rail::after {
   width: 230px;
   height: 270px;
   background: no-repeat center / contain
-    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath d='M60 6 L108 20 V62 C108 96 86 120 60 133 C34 120 12 96 12 62 V20 Z' fill='none' stroke='%23C9A45C' stroke-width='2'/%3E%3C/svg%3E");
+    url('../assets/farol-mark.png');
   opacity: 0.06;
   pointer-events: none;
   z-index: -1;
@@ -95,18 +95,18 @@ html .app-shell > .rail .rail-brand {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 html .app-shell > .rail .rail-brand-name {
-  font-family: 'Lora', Georgia, serif;
-  font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: 0.24em;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--rail-accent-2);
   line-height: 1.05;
 }
 .rail-brand-sub {
   display: block;
-  font-size: 0.66rem;
-  letter-spacing: 0.32em;
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--rail-muted);
   margin-top: 3px;
@@ -392,12 +392,11 @@ html .app-shell > .rail.collapsed .rail-item {
   display: grid;
   gap: var(--sp-4);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'hero' 'continue' 'kpis' 'today' 'recents' 'week' 'next' 'all';
+  grid-template-areas: 'hero' 'continue' 'kpis' 'recents' 'week' 'next' 'all';
 }
 .dash-hero { grid-area: hero; }
 .dash-continue { grid-area: continue; }
 .dash-kpis { grid-area: kpis; }
-.dash-today { grid-area: today; }
 .dash-recents { grid-area: recents; }
 .dash-week { grid-area: week; }
 .dash-next { grid-area: next; }
@@ -408,7 +407,7 @@ html .app-shell > .rail.collapsed .rail-item {
     grid-template-areas:
       'hero continue'
       'kpis kpis'
-      'today week'
+      'recents week'
       'recents next'
       'all all';
     align-items: start;
@@ -449,15 +448,16 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-hero-crest {
   position: absolute;
-  right: -30px;
-  top: -24px;
-  opacity: 0.12;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.1;
   z-index: -1;
 }
 .dash-hello {
   margin: 0;
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--rail-accent);
   font-weight: 700;
@@ -466,15 +466,15 @@ html .app-shell > .rail.collapsed .rail-item {
   color: var(--rail-muted);
 }
 .dash-hero-title {
-  font-family: 'Lora', Georgia, serif;
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  margin: 6px 0 var(--sp-3);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 4px 0 var(--sp-2);
   color: #fff;
 }
 .dash-verse {
-  font-family: 'Lora', Georgia, serif;
-  font-style: italic;
-  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  font-family: var(--font-ui);
+  font-size: 1rem;
   line-height: 1.55;
   color: #e9ecf2;
   max-width: 44rem;
@@ -484,8 +484,8 @@ html .app-shell > .rail.collapsed .rail-item {
   margin: 10px 0 0;
   color: var(--rail-accent-2);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  font-size: 0.74rem;
   text-transform: uppercase;
 }
 .dash-hero-actions {
@@ -515,13 +515,14 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-continue-main b {
   display: block;
-  font-family: 'Lora', Georgia, serif;
-  font-size: 1.6rem;
+  font-family: var(--font-ui);
+  font-size: 1.12rem;
+  font-weight: 700;
   color: var(--text);
 }
 .dash-continue-main span {
   color: var(--text-3);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 .dash-plan {
   display: flex;
@@ -538,8 +539,14 @@ html .app-shell > .rail.collapsed .rail-item {
 .dash-plan b {
   display: block;
 }
+.dash-plan b {
+  font-size: 0.92rem;
+}
 .dash-plan small {
   color: var(--text-3);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  display: block;
 }
 .dash-ring {
   flex: none;
@@ -562,10 +569,10 @@ html .app-shell > .rail.collapsed .rail-item {
   padding: var(--sp-3) var(--sp-4);
 }
 .dash-kpi-ico {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   flex: none;
-  border-radius: 14px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--rail-accent) 16%, var(--surface));
@@ -573,48 +580,15 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-kpi b {
   display: block;
-  font-size: 1.45rem;
-  line-height: 1.1;
+  font-size: 1.15rem;
+  line-height: 1.15;
   color: var(--text);
 }
 .dash-kpi small {
+  display: block;
   color: var(--text-3);
-  font-size: 0.8rem;
-}
-
-.dash-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3);
-}
-@media (min-width: 700px) {
-  .dash-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.dash-action {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--sp-4);
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-.dash-action:hover,
-.dash-action:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--rail-accent);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--rail-accent) 22%, transparent);
-}
-.dash-action b {
-  font-size: 0.98rem;
-}
-.dash-action small {
-  color: var(--text-3);
-  line-height: 1.35;
+  font-size: 0.74rem;
+  line-height: 1.3;
 }
 
 .dash-recent {
@@ -657,7 +631,7 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-recent-text b {
   color: var(--text);
-  font-size: 0.96rem;
+  font-size: 0.88rem;
 }
 .dash-when {
   font-size: 0.82rem;
@@ -696,7 +670,7 @@ html .app-shell > .rail.collapsed .rail-item {
 }
 .dash-next-title {
   display: block;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   color: var(--text);
 }
 
@@ -718,13 +692,14 @@ html .app-shell > .rail.collapsed .rail-item {
 
 /* os temas de relevo (Preto) dão fundo próprio aos botões; o dourado e o
    contorno do destaque do painel continuam valendo neles */
-html .btn.dash-btn-gold {
+:root .dash-hero .btn.dash-btn-gold.dash-btn-gold {
   background: var(--gold-grad);
   color: var(--rail-ink);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--rail-accent) 30%, transparent);
 }
-html .btn.dash-btn-ghost {
+:root .dash-hero .btn.dash-btn-ghost.dash-btn-ghost {
   background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #fff;
   box-shadow: none;
 }
