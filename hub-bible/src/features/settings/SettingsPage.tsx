@@ -18,7 +18,7 @@ import { DEFAULT_SETTINGS, READER_FONT_OPTIONS, useSettings, type ReaderFont, ty
 import { BackupPanel } from './BackupPanel';
 import { clearScriptureCache, clearUserData } from '../../core/db/db';
 import { loadAvailableTranslations } from '../../core/bible/repository';
-import { isSyncEnabled } from '../../core/sync/syncAdapter';
+import { SyncPanel } from './SyncPanel';
 import { AiConfigPanel } from './AiConfigPanel';
 import { slugify } from '../../core/categories';
 import { APP_VERSION } from '../../core/edition';
@@ -239,8 +239,8 @@ export default function SettingsPage() {
         </div>
         <div className="card stack">
           <p className="small muted">
-            Suas anotações, sermões e estudos ficam somente neste dispositivo, em banco local. Nada é
-            enviado para servidores — e por isso a cópia de segurança é sua única rede.
+            Suas anotações, sermões e estudos ficam neste dispositivo, em banco local. Sem entrar numa conta
+            em Sincronização, nada é enviado para servidores — e a cópia de segurança é a sua rede.
           </p>
           <BackupPanel />
           <div className="row row-wrap">
@@ -276,13 +276,7 @@ export default function SettingsPage() {
           <h2 className="section-title">Sincronização</h2>
         </div>
         <div className="card stack">
-          <div className="row">
-            <span style={{ flex: 1 }}>Sincronização entre dispositivos</span>
-            <span className="badge">{isSyncEnabled() ? 'Ativa' : 'Não configurada'}</span>
-          </div>
-          <p className="small dim">
-            A arquitetura está pronta. Quando ativada, seus dados serão sincronizados entre dispositivos.
-          </p>
+          <SyncPanel />
         </div>
       </section>
 

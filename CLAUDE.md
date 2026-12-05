@@ -42,8 +42,12 @@ search, highlights, notes, devotionals, studies, sermons, a ministry library,
 reading plans and a full-screen preaching mode.
 
 - **Users:** pastors, leaders and members — personal study and sermon prep.
-- **Type:** installable PWA (client-side only). No backend, no accounts, no
-  telemetry. All user data lives in the browser's IndexedDB on the device.
+- **Type:** installable PWA (client-side only), no telemetry. All user data
+  lives in the browser's IndexedDB on the device. The only server is the
+  **optional sync** (`src/core/sync/`): with an email + password account, data
+  syncs to a Supabase project (table `public.farol_sync`, bucket
+  `farol-arquivos`, row-level security per user). Without logging in, nothing
+  leaves the device. Imported Bibles (`books`) never sync (licensing).
 - **Deployed** as a static site on Vercel; the built output is `hub-bible/dist`.
 
 Read `hub-bible/README.md` first — it is the functional description of the app.
@@ -86,8 +90,9 @@ lists. Read `hub-resumos/README.md`; commands are run from `hub-resumos/`
 - Package manager: **npm**; `hub-bible/package-lock.json` is authoritative.
   `engines.node >= 18`.
 
-No environment variables are required — the app has no secrets and makes no
-authenticated network calls.
+No environment variables are required. The sync's Supabase URL and
+*publishable* key are constants in `src/core/sync/supabase.ts` (public by
+design; access is enforced by row-level security). No secret key is used.
 
 ---
 
@@ -104,7 +109,8 @@ hub-bible/
       bible/         # canon, reference parsing, repository, search
       data/          # CRUD per domain (favorites, notes, documents, plans…)
       db/            # Dexie schema and types
-      ai/ sync/      # contracts for future features; no provider registered
+      ai/            # contract for AI providers
+      sync/          # optional sync with a user account (Supabase, REST)
     features/        # one folder per screen
     components/      # shared UI primitives
     styles/          # tokens, base, layout, reader

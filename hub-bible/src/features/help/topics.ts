@@ -342,10 +342,23 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    icon: 'swap',
+    title: 'Os mesmos dados em todos os aparelhos',
+    steps: [
+      'Em Configurações › Sincronização, no primeiro aparelho (o que tem os seus dados), toque em "Criar conta" com o seu e-mail e uma senha de pelo menos 6 caracteres.',
+      'Nos outros aparelhos (notebook, celular), abra o Farol da Palavra, vá ao mesmo lugar e toque em "Entrar" com o mesmo e-mail e a mesma senha. Em instantes chegam as mensagens, estudos, cursos, materiais, anotações, marcações, favoritos, planos e os arquivos (PDF e Word).',
+      'Daí em diante, o que você muda num aparelho aparece nos outros: ao abrir o app, poucos segundos depois de cada mudança e a cada cinco minutos com o app aberto. Para buscar na hora, toque em "Sincronizar agora". Sem internet, as mudanças esperam e sobem quando a rede voltar.',
+      'Se o mesmo item for mudado em dois aparelhos, fica a versão mudada por último. Apagar num aparelho apaga nos outros.',
+      'Os seus dados ficam numa área privada que só a sua conta abre. Quem usa o app sem entrar numa conta não é afetado e não vê nada seu.',
+      'Não sobem: as Bíblias importadas (por licença, ficam só no aparelho em que foram importadas), as chaves de IA e os ajustes de aparência. "Sair da conta" para de sincronizar e deixa no aparelho o que já está nele.',
+      'A sincronização não substitui o backup: continue guardando uma cópia no Drive de vez em quando.',
+    ],
+  },
+  {
     icon: 'download',
     title: 'Backup dos seus dados',
     steps: [
-      'Tudo o que você cria fica gravado apenas no seu aparelho. Nada é enviado para servidor nenhum.',
+      'Tudo o que você cria fica gravado no seu aparelho. Sem entrar numa conta em Configurações › Sincronização, nada é enviado para servidor nenhum.',
       'Em Configurações › Backup e privacidade o app mostra há quanto tempo você guardou uma cópia fora do aparelho. Enquanto não houver nenhuma, o aviso fica vermelho.',
       'O app também pede ao navegador que não descarte seus dados para liberar espaço — é a linha "Armazenamento protegido". Num app instalado o Chrome costuma conceder sozinho. Isso impede o Android de apagar por conta própria, mas não impede você de limpar os dados do navegador.',
       '"Salvar no Google Drive" abre a folha de compartilhamento do aparelho — escolha Drive, e-mail ou o que preferir. É a cópia que salva de verdade, porque sai do aparelho.',

@@ -6,6 +6,7 @@ import { SettingsProvider } from './core/settings/SettingsContext';
 import { ToastProvider } from './components/Toast';
 import { applyPlatformCssVars } from './core/platform';
 import { repairJoinedWords } from './core/db/db';
+import { startSync } from './core/sync/syncAdapter';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
@@ -21,6 +22,7 @@ registerReaderFonts();
 
 applyPlatformCssVars();
 repairJoinedWords();
+startSync();
 
 /**
  * HashRouter: o app precisa funcionar servido de subdiretório, de arquivo local

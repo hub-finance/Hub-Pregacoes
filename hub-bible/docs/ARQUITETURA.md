@@ -15,7 +15,7 @@ src/
 │   ├── plans/      geração dos planos de leitura
 │   ├── settings/   preferências do usuário (contexto React)
 │   ├── share/      Web Share API e geração da imagem de versículo
-│   ├── sync/       contrato de sincronização (sem backend ainda)
+│   ├── sync/       sincronização opcional com conta (Supabase, via REST)
 │   └── backup.ts   exportação/restauração e exportação de documentos
 ├── features/       uma pasta por módulo de tela
 ├── hooks/          utilitários de React (async, debounce, media query, rede)
@@ -91,5 +91,32 @@ compartilhamento via Web Share API (mapeado para o *share sheet* nativo) e
 - **IA bíblica** (`core/ai/provider.ts`): registre um `AiProvider`. O contrato obriga
   que todo texto bíblico venha do repositório local e que a saída do modelo seja
   marcada como `ai-comment`; `validateReferences()` descarta citações inexistentes.
-- **Sincronização** (`core/sync/syncAdapter.ts`): registre um `SyncAdapter`.
-  `collectLocalChanges()` / `applyRemoteChanges()` já implementam o diff por `updatedAt`.
+- **Sincronização** (`core/sync/`): ligada desde 05/12/2026. Ver a seção
+  "Sincronização" abaixo.
+
+## Sincronização
+
+Opcional, por conta (e-mail e senha). Sem entrar, nada sai do aparelho.
+
+- **Servidor:** projeto Supabase `tklvhvbucoqaakellwln` (sa-east-1). Tabela
+  `public.farol_sync` (`user_id`, `tbl`, `id`, `data` jsonb, `updated_at`,
+  `deleted`, `server_seq`), com RLS `user_id = auth.uid()`; função
+  `farol_push(rows jsonb)`, que grava só o que for mais novo; bucket privado
+  `farol-arquivos`, uma pasta por conta (`<user_id>/<id do anexo>`).
+- **App:** `core/sync/supabase.ts` fala com a API REST (login, envio,
+  recebimento, arquivos) sem a biblioteca do Supabase. `core/sync/syncAdapter.ts`
+  põe ganchos do Dexie nas tabelas de `SYNCABLE_TABLES`: cada mudança local entra
+  na fila (`hub-bible:sync:outbox` no localStorage, `tabela:id → quando`). A
+  rodada manda a fila (lotes de ~1,5 MB) e depois puxa por `server_seq`
+  (`hub-bible:sync:seq:<user>`). O que vem do servidor é gravado numa transação
+  marcada, que os ganchos ignoram — por isso não volta para a fila.
+- **Conflito:** vale a versão mudada por último (`updated_at`). Apagar manda uma
+  marca de apagado.
+- **Anexos:** o arquivo vai para o bucket antes da linha; a linha leva só os
+  dados (sem o blob). Ao receber, o app baixa o arquivo.
+- **Nunca sincronizam:** `books` (Bíblias importadas — licença), as chaves de IA
+  e os demais ajustes, `readingEvents`, as análises de IA e o Gerar e Exportar.
+- **Testes:** dois contextos do navegador na mesma conta e um numa segunda conta
+  (isolamento), com contas criadas só para o teste e apagadas depois. O
+  servidor tem "Confirm email" ligado; o e-mail padrão do Supabase só envia para
+  quem é da equipe do projeto.

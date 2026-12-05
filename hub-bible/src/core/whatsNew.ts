@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-05-sincronizacao',
+    title: 'Os mesmos dados no tablet, no notebook e no celular',
+    items: [
+      {
+        title: 'Sincronização com a sua conta',
+        text: 'Em Configurações › Sincronização, toque em "Criar conta" com o seu e-mail e uma senha. Nos outros aparelhos, toque em "Entrar" com os mesmos dados. Mensagens, estudos, cursos, materiais, anotações, marcações, favoritos, planos e arquivos passam a ser os mesmos em todos.',
+      },
+      {
+        title: 'Só para quem entrar',
+        text: 'É opcional: quem não entra numa conta continua com tudo só no próprio aparelho, como sempre. Cada conta vê apenas o que é dela. As Bíblias importadas e as chaves de IA não sobem: ficam em cada aparelho.',
+      },
+    ],
+  },
+  {
     id: '2026-12-05-inicio-estruturado',
     title: 'Início mais limpo, Centro de Estudos e tópicos certos no HTML',
     items: [
