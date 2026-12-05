@@ -25,6 +25,24 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-05-inicio-estruturado',
+    title: 'Início mais limpo, Centro de Estudos e tópicos certos no HTML',
+    items: [
+      {
+        title: 'Tela inicial mais estruturada',
+        text: 'O versículo do dia vem em destaque, com o farol sobre o mar. Logo abaixo, três cartões: Continue lendo, Plano de leitura e Próxima pregação. Depois, a grade com todos os ícones e, no fim, os Recentes.',
+      },
+      {
+        title: 'Transformar em HTML acerta os tópicos e os assuntos',
+        text: 'Ao transformar um PDF ou Word em HTML, o app agora lê os títulos também pela letra: o título maior vira tópico (com a etiqueta, como "TÓPICO 2"), e o subtítulo em negrito ou um nível abaixo vira assunto dentro dele, no menu ☰. O nome do documento vira o título da mensagem, e a introdução, a abertura.',
+      },
+      {
+        title: 'Estudos agora é Centro de Estudos',
+        text: 'A aba mudou de nome no menu; o que estava lá continua no mesmo lugar.',
+      },
+    ],
+  },
+  {
     id: '2026-12-05-farol-dourado',
     title: 'O farol de sempre, em dourado — e um painel mais leve',
     items: [

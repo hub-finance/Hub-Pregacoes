@@ -237,7 +237,7 @@ function AppShell({ children }: { children: ReactNode }) {
           <button className="create-item" onClick={() => create('study')}>
             <span className="create-ico"><Icon name="folder" size={22} /></span>
             <b>Novo estudo</b>
-            <small>Em Estudos</small>
+            <small>No Centro de Estudos</small>
           </button>
           <button className="create-item" onClick={() => go('/assistente')}>
             <span className="create-ico"><Icon name="bible-study" size={22} /></span>

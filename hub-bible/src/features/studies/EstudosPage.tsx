@@ -40,7 +40,7 @@ export default function EstudosPage() {
     <DocList<Study>
       kind="study"
       itemLabel="Estudo"
-      title="Estudos"
+      title="Centro de Estudos"
       lead="Material de apoio para estudar e pregar: apostilas e estudos em PDF, Word ou HTML."
       icon="folder"
       route="/estudos"
