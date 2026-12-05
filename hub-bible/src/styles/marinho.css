@@ -1,7 +1,7 @@
 /* =========================================================================
    Marinho e ouro — marinho por fora, branco por dentro, dourado em destaque.
 
-   Como no Esmeralda: o conteúdo usa os tokens de tokens.css (branco, texto
+   O conteúdo usa os tokens de tokens.css (branco, texto
    marinho); a moldura — menu lateral, barra do alto e barra de baixo —
    redefine os tokens só dentro dela, em marinho com ouro. O ouro aparece onde
    chama a atenção: ícones, botões, títulos de seção, número dos versículos,

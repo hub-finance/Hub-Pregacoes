@@ -132,7 +132,7 @@ Run from `hub-bible/` (or use `npm --prefix hub-bible <script>` from the root).
 | Type-check | `npx tsc --noEmit` |
 | Regenerate scripture data | `npm run bible:build` |
 | Regenerate the Strong lexicon | `npm run lexicon:build` (needs network) |
-| Regenerate PWA icons | `node scripts/generate-icons.mjs` |
+| Regenerate the app icons (PWA and Android) from the crest | `NODE_PATH=<dir with playwright> node scripts/generate-icons.mjs` — the crest is also drawn in `src/components/BrandCrest.tsx`; keep both in sync |
 | Regenerate the one-page manual (`public/manual.html`, also run by `build`) | `npm run manual:build` |
 | Test the Gerar e Exportar module | `npm run test:export` |
 

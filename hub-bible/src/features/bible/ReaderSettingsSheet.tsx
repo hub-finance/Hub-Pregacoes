@@ -16,8 +16,6 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
     { id: 'marinho', label: 'Marinho e ouro', icon: 'sun' as const },
     { id: 'preto', label: 'Preto', icon: 'moon' as const },
     { id: 'amarelo', label: 'Preto e amarelo', icon: 'moon' as const },
-    { id: 'safira', label: 'Safira', icon: 'sun' as const },
-    { id: 'esmeralda', label: 'Esmeralda', icon: 'sun' as const },
     { id: 'institucional', label: 'Institucional', icon: 'sun' as const },
     { id: 'system', label: 'Sistema', icon: 'settings' as const },
   ];

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { BOTTOM_NAV, GROUP_LABEL, NAV_ITEMS, type NavItem } from './navigation';
 import { useOnline } from '../hooks';
@@ -6,16 +6,18 @@ import { useSettings, type ResolvedTheme } from '../core/settings/SettingsContex
 import { Icon, type IconName } from '../components/Icon';
 import { SearchScopeProvider, useScopedSearch } from './SearchScope';
 import { ImmersiveProvider, useImmersive } from './Immersive';
+import { BrandCrest } from '../components/BrandCrest';
+import { Sheet } from '../components/Sheet';
+import { bookName } from '../core/bible/canon';
+import { newSermon, newStudy, saveDoc } from '../core/data/documents';
 
-const groups: NavItem['group'][] = ['principal', 'ministerio', 'sistema'];
+const groups: NavItem['group'][] = ['ler', 'preparar', 'ensinar', 'pregar', 'sistema'];
 
 const THEME_LABEL: Record<ResolvedTheme, string> = {
   light: 'claro',
   sepia: 'sépia',
   azul: 'noite azul',
   ministerial: 'ministerial',
-  safira: 'azul safira',
-  esmeralda: 'esmeralda',
   institucional: 'institucional',
   preto: 'preto',
   marinho: 'marinho e ouro',
@@ -25,7 +27,7 @@ const THEME_LABEL: Record<ResolvedTheme, string> = {
 /* A lua serve aos dois temas escuros: o que muda entre eles é a cor da tela,
    e o ícone já vem tingido por ela. */
 const themeIcon = (theme: ResolvedTheme): IconName =>
-  theme === 'light' || theme === 'safira' || theme === 'esmeralda' || theme === 'marinho' || theme === 'institucional' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
+  theme === 'light' || theme === 'marinho' || theme === 'institucional' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   /* O provider precisa envolver `children` para que as telas registrem a busca
@@ -50,11 +52,28 @@ function AppShell({ children }: { children: ReactNode }) {
   const nameRef = useRef<HTMLSpanElement>(null);
   useFitOneLine(nameRef, collapsed);
   const searchHere = useScopedSearch();
+  // o "+" da barra de baixo: criar mensagem, estudo, perguntar ou anotar
+  const [createOpen, setCreateOpen] = useState(false);
+  const go = (to: string) => {
+    setCreateOpen(false);
+    navigate(to);
+  };
+  const create = async (kind: 'sermon' | 'study') => {
+    if (kind === 'sermon') {
+      const doc = newSermon();
+      await saveDoc('sermon', doc);
+      go(`/sermoes/${doc.id}`);
+    } else {
+      const doc = { ...newStudy(), shelf: 'estudos' as const, category: 'Estudos' };
+      await saveDoc('study', doc);
+      go(`/estudos/${doc.id}`);
+    }
+  };
   const immersive = useImmersive();
 
   const cycleTheme = () => {
     // do papel ao mais escuro, na ordem em que a vista desce a luz
-    const order = ['light', 'sepia', 'esmeralda', 'institucional', 'marinho', 'safira', 'azul', 'ministerial', 'preto', 'amarelo'] as const;
+    const order = ['light', 'sepia', 'institucional', 'marinho', 'azul', 'ministerial', 'preto', 'amarelo'] as const;
     const current = order.indexOf(resolvedTheme);
     update({ theme: order[(current + 1) % order.length] });
   };
@@ -71,12 +90,11 @@ function AppShell({ children }: { children: ReactNode }) {
     >
       <nav className={`rail${collapsed ? ' collapsed' : ''}`} aria-label="Menu principal">
         <div className="brand rail-brand">
-          <span className="brand-mark" aria-hidden="true">
-            FP
-          </span>
-          {/* só o nome, numa linha (pedido do usuário): sem subtítulo */}
+          <BrandCrest size={46} className="rail-crest" title="Farol da Palavra" />
+          {/* o nome numa linha só, em duas alturas: FAROL / DA PALAVRA */}
           <span className="rail-brand-text">
-            <span className="rail-brand-name" ref={nameRef}>Farol da Palavra</span>
+            <span className="rail-brand-name" ref={nameRef}>Farol</span>
+            <span className="rail-brand-sub">da Palavra</span>
           </span>
           <button
             className="icon-btn rail-toggle"
@@ -89,10 +107,28 @@ function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
 
+        <button className="rail-search" onClick={() => navigate('/busca')} aria-label="Buscar na Bíblia" title={collapsed ? 'Buscar na Bíblia' : undefined}>
+          <Icon name="search" size={18} />
+          <span>Buscar na Bíblia…</span>
+        </button>
+
+        {settings.lastPosition && (
+          <NavLink
+            to={`/biblia/${settings.lastPosition.book}/${settings.lastPosition.chapter}`}
+            className="rail-continue"
+            aria-label={`Continuar lendo ${bookName(settings.lastPosition.book)} ${settings.lastPosition.chapter}`}
+          >
+            <span className="rail-continue-label">Continuar lendo</span>
+            <span className="rail-continue-title">
+              {bookName(settings.lastPosition.book)} {settings.lastPosition.chapter}
+            </span>
+          </NavLink>
+        )}
+
         {groups.map((group) => (
           <div key={group}>
             <div className="rail-group-label">{GROUP_LABEL[group]}</div>
-            {NAV_ITEMS.filter((i) => i.group === group).map((item) => (
+            {NAV_ITEMS.filter((i) => i.group === group && !i.railHidden).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -105,25 +141,34 @@ function AppShell({ children }: { children: ReactNode }) {
                   <Icon name={item.icon} />
                 </span>
                 <span className="truncate">{item.label}</span>
+                {item.to === '/assistente' && <em className="rail-tag">IA</em>}
               </NavLink>
             ))}
           </div>
         ))}
 
         <div className="spacer" />
-        <button
-          className="rail-item"
-          onClick={cycleTheme}
-          aria-label={`Tema: ${THEME_LABEL[resolvedTheme]}`}
-          title={collapsed ? `Tema: ${THEME_LABEL[resolvedTheme]}` : undefined}
-        >
-          <span className="ico">
-            <Icon name={themeIcon(resolvedTheme)} />
+        {/* o perfil: nome, tema e configurações, num cartão só */}
+        <div className="rail-me">
+          <span className="rail-avatar" aria-hidden="true">
+            {(settings.userName.trim()[0] ?? 'F').toUpperCase()}
           </span>
-          <span>
-            Tema: {THEME_LABEL[resolvedTheme]}
+          <span className="rail-me-text">
+            <b className="truncate">{settings.userName.trim().split(' ')[0] || 'Bem-vindo'}</b>
+            <small className="truncate">Tema: {THEME_LABEL[resolvedTheme]}</small>
           </span>
-        </button>
+          <button
+            className="icon-btn rail-me-btn"
+            onClick={cycleTheme}
+            aria-label={`Trocar tema (atual: ${THEME_LABEL[resolvedTheme]})`}
+            title={`Tema: ${THEME_LABEL[resolvedTheme]}`}
+          >
+            <Icon name={themeIcon(resolvedTheme)} size={18} />
+          </button>
+          <button className="icon-btn rail-me-btn" onClick={() => navigate('/config')} aria-label="Configurações" title="Configurações">
+            <Icon name="settings" size={18} />
+          </button>
+        </div>
       </nav>
 
       <div className="app-main">
@@ -177,20 +222,35 @@ function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="bottom-nav" aria-label="Navegação rápida">
-        {bottomItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}
-          >
-            <span className="ico">
-              <Icon name={item.icon} size={22} />
-            </span>
-            <span>{item.shortLabel ?? item.label}</span>
-          </NavLink>
+        {bottomItems.map((item, index) => (
+          <BottomItem key={item.to} item={item} withCreate={index === 1} onCreate={() => setCreateOpen(true)} />
         ))}
       </nav>
+
+      <Sheet open={createOpen} title="Criar" onClose={() => setCreateOpen(false)}>
+        <div className="create-grid">
+          <button className="create-item" onClick={() => create('sermon')}>
+            <span className="create-ico"><Icon name="sermon" size={22} /></span>
+            <b>Nova mensagem</b>
+            <small>No Gerador</small>
+          </button>
+          <button className="create-item" onClick={() => create('study')}>
+            <span className="create-ico"><Icon name="folder" size={22} /></span>
+            <b>Novo estudo</b>
+            <small>Em Estudos</small>
+          </button>
+          <button className="create-item" onClick={() => go('/assistente')}>
+            <span className="create-ico"><Icon name="bible-study" size={22} /></span>
+            <b>Perguntar ao assistente</b>
+            <small>Estudo, exegese, doutrina</small>
+          </button>
+          <button className="create-item" onClick={() => go('/anotacoes')}>
+            <span className="create-ico"><Icon name="note" size={22} /></span>
+            <b>Anotação</b>
+            <small>Em Anotações</small>
+          </button>
+        </div>
+      </Sheet>
     </div>
   );
 }
@@ -222,4 +282,27 @@ function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown) {
     ro.observe(parent);
     return () => ro.disconnect();
   }, [ref, dep]);
+}
+
+/** Item da barra de baixo; depois do segundo vem o botão dourado de criar. */
+function BottomItem({ item, withCreate, onCreate }: { item: NavItem; withCreate: boolean; onCreate: () => void }) {
+  return (
+    <>
+      <NavLink
+        to={item.to}
+        end={item.to === '/'}
+        className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}
+      >
+        <span className="ico">
+          <Icon name={item.icon} size={22} />
+        </span>
+        <span>{item.shortLabel ?? item.label}</span>
+      </NavLink>
+      {withCreate && (
+        <button className="bottom-nav-create" onClick={onCreate} aria-label="Criar: mensagem, estudo, pergunta ou anotação">
+          <Icon name="plus" size={26} />
+        </button>
+      )}
+    </>
+  );
 }

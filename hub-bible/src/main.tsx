@@ -11,10 +11,10 @@ import './styles/base.css';
 import './styles/app.css';
 import './styles/reader.css';
 import './styles/assistant.css';
-import './styles/esmeralda.css';
 import './styles/institucional.css';
 import './styles/preto.css';
 import './styles/marinho.css';
+import './styles/shell.css';
 import { registerReaderFonts } from './styles/fonts';
 
 registerReaderFonts();
