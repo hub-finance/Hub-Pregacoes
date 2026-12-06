@@ -61,7 +61,8 @@ const FOCUS_RULE =
   'FOCO NO ASSUNTO: desenvolva somente o assunto pedido. Assuntos correlatos (por exemplo, justiça ou graça num estudo sobre fé) ' +
   'entram apenas em menção breve — no máximo uma frase, para mostrar a ligação — e nunca ganham seção, tópico ou parágrafo próprio. ' +
   'O material de apoio abaixo pode trazer temas vizinhos: use deles só o que sustenta o assunto pedido. ' +
-  'Se um correlato merecer estudo, diga numa linha no fim que ele pede um estudo próprio.';
+  'Se um correlato merecer estudo, diga numa linha no fim que ele pede um estudo próprio. ' +
+  'Quando o pedido é um título com ações (por exemplo, "Ouça, creia e declare"), o assunto são exatamente essas partes — ouvir a Palavra, crer, declarar —, na ordem dada, e nada além delas.';
 
 const ASSISTANT_PROMPT = `
 ═══════════════════════════════════════════════

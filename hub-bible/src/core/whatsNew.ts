@@ -30,7 +30,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       {
         title: 'Sem desvio para outros temas',
-        text: 'No Assistente bíblico, o estudo, a folha de apoio e o resumo ficam no assunto pedido. Se você pede um estudo sobre fé, ele trata de fé: temas vizinhos, como justiça ou graça, aparecem só numa menção curta e, sem IA, numa linha no fim ("Assuntos ligados, que pedem um estudo próprio"). Quando você informa só uma passagem, sem tema, o estudo segue o versículo como antes.',
+        text: 'No Assistente bíblico, o estudo, a folha de apoio e o resumo ficam no assunto pedido. Se você pede um estudo sobre fé, ele trata de fé: temas vizinhos, como justiça ou graça, aparecem só numa menção curta e, sem IA, numa linha no fim ("Assuntos ligados, que pedem um estudo próprio"). Vale para qualquer assunto, também quando ele vem em verbos: em "Ouça, creia e declare", o estudo trata de ouvir a Palavra, crer e declarar, nessa ordem. Quando você informa só uma passagem, sem tema, o estudo segue o versículo como antes.',
       },
     ],
   },

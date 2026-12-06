@@ -122,7 +122,8 @@ interface Gathered {
   lexicon: Array<{ code: string; source: string; text: string }>;
   cross: ParsedReference[];
   types: TypologyPair[];
-  guides: Array<{ guide: DoctrinalGuide; steps: DoctrinalGuide['passos'] }>;
+  /** `partial`: guia de outro assunto, do qual só entram os passos do tema. */
+  guides: Array<{ guide: DoctrinalGuide; steps: DoctrinalGuide['passos']; partial?: boolean }>;
   pack: Array<{ titulo: string; conceito: string; resumo: string; explicacao: string; aplicacao?: string; textos: string[] }>;
   searchTerm: string;
   /** Família de palavras do original (sentido em português). */
@@ -192,6 +193,47 @@ function matchEntries(dict: TheologicalEntry[], text: string, words: string[]): 
 }
 
 /**
+ * O tema dito por verbo ("Ouça, creia e declare"): cada verbo leva ao verbete
+ * da doutrina — ouvir à Palavra, crer à Fé, declarar à Confissão. Sem isto, um
+ * pedido só de verbos não tinha tema e o estudo seguia o versículo para outros
+ * assuntos.
+ */
+const VERB_THEMES: Array<[RegExp, string]> = [
+  [/\b(ou[çc]a[ms]?|ouvi[rd]?|ouve[ms]?|ouvindo|escut[ae]\w*)\b/iu, 'palavra'],
+  [/\b(cr[eê]ia[ms]?|creiamos|crer|cr[eê]s?|cr[eê]em|cr[eê]ndo|creu|acredit[ae]\w*)\b/iu, 'fe'],
+  [/\b(declar[ae]\w*|confess[ae]\w*|confesso)\b/iu, 'confissao'],
+  [/\b(orar|ore[ms]?|orai|orando|orou)\b/iu, 'oracao'],
+  [/\b(perdo[ae]\w*|perdoo)\b/iu, 'perdao'],
+  [/\b(arrepend\w+)\b/iu, 'arrependimento'],
+  [/\b(ador[ae]\w*|louv[ae]\w*)\b/iu, 'adoracao'],
+  [/\b(obede[cç]\w+)\b/iu, 'obediencia'],
+  [/\b(jejua\w*|jejue\w*)\b/iu, 'jejum'],
+  [/\b(semear|semeie\w*|semeando|semeia\w*)\b/iu, 'generosidade'],
+  [/\b(cur[ae][dmrs]?|curou|curando)\b/iu, 'cura'],
+  [/\b(pregar|pregue\w*|pregando|anunci[ae]\w*)\b/iu, 'pregacao'],
+  [/\b(santific\w+)\b/iu, 'santificacao'],
+  [/\b(serv[ei]r?|sirva\w*|servindo)\b/iu, 'servico'],
+];
+
+/** Os verbetes que os verbos do pedido apontam, na ordem em que aparecem. */
+function verbEntries(dict: TheologicalEntry[], text: string): TheologicalEntry[] {
+  return VERB_THEMES
+    .map(([re, id]) => ({ at: text.search(re), id }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => dict.find((e) => e.id === x.id))
+    .filter((e): e is TheologicalEntry => !!e);
+}
+
+/** "Estudo sobre ouça, creia e declare" → "Ouça, creia e declare". */
+function requestTitle(text: string): string {
+  const t = text.trim().replace(/\s+/g, ' ')
+    .replace(/^(?:(?:um|uma|o|a)\s+)?(?:estudo|resumo|folha(?: de apoio)?|mensagem|prega[çc][ãa]o|o que a b[ií]blia diz)\s+(?:sobre|a respeito d[eoa]s?|acerca d[eoa]s?)\s+/iu, '')
+    .replace(/[.?!]+$/, '');
+  return t.length && t.length <= 70 ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+
+/**
  * Palavras do tema, da mais provável para a menos: o que vem depois de
  * "sobre" / "a respeito de" primeiro, e as palavras mais longas antes das
  * curtas ("ansiedade" antes de "fala").
@@ -256,7 +298,8 @@ async function gather(input: EngineInput): Promise<Gathered> {
    * passagem), o versículo decide, como antes.
    */
   const words = themeWords(input.text);
-  const themed: TheologicalEntry[] = matchEntries(dict, input.text, words);
+  const byVerb = verbEntries(dict, input.text);
+  const themed: TheologicalEntry[] = [...byVerb, ...matchEntries(dict, input.text, words).filter((e) => !byVerb.includes(e))];
   const focused = themed.length > 0;
   const byVerse: TheologicalEntry[] = [];
   if (anchor?.verse) {
@@ -265,7 +308,8 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
   for (const e of chapterEntries) if (!themed.includes(e) && !byVerse.includes(e)) byVerse.push(e);
   const entries = focused ? themed : byVerse;
-  const chosen = entries.slice(0, lim.entries);
+  // "ouça, creia e declare" são três assuntos do mesmo pedido: os três entram
+  const chosen = entries.slice(0, Math.max(lim.entries, Math.min(3, byVerb.length)));
   const related = new Set<string>(focused ? byVerse.map((e) => e.termo) : []);
   const themeStem = (t: string) => {
     const h = ` ${plain(t)} `;
@@ -441,7 +485,16 @@ async function gather(input: EngineInput): Promise<Gathered> {
   for (const g of await getDoctrinalGuides()) {
     // com tema escrito, só os passos do tema; o versículo sozinho não puxa outro assunto
     const steps = g.passos.filter((s) => entryIds.has(s.verbete) || (!focused && s.textos.some((k) => verseKeys.has(k))));
-    if (steps.length) guides.push({ guide: g, steps });
+    if (!steps.length) continue;
+    // guia de outro assunto que só passa pelo tema ("Justificação pela fé" num
+    // estudo de fé): entram só os passos do tema, sem a descrição do guia
+    if (focused && !aboutTheme(g.titulo)) {
+      const own = steps.filter((s) => aboutTheme(s.conceito));
+      if (own.length) guides.push({ guide: g, steps: own, partial: true });
+      else related.add(g.titulo);
+      continue;
+    }
+    guides.push({ guide: g, steps });
   }
   if (guides.length) sources.add('guias doutrinários');
 
@@ -474,7 +527,10 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
 
   const cited = findRequestReferences(input.text)[0] ?? null;
+  // mais de um assunto pedido: o título é o próprio pedido, não só o primeiro verbete
+  const askedTitle = focused && chosen.length > 1 ? requestTitle(input.text) : '';
   const title = main ? formatReference(main)
+    : askedTitle ? askedTitle
     : chosen[0] ? chosen[0].termo
       : cited ? formatReference(cited)
         : searchTerm ? searchTerm[0].toUpperCase() + searchTerm.slice(1)
@@ -577,8 +633,8 @@ function typologySection(g: Gathered): string {
 
 function guidesSection(g: Gathered): string {
   const lines: string[] = [];
-  for (const { guide, steps } of g.guides.slice(0, 2)) {
-    lines.push(`**${guide.titulo}** — ${guide.descricao}`);
+  for (const { guide, steps, partial } of g.guides.slice(0, 2)) {
+    lines.push(partial ? `**${guide.titulo}**` : `**${guide.titulo}** — ${guide.descricao}`);
     for (const s of steps.slice(0, 3)) {
       const refs = s.textos.slice(0, 3).map(osisToRef).filter(Boolean).map((r) => `[${formatReference(r!)}]`).join(', ');
       lines.push(`- **${s.conceito}:** ${s.resumo}${refs ? ` (${refs})` : ''}`);
