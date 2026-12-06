@@ -53,6 +53,16 @@ export type AssistantDepth = 'auto' | 'objetivo' | 'profundo';
 
 /* ───────────────────────── o prompt mestre ───────────────────────── */
 
+/**
+ * Pedido do pregador: falou de fé, o estudo é de fé. Os assuntos vizinhos
+ * (justiça, graça…) entram só de passagem, sem desdobramento.
+ */
+const FOCUS_RULE =
+  'FOCO NO ASSUNTO: desenvolva somente o assunto pedido. Assuntos correlatos (por exemplo, justiça ou graça num estudo sobre fé) ' +
+  'entram apenas em menção breve — no máximo uma frase, para mostrar a ligação — e nunca ganham seção, tópico ou parágrafo próprio. ' +
+  'O material de apoio abaixo pode trazer temas vizinhos: use deles só o que sustenta o assunto pedido. ' +
+  'Se um correlato merecer estudo, diga numa linha no fim que ele pede um estudo próprio.';
+
 const ASSISTANT_PROMPT = `
 ═══════════════════════════════════════════════
 ASSISTENTE BÍBLICO DOUTRINÁRIO DA PALAVRA DA FÉ
@@ -467,6 +477,7 @@ export async function runAssistant(input: {
     : input.material ? `${MATERIAL_RULES}\n\n${materialForAi(input.material, input.text)}` : '';
   const header = [
     GOAL_HINT[input.goal ?? 'livre'],
+    FOCUS_RULE,
     MODE_HINT[input.mode],
     DEPTH_HINT[input.depth],
     input.passage.trim() ? `PASSAGEM EM FOCO: ${input.passage.trim()}` : '',
@@ -525,7 +536,7 @@ export async function draftDocumentText(input: {
 
   const turns: ChatTurn[] = input.history.slice(-12).map((m) => ({ role: m.role, content: m.content }));
   if (turns[0]?.role === 'assistant') turns.shift();
-  turns.push({ role: 'user', content: [GOAL_HINT[goal], order, ctx.block].filter(Boolean).join('\n\n') });
+  turns.push({ role: 'user', content: [GOAL_HINT[goal], FOCUS_RULE, order, ctx.block].filter(Boolean).join('\n\n') });
 
   const raw = await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, goal === 'resumo' ? 4096 : 12288);
   if (!raw.trim()) throw new Error('A IA não devolveu o documento. Tente de novo.');
