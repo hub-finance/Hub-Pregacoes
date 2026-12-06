@@ -68,6 +68,10 @@ export interface AppSettings {
   theme: ThemeChoice;
   /** Fundo escolhido para a imagem do versículo. Vazio = seguir o tema. */
   shareBackground?: string;
+  /** Cor do farol em marca d'água na imagem do versículo ('nenhum' tira). */
+  shareMark?: string;
+  /** Formato da imagem: quadrado (feed, WhatsApp) ou story (vertical). */
+  shareFormat?: 'quadrado' | 'story';
   contrast: 'normal' | 'high';
   fontScale: number;
   leading: number;
@@ -128,6 +132,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   userName: '',
   theme: 'system',
   shareBackground: undefined,
+  shareMark: undefined,
+  shareFormat: undefined,
   contrast: 'normal',
   fontScale: 1,
   leading: 1.75,

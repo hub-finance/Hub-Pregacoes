@@ -2,6 +2,34 @@
  * Gera a imagem de compartilhamento (texto + referência + nome do app) em
  * <canvas>, sem dependências externas — funciona offline e no WebView Android.
  */
+import farolMark from '../../assets/farol-mark.png';
+
+/**
+ * Cor do farol em marca d'água (pedido do dono: o farol na imagem, na cor que
+ * a pessoa escolher). Cada cor repinta o desenho do farol do app mantendo
+ * luz e sombra, para não virar um borrão.
+ * "Realce" acompanha a cor de destaque do fundo escolhido.
+ */
+export const VERSE_MARKS = {
+  // a força de cada cor foi acertada olhando a imagem: o ouro só parece ouro
+  // quase opaco (transparente sobre o azul vira cinza); o branco, bem leve
+  dourado: { label: 'Dourado', color: '#c99a3e', alpha: 0.75 },
+  realce: { label: 'Cor do realce', color: 'accent', alpha: 0.6 },
+  branco: { label: 'Branco', color: '#ffffff', alpha: 0.3 },
+  prata: { label: 'Prata', color: '#b8c0cc', alpha: 0.42 },
+  preto: { label: 'Preto', color: '#16181d', alpha: 0.4 },
+  nenhum: { label: 'Sem farol', color: 'none', alpha: 0 },
+} as const;
+
+export type VerseMark = keyof typeof VERSE_MARKS;
+export const VERSE_MARK_IDS = Object.keys(VERSE_MARKS) as VerseMark[];
+
+export const VERSE_FORMATS = {
+  quadrado: { label: 'Quadrado', width: 1080, height: 1080 },
+  story: { label: 'Story', width: 1080, height: 1920 },
+} as const;
+
+export type VerseFormat = keyof typeof VERSE_FORMATS;
 
 /**
  * Fundos disponíveis para a imagem do versículo.
@@ -32,6 +60,8 @@ export interface VerseImageOptions {
   reference: string;
   translation?: string;
   background?: VerseBackground;
+  mark?: VerseMark;
+  format?: VerseFormat;
   width?: number;
   height?: number;
 }
@@ -57,10 +87,60 @@ function wrap(
   return lines;
 }
 
+const hex = (c: string): [number, number, number] => {
+  const n = parseInt(c.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+
+let markImage: Promise<HTMLImageElement> | null = null;
+function loadMark(): Promise<HTMLImageElement> {
+  markImage ??= new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      markImage = null;
+      reject(new Error('Imagem do farol indisponível.'));
+    };
+    img.src = farolMark;
+  });
+  return markImage;
+}
+
+/** O farol no tamanho pedido, repintado tom a tom na cor escolhida. */
+async function markCanvas(color: string, height: number): Promise<HTMLCanvasElement> {
+  const img = await loadMark();
+  const c = document.createElement('canvas');
+  c.height = Math.round(height);
+  c.width = Math.round((img.naturalWidth / img.naturalHeight) * c.height);
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const base = hex(color);
+  const lum = (base[0] * 299 + base[1] * 587 + base[2] * 114) / 1000;
+  // a sombra e a luz do desenho original viram dois tons da cor escolhida
+  const dark = lum > 200 ? mix(base, [0, 0, 0], 0.3) : mix(base, [0, 0, 0], 0.45);
+  const light = lum < 40 ? mix(base, [255, 255, 255], 0.25) : mix(base, [255, 255, 255], 0.55);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  const px = data.data;
+  for (let i = 0; i < px.length; i += 4) {
+    if (!px[i + 3]) continue;
+    const t = Math.min(1, Math.max(0, ((px[i] + px[i + 1] + px[i + 2]) / 3 - 90) / 150));
+    const rgb = mix(dark, light, t);
+    px[i] = rgb[0];
+    px[i + 1] = rgb[1];
+    px[i + 2] = rgb[2];
+  }
+  ctx.putImageData(data, 0, 0);
+  return c;
+}
+
 export async function renderVerseImage(options: VerseImageOptions): Promise<Blob> {
-  const width = options.width ?? 1080;
-  const height = options.height ?? 1080;
+  const format = VERSE_FORMATS[options.format ?? 'quadrado'];
+  const width = options.width ?? format.width;
+  const height = options.height ?? format.height;
+  const story = height > width * 1.3;
   const palette = VERSE_BACKGROUNDS[options.background ?? 'dark'];
+  const mark = VERSE_MARKS[options.mark ?? 'dourado'];
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -82,6 +162,20 @@ export async function renderVerseImage(options: VerseImageOptions): Promise<Blob
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
+  // o farol em marca d'água, no canto de baixo, atrás do texto
+  if (mark.color !== 'none') {
+    try {
+      const art = await markCanvas(mark.color === 'accent' ? palette.accent : mark.color, story ? height * 0.34 : height * 0.56);
+      ctx.save();
+      // no quadrado o farol fica atrás do texto: mais leve, para não atrapalhar a leitura
+      ctx.globalAlpha = mark.alpha * (story ? 1 : 0.7);
+      ctx.drawImage(art, width - art.width * 0.82, height - art.height - height * (story ? 0.07 : 0.035));
+      ctx.restore();
+    } catch {
+      /* sem a imagem do farol, a imagem sai sem a marca */
+    }
+  }
+
   const margin = width * 0.11;
   const maxWidth = width - margin * 2;
 
@@ -92,7 +186,7 @@ export async function renderVerseImage(options: VerseImageOptions): Promise<Blob
   for (; fontSize > width * 0.026; fontSize -= 2) {
     ctx.font = `${fontSize}px ${serif}`;
     lines = wrap(ctx, `“${options.text}”`, maxWidth);
-    if (lines.length * fontSize * 1.42 < height * 0.56) break;
+    if (lines.length * fontSize * 1.42 < (story ? width * 1.05 : height * 0.56)) break;
   }
 
   const lineHeight = fontSize * 1.42;

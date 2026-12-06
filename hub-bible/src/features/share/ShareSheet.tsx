@@ -6,8 +6,13 @@ import { copyToClipboard, formatShareText, shareImage, shareText } from '../../c
 import {
   VERSE_BACKGROUNDS,
   VERSE_BACKGROUND_IDS,
+  VERSE_FORMATS,
+  VERSE_MARKS,
+  VERSE_MARK_IDS,
   renderVerseImage,
   type VerseBackground,
+  type VerseFormat,
+  type VerseMark,
 } from '../../core/share/verseImage';
 
 interface Props {
@@ -34,6 +39,8 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
   const background: VerseBackground =
     (settings.shareBackground as VerseBackground | undefined) ??
     (resolvedTheme in VERSE_BACKGROUNDS ? (resolvedTheme as VerseBackground) : 'dark');
+  const mark: VerseMark = settings.shareMark && settings.shareMark in VERSE_MARKS ? (settings.shareMark as VerseMark) : 'dourado';
+  const format: VerseFormat = settings.shareFormat ?? 'quadrado';
 
   useEffect(() => {
     if (!open) {
@@ -51,6 +58,8 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
       reference,
       translation: translationLabel,
       background,
+      mark,
+      format,
     })
       .then((generated) => {
         if (cancelled) return;
@@ -62,7 +71,7 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
     return () => {
       cancelled = true;
     };
-  }, [open, text, reference, translationLabel, background, notify]);
+  }, [open, text, reference, translationLabel, background, mark, format, notify]);
 
   const plain = formatShareText(text, reference, translationLabel);
 
@@ -82,6 +91,20 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
           {translationLabel ? ` · ${translationLabel}` : ''}
         </footer>
       </blockquote>
+
+      <div className="chip-row share-format" role="radiogroup" aria-label="Formato da imagem">
+        {(Object.keys(VERSE_FORMATS) as VerseFormat[]).map((id) => (
+          <button
+            key={id}
+            role="radio"
+            aria-checked={format === id}
+            className={`chip${format === id ? ' active' : ''}`}
+            onClick={() => update({ shareFormat: id })}
+          >
+            {VERSE_FORMATS[id].label}
+          </button>
+        ))}
+      </div>
 
       {busy && <p className="small dim center">Gerando imagem…</p>}
       {preview && <img className="share-preview" src={preview} alt={`Imagem com o texto de ${reference}`} />}
@@ -106,6 +129,31 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
               {/* a bolinha usa a cor de realce do próprio fundo: dá para prever
                   como a referência vai aparecer antes de escolher */}
               <span style={{ background: cor.accent }} />
+            </button>
+          );
+        })}
+      </div>
+
+      <span className="small share-label">Farol em marca d'água</span>
+      <div className="chip-row share-marks" role="radiogroup" aria-label="Cor do farol em marca d'água">
+        {VERSE_MARK_IDS.map((id) => {
+          const m = VERSE_MARKS[id];
+          const dot =
+            m.color === 'none'
+              ? null
+              : m.color === 'accent'
+                  ? VERSE_BACKGROUNDS[background].accent
+                  : m.color;
+          return (
+            <button
+              key={id}
+              role="radio"
+              aria-checked={mark === id}
+              className={`chip${mark === id ? ' active' : ''}`}
+              onClick={() => update({ shareMark: id })}
+            >
+              {dot && <span className="chip-dot share-mark-dot" style={{ background: dot }} />}
+              {m.label}
             </button>
           );
         })}

@@ -93,24 +93,27 @@ export default function HomePage() {
                 <button className="btn dash-btn-ghost" onClick={takeToSermon}>
                   <Icon name="sermon" size={17} /> Levar para mensagem
                 </button>
-                <button className="btn dash-btn-ghost dash-btn-icon" onClick={() => setShareOpen(true)} aria-label="Compartilhar o versículo do dia">
-                  <Icon name="share" size={17} />
-                </button>
-                <button
-                  className="btn dash-btn-ghost dash-btn-icon"
-                  onClick={async () => {
-                    await addFavorite({
-                      ref: { translation: settings.defaultTranslation, book: daily.data!.book, chapter: daily.data!.chapter, verse: daily.data!.verse },
-                      reference: daily.data!.reference,
-                      text: daily.data!.text,
-                      category: 'promessas',
-                    });
-                    notify('Adicionado aos favoritos.');
-                  }}
-                  aria-label="Favoritar o versículo do dia"
-                >
-                  <Icon name="star" size={17} />
-                </button>
+                {/* compartilhar e favoritar quebram de linha juntos, nunca um sozinho */}
+                <span className="dash-hero-icons">
+                  <button className="btn dash-btn-ghost dash-btn-icon" onClick={() => setShareOpen(true)} aria-label="Compartilhar o versículo do dia">
+                    <Icon name="share" size={17} />
+                  </button>
+                  <button
+                    className="btn dash-btn-ghost dash-btn-icon"
+                    onClick={async () => {
+                      await addFavorite({
+                        ref: { translation: settings.defaultTranslation, book: daily.data!.book, chapter: daily.data!.chapter, verse: daily.data!.verse },
+                        reference: daily.data!.reference,
+                        text: daily.data!.text,
+                        category: 'promessas',
+                      });
+                      notify('Adicionado aos favoritos.');
+                    }}
+                    aria-label="Favoritar o versículo do dia"
+                  >
+                    <Icon name="star" size={17} />
+                  </button>
+                </span>
               </div>
             </>
           )}

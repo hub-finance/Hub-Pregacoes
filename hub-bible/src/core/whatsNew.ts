@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-06-farol-na-imagem',
+    title: 'Versículo em imagem com o farol e no formato de story',
+    items: [
+      {
+        title: 'O farol em marca d\'água',
+        text: 'Ao compartilhar um versículo como imagem (botão de compartilhar no versículo do dia, ou na Bíblia), a imagem traz o farol ao fundo. Escolha a cor dele logo abaixo da prévia: Dourado, Cor do realce, Branco, Prata, Preto ou Sem farol.',
+      },
+      {
+        title: 'Formato Story',
+        text: 'Acima da prévia, escolha Quadrado (WhatsApp e feed) ou Story (vertical, ocupa a tela toda no status e no story).',
+      },
+    ],
+  },
+  {
     id: '2026-12-05-sincronizacao',
     title: 'Os mesmos dados no tablet, no notebook e no celular',
     items: [
