@@ -515,6 +515,10 @@ html .app-shell > .rail.collapsed .rail-item {
   gap: var(--sp-2);
   margin-top: var(--sp-4);
 }
+.dash-hero-icons {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
 .btn.dash-btn-gold {
   background: var(--gold-grad);
   color: var(--rail-ink);

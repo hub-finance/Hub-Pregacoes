@@ -805,10 +805,32 @@
 
 /* ============================ imagem de compartilhamento ================= */
 .share-preview {
-  width: 100%;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  /* o story é alto: a prévia cabe na tela sem empurrar as escolhas para longe */
+  max-height: 58vh;
+  margin: 0 auto;
   border-radius: var(--r-md);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-2);
+}
+.share-format {
+  margin-bottom: var(--sp-3);
+}
+.share-marks {
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-3);
+}
+.share-label {
+  display: block;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: var(--sp-2);
+}
+/* o branco e o preto precisam de contorno para aparecer na bolinha */
+.share-mark-dot {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 /* ============================== editor rico simples ====================== */
