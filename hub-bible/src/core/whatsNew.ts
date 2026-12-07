@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-07-farol-nos-temas-pretos',
+    title: 'O farol nas cores dos temas pretos',
+    items: [
+      {
+        title: 'Sem o tom marrom',
+        text: 'No tema Preto, o farol do menu e do painel agora é azul, como os outros detalhes; no Preto e amarelo, é amarelo. Para trocar de tema: Configurações › Aparência e leitura.',
+      },
+    ],
+  },
+  {
     id: '2026-12-06-assistente-no-assunto',
     title: 'O assistente fica no assunto que você pediu',
     items: [

@@ -86,6 +86,13 @@ html .app-shell > .rail::after {
   pointer-events: none;
   z-index: -1;
 }
+/* nos temas pretos, o farol na cor do destaque (o dourado virava marrom) */
+:root[data-theme='preto'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-azul.png');
+}
+:root[data-theme='amarelo'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-amarelo.png');
+}
 html .app-shell > .rail .rail-brand {
   padding: var(--sp-1) var(--sp-1) var(--sp-4) var(--sp-1);
   gap: var(--sp-3);
@@ -453,6 +460,11 @@ html .app-shell > .rail.collapsed .rail-item {
   height: 100%;
   object-fit: cover;
   object-position: right bottom;
+}
+/* no Preto, o brilho e os reflexos dourados do mar viravam marrom sobre o
+   preto: giram para o azul do tema */
+:root[data-theme='preto'] .dash-hero-sea {
+  filter: hue-rotate(180deg) saturate(1.3);
 }
 .dash-hero-farol {
   position: absolute;

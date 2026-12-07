@@ -12,7 +12,8 @@
  * a porta e o vão entre as ondas ficam vazados, como no original.
  *
  * Saída:
- *   src/assets/farol-mark.png (o farol sem fundo: menu e painel);
+ *   src/assets/farol-mark.png (o farol sem fundo: menu e painel), e as
+ *   variantes -azul e -amarelo, dos temas Preto e Preto e amarelo;
  *   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
  *   apple-touch-icon.png (PWA);
  *   android/app/src/main/res/mipmap-*\/ic_launcher*.png e a cor de fundo do
@@ -48,7 +49,7 @@ async function main() {
   await page.setContent('<html><body></body></html>');
 
   // 1) o farol recolorido, sem fundo, no tamanho do original (512)
-  const markFull = await page.evaluate(async (src) => {
+  const recolor = (src, D, L) => page.evaluate(async ({ src, D, L }) => {
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -70,8 +71,6 @@ async function main() {
       const cy = Math.min(Math.max(y, y0 + r), y1 - r);
       return Math.hypot(x - cx, y - cy) <= r;
     };
-    const D = [184, 137, 63]; // dourado escuro
-    const L = [247, 230, 182]; // dourado claro
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const i = (y * W + x) * 4;
@@ -84,10 +83,12 @@ async function main() {
     }
     ctx.putImageData(data, 0, 0);
     return c.toDataURL('image/png');
-  }, b64(SOURCE));
+  }, { src, D, L });
+  // dourado escuro → dourado claro: a cor da marca
+  const markFull = await recolor(b64(SOURCE), [184, 137, 63], [247, 230, 182]);
 
   // 2) a marca para o menu e o painel: recortada em volta do desenho
-  const markCrop = await page.evaluate(async (src) => {
+  const crop = (src) => page.evaluate(async (src) => {
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -97,9 +98,17 @@ async function main() {
     c.height = h;
     c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
     return c.toDataURL('image/png');
-  }, markFull);
+  }, src);
   fs.mkdirSync(path.dirname(MARK), { recursive: true });
-  fs.writeFileSync(MARK, fromDataUrl(markCrop));
+  fs.writeFileSync(MARK, fromDataUrl(await crop(markFull)));
+  // nos temas pretos o dourado vira marrom sobre o preto (o dono não gostou):
+  // o farol acompanha o destaque do tema — azul no Preto, amarelo no Preto e amarelo
+  for (const [name, D, L] of [
+    ['azul', [74, 112, 178], [206, 224, 252]],
+    ['amarelo', [196, 138, 0], [255, 222, 112]],
+  ]) {
+    fs.writeFileSync(MARK.replace('.png', `-${name}.png`), fromDataUrl(await crop(await recolor(b64(SOURCE), D, L))));
+  }
 
   /**
    * O ícone: o quadrado arredondado do original, agora em grafite, com o
