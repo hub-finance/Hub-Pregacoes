@@ -2,7 +2,7 @@ import { Sheet } from '../../components/Sheet';
 import { FONT_POINTS_MAX, FONT_POINTS_MIN, pointsToScale, scaleToPoints } from '../../core/settings/fontPoints';
 import { Icon, type IconName } from '../../components/Icon';
 import { RangeInput, SelectInput } from '../../components/ui';
-import { MEASURE_PRESETS, READER_FONT_OPTIONS, useSettings, type ReaderFont, type ThemeChoice } from '../../core/settings/SettingsContext';
+import { MEASURE_PRESETS, READER_FONT_OPTIONS, READER_STYLE_OPTIONS, useSettings, type ReaderFont, type ReaderStyle, type ThemeChoice } from '../../core/settings/SettingsContext';
 
 /** Ajustes de leitura (seção 6): fonte, espaçamento, largura, tema e layout. */
 export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -90,6 +90,19 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         onChange={(v) => update({ measure: v })}
       />
 
+      <SelectInput
+        label="Estilo do texto bíblico"
+        value={settings.readerStyle ?? 'tema'}
+        onChange={(v) =>
+          update(
+            // com o estilo vem a letra do assistente; dá para trocar logo abaixo
+            v !== 'tema' && (settings.readerStyle ?? 'tema') === 'tema'
+              ? { readerStyle: v as ReaderStyle, readerFont: 'source' }
+              : { readerStyle: v as ReaderStyle },
+          )
+        }
+        options={READER_STYLE_OPTIONS}
+      />
       <SelectInput
         label="Tipo de letra"
         value={settings.readerFont}

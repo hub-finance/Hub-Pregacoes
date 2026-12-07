@@ -1586,3 +1586,57 @@
   align-items: flex-start;
   gap: var(--sp-2);
 }
+
+/* ----------------------- estilo do texto: azul e dourado -------------------
+   A aparência das respostas do Assistente, que o dono achou bonita, como
+   opção para a Bíblia (Leitura › Estilo do texto bíblico): texto marinho (ou
+   preto) e o ouro nos números, na capitular e no título. A letra é a escolhida
+   em "Tipo de letra" (ao ligar o estilo, o app sugere a Source Sans). Nos temas
+   escuros o "azul" vira um branco azulado e o ouro, um tom mais claro, para
+   ler bem sobre o fundo. :root no seletor vence as regras de cada tema. */
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) {
+  --rs-text: #0b2240;
+  --rs-gold: #9c762a;
+  --rs-gold-strong: #7f5f1e;
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']):is([data-theme='azul'], [data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo']) {
+  --rs-text: #e6edf7;
+  --rs-gold: #d7b174;
+  --rs-gold-strong: #e3c88f;
+}
+:root[data-reader-style='preto-dourado'] {
+  --rs-text: #16181d;
+}
+/* nos temas escuros, "preto" seria invisível: a letra fica branca */
+:root[data-reader-style='preto-dourado']:is([data-theme='azul'], [data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo']) {
+  --rs-text: #f2f2f3;
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader {
+  color: var(--rs-text);
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader .verse-num {
+  color: var(--rs-gold);
+  font-weight: 700;
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader .chapter-drop-cap {
+  font-weight: 700;
+  color: var(--rs-gold);
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader .reader-book {
+  color: var(--rs-gold-strong);
+  font-weight: 700;
+}
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader .reader-head::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin: var(--sp-3) auto 0;
+  border-radius: 2px;
+  background: var(--rs-gold);
+}
+/* o filete de ouro à esquerda, como no cartão da resposta do Assistente */
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader .reader-verses {
+  border-left: 3px solid var(--rs-gold);
+  padding-left: var(--sp-4);
+}

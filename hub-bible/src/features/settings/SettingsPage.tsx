@@ -14,7 +14,7 @@ import {
 } from '../../components/ui';
 import { useToast } from '../../components/Toast';
 import { useAsync } from '../../hooks';
-import { DEFAULT_SETTINGS, READER_FONT_OPTIONS, useSettings, type ReaderFont, type ThemeChoice } from '../../core/settings/SettingsContext';
+import { DEFAULT_SETTINGS, READER_FONT_OPTIONS, READER_STYLE_OPTIONS, useSettings, type ReaderFont, type ReaderStyle, type ThemeChoice } from '../../core/settings/SettingsContext';
 import { BackupPanel } from './BackupPanel';
 import { clearScriptureCache, clearUserData } from '../../core/db/db';
 import { loadAvailableTranslations } from '../../core/bible/repository';
@@ -117,6 +117,19 @@ export default function SettingsPage() {
             step={1}
             suffix="rem"
             onChange={(measure) => update({ measure })}
+          />
+          <SelectInput
+            label="Estilo do texto bíblico"
+            value={settings.readerStyle ?? 'tema'}
+            onChange={(v) =>
+          update(
+            // com o estilo vem a letra do assistente; dá para trocar logo abaixo
+            v !== 'tema' && (settings.readerStyle ?? 'tema') === 'tema'
+              ? { readerStyle: v as ReaderStyle, readerFont: 'source' }
+              : { readerStyle: v as ReaderStyle },
+          )
+        }
+            options={READER_STYLE_OPTIONS}
           />
           <SelectInput
             label="Tipo de letra na leitura"

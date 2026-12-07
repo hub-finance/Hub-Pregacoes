@@ -41,6 +41,20 @@ const THEME_COLOR: Record<ResolvedTheme, string> = {
  */
 export type ReaderFont = 'serif' | 'lora' | 'sans' | 'source';
 
+/**
+ * Estilo do texto bíblico. "Azul e dourado" é a aparência das respostas do
+ * Assistente que o dono achou bonita: Source Sans 3, texto marinho e o ouro
+ * nos números, na capitular e no título; há também a versão com letras
+ * pretas. A letra (tipo) continua a escolhida em "Tipo de letra".
+ */
+export type ReaderStyle = 'tema' | 'azul-dourado' | 'preto-dourado';
+
+export const READER_STYLE_OPTIONS: Array<{ value: ReaderStyle; label: string }> = [
+  { value: 'tema', label: 'Cores do tema' },
+  { value: 'azul-dourado', label: 'Letras azuis com dourado' },
+  { value: 'preto-dourado', label: 'Letras pretas com dourado' },
+];
+
 export const READER_FONT_STACK: Record<ReaderFont, string> = {
   serif: 'var(--font-serif)',
   lora: "'Lora', var(--font-serif)",
@@ -77,6 +91,8 @@ export interface AppSettings {
   leading: number;
   measure: number;
   readerFont: ReaderFont;
+  /** Cores e letra do texto bíblico (ver ReaderStyle). */
+  readerStyle?: ReaderStyle;
   /** Letra das respostas e do documento do Assistente bíblico. */
   assistantFont: ReaderFont;
   /** Tamanho da letra no Assistente bíblico e na aba Estudar (1 = 100%). */
@@ -229,6 +245,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.theme = resolvedTheme;
     root.dataset.contrast = settings.contrast;
+    root.dataset.readerStyle = settings.readerStyle ?? 'tema';
     root.style.setProperty('--reader-scale', String(settings.fontScale));
     root.style.setProperty('--reader-leading', String(settings.leading));
     // o limite em vw garante que a coluna nunca estoure a tela do celular
@@ -244,7 +261,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--assistant-scale', String(settings.assistantScale ?? 1));
     const meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) meta.setAttribute('content', THEME_COLOR[resolvedTheme]);
-  }, [resolvedTheme, settings.contrast, settings.fontScale, settings.leading, settings.measure, settings.readerFont, settings.assistantFont, settings.assistantScale]);
+  }, [resolvedTheme, settings.contrast, settings.fontScale, settings.leading, settings.measure, settings.readerFont, settings.readerStyle, settings.assistantFont, settings.assistantScale]);
 
   useEffect(() => {
     try {
