@@ -121,7 +121,14 @@ export default function SettingsPage() {
           <SelectInput
             label="Estilo do texto bíblico"
             value={settings.readerStyle ?? 'tema'}
-            onChange={(v) => update({ readerStyle: v as ReaderStyle })}
+            onChange={(v) =>
+          update(
+            // com o estilo vem a letra do assistente; dá para trocar logo abaixo
+            v !== 'tema' && (settings.readerStyle ?? 'tema') === 'tema'
+              ? { readerStyle: v as ReaderStyle, readerFont: 'source' }
+              : { readerStyle: v as ReaderStyle },
+          )
+        }
             options={READER_STYLE_OPTIONS}
           />
           <SelectInput

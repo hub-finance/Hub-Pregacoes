@@ -30,7 +30,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       {
         title: 'O visual do assistente, agora na leitura',
-        text: 'A mesma letra das respostas do assistente (Source Sans), texto em azul-marinho, números, capitular e título em dourado e um filete dourado ao lado. Na Bíblia, toque em Aa › Estilo do texto bíblico › Azul e dourado.',
+        text: 'É uma opção: na Bíblia, toque em Aa › Estilo do texto bíblico e escolha letras azuis ou pretas com dourado (números, capitular e título em dourado, com um filete dourado ao lado). Vem com a letra das respostas do assistente (Source Sans), mas você pode trocar em Tipo de letra. Para voltar, escolha Cores do tema.',
       },
     ],
   },

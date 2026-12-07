@@ -44,13 +44,15 @@ export type ReaderFont = 'serif' | 'lora' | 'sans' | 'source';
 /**
  * Estilo do texto bíblico. "Azul e dourado" é a aparência das respostas do
  * Assistente que o dono achou bonita: Source Sans 3, texto marinho e o ouro
- * nos números, na capitular e no título. "Do tema" segue as cores do tema.
+ * nos números, na capitular e no título; há também a versão com letras
+ * pretas. A letra (tipo) continua a escolhida em "Tipo de letra".
  */
-export type ReaderStyle = 'tema' | 'azul-dourado';
+export type ReaderStyle = 'tema' | 'azul-dourado' | 'preto-dourado';
 
 export const READER_STYLE_OPTIONS: Array<{ value: ReaderStyle; label: string }> = [
   { value: 'tema', label: 'Cores do tema' },
-  { value: 'azul-dourado', label: 'Azul e dourado (letra Source Sans)' },
+  { value: 'azul-dourado', label: 'Letras azuis com dourado' },
+  { value: 'preto-dourado', label: 'Letras pretas com dourado' },
 ];
 
 export const READER_FONT_STACK: Record<ReaderFont, string> = {
