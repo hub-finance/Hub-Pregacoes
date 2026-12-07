@@ -160,6 +160,10 @@ html .app-shell > .rail .rail-toggle {
 }
 :root[data-theme='amarelo'] .rail-continue {
   background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme='amarelo'] .rail-continue:hover {
+  border-color: #f5b800;
 }
 .rail-continue:hover {
   border-color: color-mix(in srgb, var(--rail-accent) 60%, transparent);

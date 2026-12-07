@@ -105,7 +105,7 @@ async function main() {
   // o farol acompanha o destaque do tema — azul no Preto, amarelo no Preto e amarelo
   for (const [name, D, L] of [
     ['azul', [74, 112, 178], [206, 224, 252]],
-    ['amarelo', [196, 138, 0], [255, 222, 112]],
+    ['amarelo', [226, 168, 0], [255, 230, 120]],
   ]) {
     fs.writeFileSync(MARK.replace('.png', `-${name}.png`), fromDataUrl(await crop(await recolor(b64(SOURCE), D, L))));
   }
