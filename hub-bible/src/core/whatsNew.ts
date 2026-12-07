@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-07-biblia-azul-dourado',
+    title: 'A Bíblia em azul e dourado',
+    items: [
+      {
+        title: 'O visual do assistente, agora na leitura',
+        text: 'A mesma letra das respostas do assistente (Source Sans), texto em azul-marinho, números, capitular e título em dourado e um filete dourado ao lado. Na Bíblia, toque em Aa › Estilo do texto bíblico › Azul e dourado.',
+      },
+    ],
+  },
+  {
     id: '2026-12-07-farol-nos-temas-pretos',
     title: 'O farol nas cores dos temas pretos',
     items: [
