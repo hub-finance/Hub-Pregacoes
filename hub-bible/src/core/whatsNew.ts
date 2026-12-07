@@ -30,7 +30,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       {
         title: 'Sem o tom marrom',
-        text: 'No tema Preto, o farol do menu e do painel agora é azul, como os outros detalhes; no Preto e amarelo, é amarelo. Para trocar de tema: Configurações › Aparência e leitura.',
+        text: 'Os temas pretos agora são só preto com os detalhes na cor deles: no Preto, o farol do menu e do painel é azul; no Preto e amarelo, é amarelo, e os fundos que puxavam para o marrom ficaram cinza-escuro. Para trocar de tema: Configurações › Aparência e leitura.',
       },
     ],
   },
