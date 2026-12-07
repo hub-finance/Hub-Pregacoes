@@ -58,7 +58,9 @@
   --rail-accent: #f5b800;
   --rail-accent-2: #ffc933;
   --rail-ink: #111111;
-  --rail-active: rgba(245, 184, 0, 0.14);
+  /* amarelo transparente sobre o preto vira marrom: os fundos ficam cinza
+     neutro, e o amarelo só no ícone, no texto e no contorno */
+  --rail-active: rgba(255, 255, 255, 0.09);
   --gold-grad: linear-gradient(180deg, #ffc933, #e0a800);
 }
 
@@ -85,6 +87,15 @@ html .app-shell > .rail::after {
   opacity: 0.06;
   pointer-events: none;
   z-index: -1;
+}
+/* nos temas pretos, o farol na cor do destaque (o dourado virava marrom) */
+:root[data-theme='preto'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-azul.png');
+}
+/* no Preto e amarelo, a marca-d'água fica cinza: amarelo quase transparente
+   sobre o preto é lido como marrom */
+:root[data-theme='amarelo'] .app-shell > .rail::after {
+  filter: grayscale(1) brightness(1.4);
 }
 html .app-shell > .rail .rail-brand {
   padding: var(--sp-1) var(--sp-1) var(--sp-4) var(--sp-1);
@@ -146,6 +157,13 @@ html .app-shell > .rail .rail-toggle {
   background: linear-gradient(135deg, color-mix(in srgb, var(--rail-accent) 18%, transparent), color-mix(in srgb, var(--rail-accent) 5%, transparent));
   border: 1px solid color-mix(in srgb, var(--rail-accent) 28%, transparent);
   transition: border-color var(--dur) var(--ease);
+}
+:root[data-theme='amarelo'] .rail-continue {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme='amarelo'] .rail-continue:hover {
+  border-color: #f5b800;
 }
 .rail-continue:hover {
   border-color: color-mix(in srgb, var(--rail-accent) 60%, transparent);
@@ -453,6 +471,14 @@ html .app-shell > .rail.collapsed .rail-item {
   height: 100%;
   object-fit: cover;
   object-position: right bottom;
+}
+/* no Preto, o brilho e os reflexos dourados do mar viravam marrom sobre o
+   preto: giram para o azul do tema */
+:root[data-theme='preto'] .dash-hero-sea {
+  filter: hue-rotate(180deg) saturate(1.3);
+}
+:root[data-theme='amarelo'] .dash-hero-sea {
+  filter: grayscale(0.85);
 }
 .dash-hero-farol {
   position: absolute;
