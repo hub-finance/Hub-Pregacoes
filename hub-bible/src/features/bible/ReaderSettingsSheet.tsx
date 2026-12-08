@@ -146,6 +146,15 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
+        label="Trocar de capítulo deslizando"
+        value={settings.swipeChapters === false ? 'off' : 'on'}
+        onChange={(v) => update({ swipeChapters: v === 'on' })}
+        options={[
+          { value: 'on', label: 'Ligado — deslize o dedo ou a caneta para os lados' },
+          { value: 'off', label: 'Desligado — só pelos botões' },
+        ]}
+      />
+      <SelectInput
         label="Contraste"
         value={settings.contrast}
         onChange={(v) => update({ contrast: v as 'normal' | 'high' })}

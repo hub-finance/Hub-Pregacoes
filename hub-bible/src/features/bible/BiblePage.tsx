@@ -11,6 +11,7 @@ import { VersePanel, type VersePanelTab } from './VersePanel';
 import { isAiEnabled } from '../../core/ai/provider';
 import { ReaderSettingsSheet } from './ReaderSettingsSheet';
 import { ReaderScrollbar, useReadingProgress } from './ReaderScrollbar';
+import { useChapterSwipe } from './useChapterSwipe';
 import { VerseActionBar } from './VerseActionBar';
 import { ShareSheet } from '../share/ShareSheet';
 import { useImmersiveScreen } from '../../app/Immersive';
@@ -331,6 +332,8 @@ export default function BiblePage() {
     const index = books.findIndex((b) => b.osis === book);
     if (index >= 0 && index < books.length - 1) goToChapter(books[index + 1].osis, 1);
   }, [book, chapter, goToChapter, meta.data, totalChapters]);
+
+  useChapterSwipe(readerRef, prev, next, settings.swipeChapters !== false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-08-deslizar-capitulo',
+    title: 'Troque de capítulo deslizando',
+    items: [
+      {
+        title: 'Com o dedo ou a caneta',
+        text: 'Na Bíblia, deslize o texto para a esquerda para ir ao próximo capítulo, e para a direita para voltar ao anterior. Os botões Anterior e Próximo continuam. Se preferir sem o gesto: Aa › Trocar de capítulo deslizando › Desligado.',
+      },
+    ],
+  },
+  {
     id: '2026-12-07-biblia-azul-dourado',
     title: 'A Bíblia em azul e dourado',
     items: [
