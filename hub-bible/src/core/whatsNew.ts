@@ -25,12 +25,22 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-09-grafite-sem-filete',
+    title: 'Bíblia no Grafite e menta sem a linha ao lado',
+    items: [
+      {
+        title: 'Igual aos outros temas',
+        text: 'No tema Grafite e menta, a linha verde ao lado do texto da Bíblia saiu. O nome do livro e o número do capítulo continuam em verde musgo.',
+      },
+    ],
+  },
+  {
     id: '2026-12-09-temas-grafite-e-indigo',
     title: 'Dois temas novos: Grafite e menta e Índigo noturno',
     items: [
       {
         title: 'Grafite e menta',
-        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Na Bíblia, o texto fica num branco com toque de menta, e o nome do livro, o número do capítulo e um filete ao lado, em verde musgo. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
+        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Na Bíblia, o texto fica num branco com toque de menta, e o nome do livro e o número do capítulo, em verde musgo. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
       },
       {
         title: 'Índigo noturno',
