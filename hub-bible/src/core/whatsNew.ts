@@ -30,7 +30,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       {
         title: 'Grafite e menta',
-        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
+        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Na Bíblia, o texto fica num branco com toque de menta, e o nome do livro, o número do capítulo e um filete ao lado, em verde musgo. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
       },
       {
         title: 'Índigo noturno',

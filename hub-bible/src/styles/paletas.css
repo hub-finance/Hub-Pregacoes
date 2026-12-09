@@ -99,3 +99,21 @@
 :root[data-theme='grafite'] .rail-continue:hover {
   border-color: var(--accent);
 }
+
+/* ------------------- a Bíblia no Grafite e menta ------------------------- */
+/* Pedido do dono: o verde na leitura. O texto todo em verde musgo cansaria a
+   vista sobre o grafite (escuro sobre escuro), então o texto fica num branco
+   com um toque de menta, e o musgo — um tom claro, para aparecer — vai no
+   nome do livro, na capitular e num filete ao lado. Só no estilo "Cores do
+   tema": os estilos dourados da leitura continuam valendo. */
+:root[data-theme='grafite'][data-reader-style='tema'] .reader {
+  color: #dcefe5;
+}
+:root[data-theme='grafite'][data-reader-style='tema'] .reader .reader-book,
+:root[data-theme='grafite'][data-reader-style='tema'] .reader .chapter-drop-cap {
+  color: #a3b87a;
+}
+:root[data-theme='grafite'][data-reader-style='tema'] .reader .reader-verses {
+  border-left: 3px solid #7f9a5a;
+  padding-left: var(--sp-4);
+}
