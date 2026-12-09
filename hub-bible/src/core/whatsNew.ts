@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-09-temas-sem-repeticao',
+    title: 'Menos temas, cada um com cara própria',
+    items: [
+      {
+        title: 'Saíram o Claro e o Noite azul',
+        text: 'Eram quase iguais a outros. Quem usava o Claro passa ao Marinho e ouro; quem usava o Noite azul, ao Ministerial. Ficam sete: Sépia, Institucional, Marinho e ouro, Vinho e mel, Ministerial, Preto e Preto e amarelo.',
+      },
+      {
+        title: 'Ministerial todo em azul',
+        text: 'O farol, o botão do painel e os destaques agora são azuis, sem o dourado que ele misturava.',
+      },
+    ],
+  },
+  {
     id: '2026-12-09-tema-vinho-e-mel',
     title: 'Novo tema: Vinho e mel',
     items: [

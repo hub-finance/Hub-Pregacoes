@@ -9,9 +9,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
   const { settings, update } = useSettings();
 
   const themes: Array<{ id: ThemeChoice; label: string; icon: IconName }> = [
-    { id: 'light', label: 'Claro', icon: 'sun' as const },
     { id: 'sepia', label: 'Sépia', icon: 'sepia' as const },
-    { id: 'azul', label: 'Noite azul', icon: 'moon' as const },
     { id: 'ministerial', label: 'Ministerial', icon: 'moon' as const },
     { id: 'marinho', label: 'Marinho e ouro', icon: 'sun' as const },
     { id: 'bordo', label: 'Vinho e mel', icon: 'sun' as const },

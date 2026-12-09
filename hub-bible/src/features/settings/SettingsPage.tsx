@@ -76,9 +76,7 @@ export default function SettingsPage() {
             onChange={(theme) => update({ theme: theme as ThemeChoice })}
             options={[
               { value: 'system', label: 'Seguir o sistema' },
-              { value: 'light', label: 'Claro' },
               { value: 'sepia', label: 'Sépia' },
-              { value: 'azul', label: 'Noite azul' },
               { value: 'ministerial', label: 'Ministerial (azul-marinho)' },
               { value: 'institucional', label: 'Institucional (claro com menu azul)' },
               { value: 'marinho', label: 'Marinho e ouro' },

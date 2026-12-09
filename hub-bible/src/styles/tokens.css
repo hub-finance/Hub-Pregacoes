@@ -1,8 +1,7 @@
 /* =========================================================================
    Hub Bible — Design tokens
    Paleta sóbria e ministerial: papel quente, tinta profunda, dourado discreto.
-   Temas: claro, sépia, institucional, noite azul,
-   ministerial, marinho e ouro, vinho e mel, preto e preto e amarelo.
+   Temas: sépia, institucional, ministerial, marinho e ouro, vinho e mel, preto e preto e amarelo.
    ========================================================================= */
 
 :root {
@@ -43,9 +42,9 @@
   --dur: 180ms;
 }
 
-/* ---------------------------------- claro -------------------------------- */
-:root,
-:root[data-theme='light'] {
+/* ------------------------------- base (papel) ---------------------------- */
+/* Era o tema Claro (saiu em 09/12/2026); fica como base dos demais. */
+:root {
   color-scheme: light;
   --bg: #faf8f5;
   --bg-elevated: #ffffff;
@@ -162,38 +161,6 @@
   --shadow-2: 0 6px 20px rgba(23, 38, 61, 0.08);
   --shadow-3: 0 18px 48px rgba(23, 38, 61, 0.16);
   --overlay: rgba(15, 30, 55, 0.42);
-}
-
-/* ------------------------------- noite azul ------------------------------ */
-/* Azul-marinho profundo com o realce num azul mais claro do mesmo tom: a
-   mesma família de cor do fundo ao destaque, para a tela ter uma nota só. */
-:root[data-theme='azul'] {
-  color-scheme: dark;
-  /* Azul-ardósia claro, e não azul-tinta. O marinho fechado tem o mesmo defeito
-     do preto: escuro e saturado, ele endurece a borda das letras claras. Aqui o
-     azul aparece como cor, e não como escuridão com um tom por cima. */
-  --bg: #24374f;
-  --bg-elevated: #2d425d;
-  --bg-sunken: #1c2d42;
-  --surface: #2d425d;
-  --surface-2: #364d6b;
-  --surface-hover: #41597a;
-  --border: #3c5573;
-  --border-strong: #4e6b8c;
-  --text: #eef3fa;
-  --text-2: #becddf;
-  --text-3: #97acc6;
-  --accent: #8cc5f0;
-  --accent-strong: #aad7f8;
-  --accent-soft: #2b4666;
-  --accent-contrast: #0e1c2b;
-  --danger: #e88b83;
-  --success: #74c9a2;
-  --info: #8fc3ef;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-3: 0 20px 56px rgba(0, 0, 0, 0.6);
-  --overlay: rgba(8, 18, 32, 0.66);
 }
 
 /* ---------------------------------- sépia -------------------------------- */
@@ -343,7 +310,6 @@
   --border-strong: #6d82a0;
   --accent: #123f75;
 }
-:root[data-contrast='high'][data-theme='azul'],
 :root[data-contrast='high'][data-theme='amarelo'],
 :root[data-contrast='high'][data-theme='preto'] {
   --text: #ffffff;
@@ -372,7 +338,7 @@
 /* Só os temas de papel (claro e sépia). Os escuros e os azuis/verdes têm a
    regra própria acima — sem listá-los aqui, esta regra (mais específica por
    causa dos :not) vencia e deixava o texto preto sobre fundo escuro. */
-:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='azul']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']) {
+:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']) {
   --text: #000000;
   --text-2: #2a2620;
   --text-3: #4a443b;

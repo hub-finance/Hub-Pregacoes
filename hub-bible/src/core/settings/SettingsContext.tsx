@@ -10,7 +10,7 @@ import {
 import type { HighlightCategory } from '../categories';
 import { HIGHLIGHT_CATEGORIES } from '../categories';
 
-export type ThemeChoice = 'system' | 'light' | 'sepia' | 'azul' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'amarelo';
+export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'amarelo';
 
 /**
  * Temas que saíram (pedido do pregador) e o mais parecido que fica no lugar:
@@ -18,16 +18,16 @@ export type ThemeChoice = 'system' | 'light' | 'sepia' | 'azul' | 'ministerial' 
  */
 // temas que saíram: quem usava passa ao mais parecido (Esmeralda e Azul safira
 // saíram em 05/12/2026, a pedido do dono, e vão para o Marinho e ouro)
-const RETIRED_THEMES: Record<string, ThemeChoice> = { dark: 'preto', celeste: 'marinho', jardim: 'marinho', safira: 'marinho', esmeralda: 'marinho' };
+// Claro e Noite azul saíram em 09/12/2026: repetiam o Marinho e ouro e o
+// Ministerial, e o dono preferiu menos temas, cada um com cara própria
+const RETIRED_THEMES: Record<string, ThemeChoice> = { dark: 'preto', celeste: 'marinho', jardim: 'marinho', safira: 'marinho', esmeralda: 'marinho', light: 'marinho', azul: 'ministerial' };
 
 /** O tema de fato aplicado — `system` já resolvido em claro ou escuro. */
 export type ResolvedTheme = Exclude<ThemeChoice, 'system'>;
 
 /** Cor da barra do sistema, por tema. */
 const THEME_COLOR: Record<ResolvedTheme, string> = {
-  light: '#faf8f5',
   sepia: '#f3e9d8',
-  azul: '#24374f',
   ministerial: '#0f172a',
   institucional: '#1f4373',
   preto: '#000000',
@@ -239,7 +239,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resolvedTheme = useMemo<ResolvedTheme>(() => {
-    if (settings.theme === 'system') return systemDark ? 'preto' : 'light';
+    if (settings.theme === 'system') return systemDark ? 'preto' : 'marinho';
     return settings.theme;
   }, [settings.theme, systemDark]);
 
