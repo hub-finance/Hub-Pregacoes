@@ -52,6 +52,30 @@
   --rail-active: rgba(255, 255, 255, 0.12);
   --gold-grad: linear-gradient(180deg, #f6c45e, #f2b134 55%, #e4a21f);
 }
+:root[data-theme='grafite'] {
+  --rail-bg: #0e141a;
+  --rail-fg: #c9d2d9;
+  --rail-muted: #8b96a2;
+  --rail-accent: #3ddc97;
+  --rail-accent-2: #6fe8b3;
+  --rail-ink: #0b1a13;
+  --rail-line: rgba(201, 210, 217, 0.1);
+  --rail-hover: rgba(201, 210, 217, 0.06);
+  --rail-active: rgba(201, 210, 217, 0.12);
+  --gold-grad: linear-gradient(180deg, #5fe6ac, #3ddc97 60%, #2fc585);
+}
+:root[data-theme='indigo'] {
+  --rail-bg: linear-gradient(180deg, #1c1747 0%, #120f33 100%);
+  --rail-fg: #d6d5e2;
+  --rail-muted: #9391b0;
+  --rail-accent: #ff7b72;
+  --rail-accent-2: #ff9d96;
+  --rail-ink: #1c1747;
+  --rail-line: rgba(190, 190, 202, 0.12);
+  --rail-hover: rgba(190, 190, 202, 0.07);
+  --rail-active: rgba(190, 190, 202, 0.14);
+  --gold-grad: linear-gradient(180deg, #ff958d, #ff7b72 60%, #f2655c);
+}
 :root[data-theme='institucional'] {
   --rail-bg: linear-gradient(180deg, #1d3d6c 0%, #132a4d 100%);
   --rail-accent: #ffffff;

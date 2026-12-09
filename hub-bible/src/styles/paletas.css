@@ -1,0 +1,101 @@
+/* =========================================================================
+   Grafite e menta, Índigo noturno — as duas paletas 60/30/10 que o dono
+   trouxe em 09/12/2026 — e acertos do Institucional.
+
+   As cores de base ficam em tokens.css e as do menu em shell.css; aqui, só
+   onde a cor secundária (o aço, o lavanda) entra e o que shell.css pinta com
+   o dourado. :root nos seletores porque shell.css vem depois.
+   ========================================================================= */
+
+/* --------------------------- grafite e menta ----------------------------- */
+/* o que se escolhe fica em aço, com letra grafite, como na referência */
+:root[data-theme='grafite'] .chip.active {
+  background: var(--steel);
+  border-color: transparent;
+  color: #121921;
+}
+:root[data-theme='grafite'] .btn-primary {
+  background: var(--accent);
+  color: #0b1a13;
+  font-weight: 650;
+}
+:root[data-theme='grafite'] .btn-primary:hover {
+  background: #5fe6ac;
+}
+:root[data-theme='grafite'] .verse-num,
+:root[data-theme='grafite'] .chapter-drop-cap {
+  color: var(--accent);
+}
+:root[data-theme='grafite'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-menta.png');
+}
+:root[data-theme='grafite'] .dash-hero-sea {
+  filter: hue-rotate(115deg) saturate(1.1);
+}
+
+/* ---------------------------- índigo noturno ----------------------------- */
+:root[data-theme='indigo'] .chip.active {
+  background: var(--lavender);
+  border-color: transparent;
+  color: #1c1747;
+}
+:root[data-theme='indigo'] .btn-primary {
+  background: var(--accent);
+  color: #1c1747;
+  font-weight: 650;
+}
+:root[data-theme='indigo'] .btn-primary:hover {
+  background: #ff958d;
+}
+:root[data-theme='indigo'] .verse-num,
+:root[data-theme='indigo'] .chapter-drop-cap {
+  color: var(--accent);
+}
+:root[data-theme='indigo'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-lavanda.png');
+}
+:root[data-theme='indigo'] .dash-hero-sea {
+  filter: hue-rotate(205deg) saturate(0.6);
+}
+
+/* ------------------------- acertos do Institucional ----------------------- */
+/* O botão do painel era azul sobre o cartão azul, e os rótulos dos cartões,
+   quase brancos sobre o branco: o destaque do menu é branco neste tema. */
+:root[data-theme='institucional'] .page.dash .btn.dash-btn-gold.dash-btn-gold {
+  background: #ffffff;
+  color: #17325c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme='institucional'] .dash-tile-label {
+  color: var(--accent);
+}
+:root[data-theme='institucional'] .dash-recent-ico {
+  background: #e8eff8;
+  color: var(--accent);
+}
+:root[data-theme='institucional'] a.card.dash-tile:hover {
+  border-color: var(--accent);
+}
+/* o ícone do item escolhido no menu também era azul sobre o azul */
+:root[data-theme='institucional'] .app-shell > .rail .rail-item.active .ico {
+  background: #ffffff;
+  color: #17325c;
+}
+
+/* ------------------- fundos sobre o índigo, sem avermelhar ---------------- */
+/* coral transparente sobre o índigo vira um vermelho-amarronzado: o cartão
+   "Continuar lendo" do menu fica em lavanda neutro */
+:root[data-theme='indigo'] .rail-continue {
+  background: rgba(190, 190, 202, 0.08);
+  border-color: rgba(190, 190, 202, 0.2);
+}
+:root[data-theme='indigo'] .rail-continue:hover {
+  border-color: var(--accent);
+}
+:root[data-theme='grafite'] .rail-continue {
+  background: rgba(201, 210, 217, 0.06);
+  border-color: rgba(201, 210, 217, 0.18);
+}
+:root[data-theme='grafite'] .rail-continue:hover {
+  border-color: var(--accent);
+}

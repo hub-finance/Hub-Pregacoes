@@ -20,6 +20,8 @@ const THEME_LABEL: Record<ResolvedTheme, string> = {
   preto: 'preto',
   marinho: 'marinho e ouro',
   bordo: 'vinho e mel',
+  grafite: 'grafite e menta',
+  indigo: 'índigo noturno',
   amarelo: 'preto e amarelo',
 };
 
@@ -72,7 +74,7 @@ function AppShell({ children }: { children: ReactNode }) {
 
   const cycleTheme = () => {
     // do papel ao mais escuro, na ordem em que a vista desce a luz
-    const order = ['sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'preto', 'amarelo'] as const;
+    const order = ['sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
     const current = order.indexOf(resolvedTheme);
     update({ theme: order[(current + 1) % order.length] });
   };

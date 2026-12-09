@@ -81,6 +81,8 @@ export default function SettingsPage() {
               { value: 'institucional', label: 'Institucional (claro com menu azul)' },
               { value: 'marinho', label: 'Marinho e ouro' },
               { value: 'bordo', label: 'Vinho e mel (cinza, vinho e amarelo mel)' },
+              { value: 'indigo', label: 'Índigo noturno (índigo, lavanda e coral)' },
+              { value: 'grafite', label: 'Grafite e menta (grafite, aço e verde menta)' },
               { value: 'preto', label: 'Preto (leitura à noite, com relevo)' },
               { value: 'amarelo', label: 'Preto e amarelo' },
             ]}

@@ -25,6 +25,24 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-09-temas-grafite-e-indigo',
+    title: 'Dois temas novos: Grafite e menta e Índigo noturno',
+    items: [
+      {
+        title: 'Grafite e menta',
+        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
+      },
+      {
+        title: 'Índigo noturno',
+        text: 'Fundo índigo, detalhes em lavanda e botões em coral. Fica no mesmo lugar: Configurações › Aparência e leitura › Tema.',
+      },
+      {
+        title: 'Institucional mais legível',
+        text: 'O botão "Ler o capítulo" do painel, os rótulos dos cartões e o item escolhido no menu agora aparecem bem.',
+      },
+    ],
+  },
+  {
     id: '2026-12-09-temas-sem-repeticao',
     title: 'Menos temas, cada um com cara própria',
     items: [

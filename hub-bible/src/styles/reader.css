@@ -1599,7 +1599,7 @@
   --rs-gold: #9c762a;
   --rs-gold-strong: #7f5f1e;
 }
-:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']):is([data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo']) {
+:root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']):is([data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo'], [data-theme='grafite'], [data-theme='indigo']) {
   --rs-text: #e6edf7;
   --rs-gold: #d7b174;
   --rs-gold-strong: #e3c88f;
@@ -1608,7 +1608,7 @@
   --rs-text: #16181d;
 }
 /* nos temas escuros, "preto" seria invisível: a letra fica branca */
-:root[data-reader-style='preto-dourado']:is([data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo']) {
+:root[data-reader-style='preto-dourado']:is([data-theme='ministerial'], [data-theme='preto'], [data-theme='amarelo'], [data-theme='grafite'], [data-theme='indigo']) {
   --rs-text: #f2f2f3;
 }
 :root:is([data-reader-style='azul-dourado'], [data-reader-style='preto-dourado']) .reader {
