@@ -14,21 +14,21 @@ import { newSermon, newStudy, saveDoc } from '../core/data/documents';
 const groups: NavItem['group'][] = ['ler', 'preparar', 'ensinar', 'pregar', 'sistema'];
 
 const THEME_LABEL: Record<ResolvedTheme, string> = {
-  light: 'claro',
   sepia: 'sépia',
-  azul: 'noite azul',
   ministerial: 'ministerial',
   institucional: 'institucional',
   preto: 'preto',
   marinho: 'marinho e ouro',
   bordo: 'vinho e mel',
+  grafite: 'grafite e menta',
+  indigo: 'índigo noturno',
   amarelo: 'preto e amarelo',
 };
 
 /* A lua serve aos dois temas escuros: o que muda entre eles é a cor da tela,
    e o ícone já vem tingido por ela. */
 const themeIcon = (theme: ResolvedTheme): IconName =>
-  theme === 'light' || theme === 'marinho' || theme === 'bordo' || theme === 'institucional' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
+  theme === 'marinho' || theme === 'bordo' || theme === 'institucional' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   /* O provider precisa envolver `children` para que as telas registrem a busca
@@ -74,7 +74,7 @@ function AppShell({ children }: { children: ReactNode }) {
 
   const cycleTheme = () => {
     // do papel ao mais escuro, na ordem em que a vista desce a luz
-    const order = ['light', 'sepia', 'institucional', 'marinho', 'bordo', 'azul', 'ministerial', 'preto', 'amarelo'] as const;
+    const order = ['sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
     const current = order.indexOf(resolvedTheme);
     update({ theme: order[(current + 1) % order.length] });
   };

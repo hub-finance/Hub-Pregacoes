@@ -1,6 +1,8 @@
 import markUrl from '../assets/farol-mark.png';
 import markAzulUrl from '../assets/farol-mark-azul.png';
 import markAmareloUrl from '../assets/farol-mark-amarelo.png';
+import markMentaUrl from '../assets/farol-mark-menta.png';
+import markLavandaUrl from '../assets/farol-mark-lavanda.png';
 import { useSettings } from '../core/settings/SettingsContext';
 
 /**
@@ -24,7 +26,7 @@ interface Props {
 // proporção do recorte gerado (448 × 402)
 const RATIO = 448 / 402;
 
-const MARK_BY_THEME: Record<string, string> = { preto: markAzulUrl, amarelo: markAmareloUrl, bordo: markAmareloUrl };
+const MARK_BY_THEME: Record<string, string> = { preto: markAzulUrl, ministerial: markAzulUrl, amarelo: markAmareloUrl, bordo: markAmareloUrl, grafite: markMentaUrl, indigo: markLavandaUrl };
 
 export function BrandCrest({ size = 40, className, title }: Props) {
   const { resolvedTheme } = useSettings();

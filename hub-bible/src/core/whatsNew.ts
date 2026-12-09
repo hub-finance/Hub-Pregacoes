@@ -25,6 +25,38 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-09-temas-grafite-e-indigo',
+    title: 'Dois temas novos: Grafite e menta e Índigo noturno',
+    items: [
+      {
+        title: 'Grafite e menta',
+        text: 'Fundo grafite azulado, detalhes em cinza aço e botões em verde menta. Na Bíblia, o texto fica num branco com toque de menta, e o nome do livro, o número do capítulo e um filete ao lado, em verde musgo. Para usar: Configurações › Aparência e leitura › Tema, ou na Bíblia, em Aa.',
+      },
+      {
+        title: 'Índigo noturno',
+        text: 'Fundo índigo, detalhes em lavanda e botões em coral. Fica no mesmo lugar: Configurações › Aparência e leitura › Tema.',
+      },
+      {
+        title: 'Institucional mais legível',
+        text: 'O botão "Ler o capítulo" do painel, os rótulos dos cartões e o item escolhido no menu agora aparecem bem.',
+      },
+    ],
+  },
+  {
+    id: '2026-12-09-temas-sem-repeticao',
+    title: 'Menos temas, cada um com cara própria',
+    items: [
+      {
+        title: 'Saíram o Claro e o Noite azul',
+        text: 'Eram quase iguais a outros. Quem usava o Claro passa ao Marinho e ouro; quem usava o Noite azul, ao Ministerial. Ficam sete: Sépia, Institucional, Marinho e ouro, Vinho e mel, Ministerial, Preto e Preto e amarelo.',
+      },
+      {
+        title: 'Ministerial todo em azul',
+        text: 'O farol, o botão do painel e os destaques agora são azuis, sem o dourado que ele misturava.',
+      },
+    ],
+  },
+  {
     id: '2026-12-09-tema-vinho-e-mel',
     title: 'Novo tema: Vinho e mel',
     items: [

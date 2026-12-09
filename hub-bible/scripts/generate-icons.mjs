@@ -13,7 +13,7 @@
  *
  * Saída:
  *   src/assets/farol-mark.png (o farol sem fundo: menu e painel), e as
- *   variantes -azul e -amarelo, dos temas Preto e Preto e amarelo;
+ *   variantes -azul, -amarelo, -menta e -lavanda, dos temas que não usam o dourado;
  *   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
  *   apple-touch-icon.png (PWA);
  *   android/app/src/main/res/mipmap-*\/ic_launcher*.png e a cor de fundo do
@@ -106,6 +106,8 @@ async function main() {
   for (const [name, D, L] of [
     ['azul', [74, 112, 178], [206, 224, 252]],
     ['amarelo', [226, 168, 0], [255, 230, 120]],
+    ['menta', [32, 168, 112], [178, 245, 214]],
+    ['lavanda', [128, 124, 176], [232, 231, 246]],
   ]) {
     fs.writeFileSync(MARK.replace('.png', `-${name}.png`), fromDataUrl(await crop(await recolor(b64(SOURCE), D, L))));
   }
