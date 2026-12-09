@@ -2,7 +2,7 @@
    Hub Bible — Design tokens
    Paleta sóbria e ministerial: papel quente, tinta profunda, dourado discreto.
    Temas: claro, sépia, institucional, noite azul,
-   ministerial, marinho e ouro, preto e preto e amarelo.
+   ministerial, marinho e ouro, vinho e mel, preto e preto e amarelo.
    ========================================================================= */
 
 :root {
@@ -259,6 +259,41 @@
   --overlay: rgba(8, 32, 56, 0.55);
 }
 
+/* ------------------------------- vinho e mel ----------------------------- */
+/* A paleta que o dono trouxe (60/30/10): Cinza Seda #DCDBD9 como principal,
+   Vinho Bordô #60272D como secundária e Amarelo Mel #F2B134 como destaque.
+   Aqui é o conteúdo: fundo e cartões em cinza seda, texto em grafite
+   avinhado. O mel é cor de preenchimento (botões, marcas), nunca de texto
+   sobre o cinza, onde não se lê; o realce dos textos é o vinho. A moldura
+   fica em bordo.css. */
+:root[data-theme='bordo'] {
+  color-scheme: light;
+  --bg: #e4e3e0;
+  --bg-elevated: #f3f2ef;
+  --bg-sunken: #dcdbd9;
+  --surface: #f3f2ef;
+  --surface-2: #ebeae6;
+  --surface-hover: #e3e1dc;
+  --border: #d3d0cb;
+  --border-strong: #b7b1aa;
+  --text: #2b1d20;
+  --text-2: #57454a;
+  --text-3: #7a6a6d;
+  --accent: #7a2f38;
+  --accent-strong: #60272d;
+  --accent-soft: #f6e8cc;
+  --accent-contrast: #3a1519;
+  --wine: #60272d;
+  --honey: #f2b134;
+  --danger: #a8332e;
+  --success: #2f6b4f;
+  --info: #60272d;
+  --shadow-1: 0 1px 2px rgba(58, 21, 25, 0.06), 0 1px 3px rgba(58, 21, 25, 0.06);
+  --shadow-2: 0 6px 20px rgba(58, 21, 25, 0.1);
+  --shadow-3: 0 18px 48px rgba(58, 21, 25, 0.18);
+  --overlay: rgba(43, 18, 21, 0.5);
+}
+
 /* ---------------------------- preto e amarelo ---------------------------- */
 /* Preto com destaques em amarelo-ouro (referência do pregador: o editor de
    mensagens em fundo preto, com botões amarelos de letra preta). Fundo preto,
@@ -326,10 +361,18 @@
   --border-strong: #5f7799;
   --accent: #6b4f12;
 }
+:root[data-contrast='high'][data-theme='bordo'] {
+  --text: #000000;
+  --text-2: #2b1d20;
+  --text-3: #4a3a3d;
+  --border: #9c9189;
+  --border-strong: #6f645d;
+  --accent: #4a1c22;
+}
 /* Só os temas de papel (claro e sépia). Os escuros e os azuis/verdes têm a
    regra própria acima — sem listá-los aqui, esta regra (mais específica por
    causa dos :not) vencia e deixava o texto preto sobre fundo escuro. */
-:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='azul']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']) {
+:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='azul']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']) {
   --text: #000000;
   --text-2: #2a2620;
   --text-3: #4a443b;

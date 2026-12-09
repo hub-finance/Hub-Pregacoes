@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-09-tema-vinho-e-mel',
+    title: 'Novo tema: Vinho e mel',
+    items: [
+      {
+        title: 'Cinza seda, vinho bordô e amarelo mel',
+        text: 'O conteúdo em cinza seda para ler com calma, o menu e os títulos em vinho bordô e os botões principais em amarelo mel. Para usar: Configurações › Aparência e leitura › Tema › Vinho e mel, ou na Bíblia, em Aa.',
+      },
+    ],
+  },
+  {
     id: '2026-12-08-deslizar-capitulo',
     title: 'Troque de capítulo deslizando',
     items: [

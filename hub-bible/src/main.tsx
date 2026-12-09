@@ -15,6 +15,7 @@ import './styles/assistant.css';
 import './styles/institucional.css';
 import './styles/preto.css';
 import './styles/marinho.css';
+import './styles/bordo.css';
 import './styles/shell.css';
 import { registerReaderFonts } from './styles/fonts';
 
