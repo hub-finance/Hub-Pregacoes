@@ -29,6 +29,20 @@
   --rail-ink: #082038;
   --rail-active: rgba(206, 169, 101, 0.16);
 }
+:root[data-theme='bordo'] {
+  --rail-bg: linear-gradient(180deg, #6a2c33 0%, #561f26 100%);
+  --rail-fg: #ecdfe0;
+  --rail-muted: #c3a8ab;
+  --rail-accent: #f2b134;
+  --rail-accent-2: #f6c45e;
+  --rail-ink: #3a1519;
+  --rail-line: rgba(255, 255, 255, 0.1);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  /* o item escolhido num branco leve: mel transparente sobre o vinho vira
+     laranja-queimado */
+  --rail-active: rgba(255, 255, 255, 0.12);
+  --gold-grad: linear-gradient(180deg, #f6c45e, #f2b134 55%, #e4a21f);
+}
 :root[data-theme='institucional'] {
   --rail-bg: linear-gradient(180deg, #1d3d6c 0%, #132a4d 100%);
   --rail-accent: #ffffff;

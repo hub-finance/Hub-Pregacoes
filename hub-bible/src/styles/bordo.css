@@ -1,0 +1,166 @@
+/* =========================================================================
+   Vinho e mel — a paleta 60/30/10 que o dono trouxe: Cinza Seda (principal),
+   Vinho Bordô (secundária) e Amarelo Mel (destaque).
+
+   O cinza é o conteúdo, onde se lê (tokens.css). O vinho é a moldura — barra
+   do alto, menu lateral e barra de baixo — e os títulos. O mel aparece pouco
+   e sempre como preenchimento: o botão principal, o atalho escolhido, as
+   marcas; sobre o cinza ele não serve de cor de texto.
+
+   Tudo preso a [data-theme='bordo']: nenhum outro tema muda.
+   ========================================================================= */
+
+/* ------------------------- a moldura em vinho ---------------------------- */
+[data-theme='bordo'] .topbar,
+[data-theme='bordo'] .rail,
+[data-theme='bordo'] .bottom-nav {
+  --bg: #60272d;
+  --bg-elevated: #6a2c33;
+  --surface: #6e3038;
+  --surface-2: #74353d;
+  --surface-hover: #7c3b44;
+  --border: #7a3a42;
+  --text: #fbf4f4;
+  --text-2: #ecdfe0;
+  --text-3: #c9b0b3;
+  --accent: #f2b134;
+  --accent-strong: #f6c45e;
+  --accent-soft: rgba(255, 255, 255, 0.1);
+  --accent-contrast: #3a1519;
+  color: var(--text);
+}
+[data-theme='bordo'] .topbar {
+  background: #60272d;
+  backdrop-filter: none;
+  border-bottom: 1px solid #4e1d23;
+}
+[data-theme='bordo'] .bottom-nav {
+  background: #60272d;
+  backdrop-filter: none;
+  border-top: 1px solid #4e1d23;
+}
+[data-theme='bordo'] .bottom-nav-item .ico {
+  color: #ecdfe0;
+}
+[data-theme='bordo'] .bottom-nav-item.active .ico {
+  width: 52px;
+  border-radius: var(--r-full);
+  background: var(--honey);
+  color: #3a1519;
+}
+[data-theme='bordo'] .bottom-nav-item.active {
+  color: #ffffff;
+}
+[data-theme='bordo'] .brand-mark {
+  background: var(--honey);
+  color: #3a1519;
+}
+
+/* ------------------------- dentro: o cinza seda -------------------------- */
+[data-theme='bordo'] .page-title {
+  color: var(--wine);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+[data-theme='bordo'] .app-main .section-title {
+  color: var(--wine);
+  letter-spacing: 0.12em;
+}
+[data-theme='bordo'] .quick {
+  border-color: var(--border);
+  box-shadow: var(--shadow-1);
+}
+[data-theme='bordo'] .quick:hover {
+  border-color: var(--wine);
+}
+[data-theme='bordo'] .quick .ico {
+  background: var(--surface-2);
+  color: var(--wine);
+}
+
+/* o botão principal: mel com letra vinho, como "Adicionar ao pedido" */
+[data-theme='bordo'] .btn-primary {
+  background: var(--honey);
+  color: #3a1519;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgba(242, 177, 52, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+[data-theme='bordo'] .btn-primary:hover {
+  background: #f5bd4c;
+}
+[data-theme='bordo'] .chip.active {
+  background: var(--wine);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* versículo do dia: um cartão vinho, letra branca, referência em mel */
+[data-theme='bordo'] .verse-hero {
+  background: #60272d;
+  border: 0;
+  color: #fbf4f4;
+  box-shadow: var(--shadow-2);
+}
+[data-theme='bordo'] .verse-hero::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
+}
+[data-theme='bordo'] .verse-hero .verse-hero-text {
+  color: #ffffff;
+}
+[data-theme='bordo'] .verse-hero-ref {
+  color: var(--honey);
+}
+[data-theme='bordo'] .verse-hero .btn {
+  --text: #fbf4f4;
+  --text-2: #ecdfe0;
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.14);
+  color: #fbf4f4;
+}
+
+/* números e marcas: vinho no texto, mel no que é preenchido */
+[data-theme='bordo'] .stat-value {
+  color: var(--wine);
+  font-weight: 700;
+}
+[data-theme='bordo'] .badge.step-num {
+  background: var(--honey);
+  border-color: transparent;
+  color: #3a1519;
+  font-weight: 700;
+}
+[data-theme='bordo'] .verse-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+[data-theme='bordo'] .chapter-drop-cap {
+  color: var(--wine);
+}
+
+/* ------------------- painel e menu (as regras de shell.css) -------------- */
+/* :root no seletor: shell.css vem depois e usa o mel do menu nos rótulos.
+   Sobre o cinza, os rótulos e ícones ficam em vinho; o mel transparente sobre
+   o vinho viraria laranja-queimado, então ali os fundos ficam em branco leve. */
+:root[data-theme='bordo'] .dash-tile-label {
+  color: var(--wine);
+}
+:root[data-theme='bordo'] .dash-recent-ico {
+  background: var(--surface-2);
+  color: var(--wine);
+}
+:root[data-theme='bordo'] a.card.dash-tile:hover {
+  border-color: var(--wine);
+}
+:root[data-theme='bordo'] .rail-continue {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root[data-theme='bordo'] .rail-continue:hover {
+  border-color: var(--honey);
+}
+:root[data-theme='bordo'] .app-shell > .rail::after {
+  filter: grayscale(1) brightness(1.8);
+}
+:root[data-theme='bordo'] .dash-hero-sea {
+  filter: grayscale(0.9) brightness(1.2);
+}

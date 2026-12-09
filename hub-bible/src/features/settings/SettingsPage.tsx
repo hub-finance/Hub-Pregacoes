@@ -82,6 +82,7 @@ export default function SettingsPage() {
               { value: 'ministerial', label: 'Ministerial (azul-marinho)' },
               { value: 'institucional', label: 'Institucional (claro com menu azul)' },
               { value: 'marinho', label: 'Marinho e ouro' },
+              { value: 'bordo', label: 'Vinho e mel (cinza, vinho e amarelo mel)' },
               { value: 'preto', label: 'Preto (leitura à noite, com relevo)' },
               { value: 'amarelo', label: 'Preto e amarelo' },
             ]}

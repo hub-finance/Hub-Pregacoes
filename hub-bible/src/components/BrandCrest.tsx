@@ -24,7 +24,7 @@ interface Props {
 // proporção do recorte gerado (448 × 402)
 const RATIO = 448 / 402;
 
-const MARK_BY_THEME: Record<string, string> = { preto: markAzulUrl, amarelo: markAmareloUrl };
+const MARK_BY_THEME: Record<string, string> = { preto: markAzulUrl, amarelo: markAmareloUrl, bordo: markAmareloUrl };
 
 export function BrandCrest({ size = 40, className, title }: Props) {
   const { resolvedTheme } = useSettings();
