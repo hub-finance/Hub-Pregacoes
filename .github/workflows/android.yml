@@ -61,10 +61,17 @@ jobs:
         working-directory: hub-bible
         run: npx cap sync android
 
+      # `cache: gradle` guarda as bibliotecas do Android entre uma execução e
+      # outra. Sem isso tudo era baixado de novo do Maven Central a cada APK, e
+      # o servidor às vezes recusava por excesso de pedidos (erro 429).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            hub-bible/android/**/*.gradle*
+            hub-bible/android/**/gradle-wrapper.properties
 
       # `HUB_BUILD` vira o versionCode. Sem ele todo APK saía como versão 1, e o
       # Android recusa instalar por cima quando o número não sobe — era por isso
@@ -75,7 +82,8 @@ jobs:
           HUB_BUILD: ${{ github.run_number }}
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          # se o servidor de bibliotecas recusar (429), espera e tenta de novo
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $i = 3 ] && exit 1; sleep $((60 * i)); done
 
       # Assinado com a chave fixa em `android/keystore/`, e não com a chave de
       # depuração: o runner começa limpo a cada execução e criaria uma chave
@@ -112,7 +120,7 @@ jobs:
           HUB_BUILD: ${{ github.run_number }}
           HUB_EDITION: reduzida
         run: |
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $i = 3 ] && exit 1; sleep $((60 * i)); done
           cp app/build/outputs/apk/debug/app-debug.apk ../../saida/farol-da-palavra-2.0.apk
 
       - name: Anexar os APKs à execução
