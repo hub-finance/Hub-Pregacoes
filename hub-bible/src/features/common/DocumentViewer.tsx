@@ -1,4 +1,5 @@
 import { HTML_MARK_BRIDGE } from './htmlMarkBridge';
+import { canSpeak, speak, stopSpeaking } from '../../core/speech';
 import { addDocMark, listDocMarks, recolorDocMark, removeDocMark } from '../../core/data/docMarks';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -134,6 +135,21 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfNote, setPdfNote] = useState('');
+  /* Leitura em voz alta: o "Ouvir" da barra lê a mensagem toda; a barra do
+     marca-texto, só o trecho. As duas usam a mesma voz, e cada leitura nova
+     encerra a anterior — o número diz qual é a atual. */
+  const speakSeq = useRef(0);
+  const [readingAll, setReadingAll] = useState(false);
+  const toggleReadAll = () => {
+    if (readingAll) {
+      speakSeq.current++;
+      setReadingAll(false);
+      void stopSpeaking();
+      return;
+    }
+    setPdfNote('');
+    frameRef.current?.contentWindow?.postMessage({ type: 'hub-read-all' }, '*');
+  };
   const navigate = useNavigate();
   const { settings } = useSettings();
   // a meta do Modo Pregação (Livre = 0): o cronômetro da mensagem abre nela
@@ -319,10 +335,45 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
               void recolorDocMark(id, data.id, data.color);
             } else if (data.type === 'hub-mark-del') {
               void removeDocMark(id, data.id);
+            } else if (data.type === 'hub-speak') {
+              const text = typeof (data as { text?: unknown }).text === 'string' ? (data as { text: string }).text.slice(0, 20000) : '';
+              // uma leitura parada pode terminar depois que outra começou: só a última avisa
+              const seq = ++speakSeq.current;
+              setReadingAll(false);
+              const done = (error?: string) => {
+                if (seq === speakSeq.current) frame.contentWindow?.postMessage({ type: 'hub-speak-end', error }, '*');
+              };
+              speak(text).then(
+                () => done(),
+                () => done('Este aparelho não tem voz para ler em voz alta.'),
+              );
+            } else if (data.type === 'hub-speak-all') {
+              const text = typeof (data as { text?: unknown }).text === 'string' ? (data as { text: string }).text.slice(0, 200000) : '';
+              if (!text.trim()) return;
+              // se o trecho selecionado estava sendo lido, a barra dele volta ao normal
+              frame.contentWindow?.postMessage({ type: 'hub-speak-end' }, '*');
+              const seq = ++speakSeq.current;
+              setReadingAll(true);
+              speak(text).then(
+                () => seq === speakSeq.current && setReadingAll(false),
+                () => {
+                  if (seq !== speakSeq.current) return;
+                  setReadingAll(false);
+                  setPdfNote('Este aparelho não tem voz para ler em voz alta.');
+                },
+              );
+            } else if (data.type === 'hub-speak-stop') {
+              speakSeq.current++;
+              void stopSpeaking();
             }
           };
           window.addEventListener('message', onMark);
-          cleanups.push(() => window.removeEventListener('message', onMark));
+          cleanups.push(() => {
+            window.removeEventListener('message', onMark);
+            speakSeq.current++;
+            setReadingAll(false);
+            void stopSpeaking();
+          });
           host.appendChild(frame);
           frameRef.current = frame;
           cleanups.push(() => {
@@ -531,6 +582,17 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           >
             <Icon name="print" size={16} />
             <span>Imprimir</span>
+          </button>
+        )}
+        {isHtml && canSpeak() && (
+          <button
+            className={`btn btn-sm${readingAll ? ' btn-primary' : ''}`}
+            onClick={toggleReadAll}
+            aria-label={readingAll ? 'Parar a leitura' : 'Ouvir a mensagem inteira em voz alta'}
+            aria-pressed={readingAll}
+          >
+            <Icon name={readingAll ? 'stop' : 'volume'} size={16} />
+            <span>{readingAll ? 'Parar' : 'Ouvir'}</span>
           </button>
         )}
         {isHtml && (
