@@ -906,7 +906,13 @@
   position: sticky;
   top: 0;
   z-index: 2;
+  /* no celular os botões descem para a linha de baixo, em vez de espremer o
+     nome do arquivo até sumir */
+  flex-wrap: wrap;
 }
+.doc-viewer-bar > .truncate { min-width: 8rem; }
+.doc-viewer-bar .mono-num { white-space: nowrap; }
+.doc-viewer-bar svg { flex-shrink: 0; }
 .doc-viewer-host {
   /* folga mínima: a página é o conteúdo, a moldura não precisa competir */
   padding: var(--sp-1);

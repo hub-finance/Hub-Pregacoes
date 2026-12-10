@@ -87,6 +87,10 @@ Pontos já preparados: rotas por hash, caminhos relativos, armazenamento local,
 compartilhamento via Web Share API (mapeado para o *share sheet* nativo) e
 `wakeLock` no Modo Pregação.
 
+Leitura em voz alta (`core/speech.ts`): a WebView do Android não fala, então
+no APK a voz vem do motor do sistema pelo plugin
+`@capacitor-community/text-to-speech`; no navegador, da `speechSynthesis`.
+
 ## Extensões previstas
 
 - **IA bíblica** (`core/ai/provider.ts`): registre um `AiProvider`. O contrato obriga

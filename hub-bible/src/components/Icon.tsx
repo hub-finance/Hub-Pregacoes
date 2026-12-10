@@ -15,7 +15,7 @@ export type IconName =
   | 'reset' | 'swap' | 'text' | 'offline' | 'lock' | 'filter' | 'duplicate'
   | 'flame' | 'folder' | 'split' | 'warning' | 'info'
   | 'list' | 'quote' | 'arrow-up' | 'arrow-down' | 'crop'
-  | 'link' | 'dictionary' | 'layers' | 'columns' | 'cross' | 'sparkle' | 'bible-study' | 'school';
+  | 'link' | 'dictionary' | 'layers' | 'columns' | 'cross' | 'sparkle' | 'bible-study' | 'school' | 'volume' | 'stop';
 
 const PATHS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5M9.5 20v-6h5v6',
@@ -53,6 +53,8 @@ const PATHS: Record<IconName, string> = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5.5l3.5 2',
   play: 'M7.5 4.8v14.4L19 12z',
   pause: 'M8.5 5v14M15.5 5v14',
+  volume: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  stop: 'M6.5 6.5h11v11h-11z',
   reset: 'M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4 4v4.5h4.5',
   swap: 'M4 8.5h14M14.5 5l3.5 3.5-3.5 3.5M20 15.5H6M9.5 12 6 15.5 9.5 19',
   text: 'M5 6.5V4.5h14v2M12 4.5V20M9 20h6',

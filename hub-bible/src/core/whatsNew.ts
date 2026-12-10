@@ -25,6 +25,24 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-10-ouvir-mensagem',
+    title: 'Ouvir a mensagem em voz alta',
+    items: [
+      {
+        title: 'Ouvir a mensagem toda',
+        text: 'Na mensagem em HTML, toque em "Ouvir", na barra de cima, e o aparelho lê a mensagem inteira. Toque em "Parar" para interromper.',
+      },
+      {
+        title: 'Ouvir só um trecho',
+        text: 'Selecione um trecho: na barra das cores do marca-texto há agora um alto-falante. Ele lê só o que foi selecionado. Tocar num trecho marcado também mostra o alto-falante.',
+      },
+      {
+        title: 'Com a voz do aparelho',
+        text: 'A leitura usa a voz do próprio celular ou computador, em português, e funciona sem internet quando a voz já está instalada.',
+      },
+    ],
+  },
+  {
     id: '2026-12-10-marca-texto-html',
     title: 'Marca-texto nas mensagens em HTML',
     items: [
