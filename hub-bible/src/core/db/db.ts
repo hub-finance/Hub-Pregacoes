@@ -9,6 +9,7 @@ import type {
   DictionaryEntry,
   DictionaryInfo,
   Devotional,
+  DocMark,
   ExportDoc,
   ExportFile,
   ExportVersion,
@@ -56,6 +57,7 @@ export class HubBibleDB extends Dexie {
   exportDocs!: Table<ExportDoc, string>;
   exportVersions!: Table<ExportVersion, string>;
   exportFiles!: Table<ExportFile, string>;
+  docMarks!: Table<DocMark, string>;
 
   constructor() {
     super('hub-bible');
@@ -116,6 +118,13 @@ export class HubBibleDB extends Dexie {
       exportDocs: 'id, userId, category, status, updatedAt, createdAt, title',
       exportVersions: 'id, docId, [docId+version], createdAt',
       exportFiles: 'id, docId, versionId, format, createdAt',
+    });
+
+    // v8 — marca-texto das mensagens em HTML. A marca guarda o trecho e um
+    // pouco do texto em volta, não a posição: o arquivo da mensagem continua
+    // intacto, e a marca volta mesmo que a página seja desenhada de novo.
+    this.version(8).stores({
+      docMarks: 'id, attachmentId, updatedAt',
     });
   }
 }

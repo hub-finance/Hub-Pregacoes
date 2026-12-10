@@ -28,6 +28,7 @@ export const SYNCABLE_TABLES = [
   'libraryDocs',
   'plans',
   'attachments',
+  'docMarks',
 ] as const;
 
 export type SyncTable = (typeof SYNCABLE_TABLES)[number];

@@ -1,3 +1,5 @@
+import { HTML_MARK_BRIDGE } from './htmlMarkBridge';
+import { addDocMark, listDocMarks, recolorDocMark, removeDocMark } from '../../core/data/docMarks';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sheet } from '../../components/Sheet';
@@ -300,7 +302,27 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           frame.className = 'doc-html-frame';
           frame.title = attachment.name;
           frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups');
-          frame.srcdoc = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${bridge}</body>`) : html + bridge;
+          const tail = bridge + HTML_MARK_BRIDGE;
+          frame.srcdoc = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tail}</body>`) : html + tail;
+          /* Marca-texto: as marcas ficam no banco do app, não no arquivo. Só
+             se aceita o que vem deste quadro, e cada pedido é conferido. */
+          const onMark = (e: MessageEvent) => {
+            if (!frame.contentWindow || e.source !== frame.contentWindow) return;
+            const data = e.data as { type?: string; mark?: Record<string, unknown>; id?: unknown; color?: unknown } | null;
+            if (!data || typeof data !== 'object') return;
+            const id = attachment.id;
+            if (data.type === 'hub-marks-ready') {
+              void listDocMarks(id).then((marks) => frame.contentWindow?.postMessage({ type: 'hub-marks', marks }, '*'));
+            } else if (data.type === 'hub-mark-add' && data.mark) {
+              void addDocMark(id, data.mark);
+            } else if (data.type === 'hub-mark-color') {
+              void recolorDocMark(id, data.id, data.color);
+            } else if (data.type === 'hub-mark-del') {
+              void removeDocMark(id, data.id);
+            }
+          };
+          window.addEventListener('message', onMark);
+          cleanups.push(() => window.removeEventListener('message', onMark));
           host.appendChild(frame);
           frameRef.current = frame;
           cleanups.push(() => {
