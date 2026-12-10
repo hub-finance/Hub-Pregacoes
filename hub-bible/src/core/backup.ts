@@ -229,6 +229,8 @@ const TABLES = [
   // gerado de novo a partir da versão guardada aqui.
   'exportDocs',
   'exportVersions',
+  // marcas de marca-texto das mensagens em HTML
+  'docMarks',
 ] as const;
 
 export async function createBackup(

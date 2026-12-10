@@ -300,6 +300,26 @@ export interface KeyValue<T = unknown> {
   value: T;
 }
 
+export type DocMarkColor = 'amarelo' | 'verde' | 'azul' | 'rosa';
+
+/**
+ * Trecho marcado com marca-texto numa mensagem em HTML. Fica separado do
+ * arquivo: a mensagem não é alterada. O trecho é achado de novo pelo texto
+ * (`quote`) e pelo que vem antes e depois dele (`prefix`, `suffix`).
+ */
+export interface DocMark {
+  id: ID;
+  attachmentId: ID;
+  quote: string;
+  prefix: string;
+  suffix: string;
+  /** Posição aproximada no texto da página; só desempata trechos repetidos. */
+  start: number;
+  color: DocMarkColor;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /** Arquivo importado pelo usuário (sermão em PDF ou Word), guardado no aparelho. */
 export interface Attachment {
   id: ID;

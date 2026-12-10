@@ -1,5 +1,6 @@
 import { db, now, uid } from '../db/db';
 import { LOCAL_USER, type Attachment, type AttachmentFormat } from '../db/types';
+import { removeDocMarksOf } from './docMarks';
 
 export type { AttachmentFormat };
 
@@ -109,10 +110,13 @@ export const getAttachment = (id: string) => db.attachments.get(id);
 
 export async function removeAttachment(id: string): Promise<void> {
   await db.attachments.delete(id);
+  await removeDocMarksOf([id]);
 }
 
 export async function removeAttachmentsOf(docId: string): Promise<void> {
+  const ids = (await db.attachments.where('docId').equals(docId).primaryKeys()) as string[];
   await db.attachments.where('docId').equals(docId).delete();
+  await removeDocMarksOf(ids);
 }
 
 /**

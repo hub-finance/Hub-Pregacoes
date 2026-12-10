@@ -25,6 +25,24 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-10-marca-texto-html',
+    title: 'Marca-texto nas mensagens em HTML',
+    items: [
+      {
+        title: 'Selecione e escolha a cor',
+        text: 'Na mensagem em HTML, selecione um trecho com o dedo ou a caneta: aparece uma barra com amarelo, verde, azul e rosa. Toque na cor e o trecho fica marcado.',
+      },
+      {
+        title: 'Trocar a cor ou apagar',
+        text: 'Toque num trecho marcado para trocar a cor ou tocar em "Apagar".',
+      },
+      {
+        title: 'As marcas ficam guardadas',
+        text: 'Elas voltam quando você abre a mensagem de novo, também no Modo Pregação, e passam para os outros aparelhos da sua conta. O arquivo da mensagem não é alterado. Se o trecho marcado for mudado depois, aquela marca some.',
+      },
+    ],
+  },
+  {
     id: '2026-12-09-grafite-sem-filete',
     title: 'Bíblia no Grafite e menta sem a linha ao lado',
     items: [

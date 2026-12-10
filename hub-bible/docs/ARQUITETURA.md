@@ -60,6 +60,7 @@ Capítulos e versículos são posicionais (índice + 1), o que mantém os arquiv
 | `readingEvents` | histórico de leitura (sequência de dias, painel) |
 | `books` | texto bíblico em cache (pode ser limpo sem afetar dados pessoais) |
 | `exportDocs` / `exportVersions` / `exportFiles` | Gerar e Exportar: documento em revisão, versões aprovadas e arquivos gerados (v7 — ver `docs/GERAR-EXPORTAR.md`) |
+| `docMarks` | marca-texto das mensagens em HTML: trecho, texto em volta e cor, por anexo (v8). O arquivo da mensagem não muda; a marca é reposta pelo texto, por `features/common/htmlMarkBridge.ts`, que conversa com o app por `postMessage` porque o quadro da mensagem é isolado. Sincroniza e entra no backup |
 
 Todo registro do usuário carrega `id`, `userId` e `updatedAt` — o mínimo necessário
 para sincronização incremental futura com resolução "last write wins".
