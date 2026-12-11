@@ -73,6 +73,31 @@ jobs:
             hub-bible/android/**/*.gradle*
             hub-bible/android/**/gradle-wrapper.properties
 
+      # O Maven Central às vezes recusa (429) as máquinas do GitHub, mesmo com as
+      # novas tentativas. O Gradle aplica sozinho os scripts de init.d: este
+      # troca o endereço dele pelo espelho oficial do Google, nos repositórios
+      # do app e nos dos plugins (que declaram os próprios).
+      - name: Usar o espelho do Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/espelho-maven.gradle <<'GRADLE'
+            // Busca o Maven Central no espelho do Google: o servidor principal recusa (429)
+            // pedidos das máquinas do GitHub quando há muito movimento.
+            def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            def redirect = { RepositoryHandler repos ->
+              repos.configureEach { repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                  repo.url = mirror
+                }
+              }
+            }
+            settingsEvaluated { settings -> redirect(settings.pluginManagement.repositories) }
+            allprojects {
+              redirect(buildscript.repositories)
+              redirect(repositories)
+            }
+          GRADLE
+
       # `HUB_BUILD` vira o versionCode. Sem ele todo APK saía como versão 1, e o
       # Android recusa instalar por cima quando o número não sobe — era por isso
       # que consertos entregues aqui não chegavam ao aparelho.
