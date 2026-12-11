@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookPicker } from './BookPicker';
@@ -12,6 +12,8 @@ import { isAiEnabled } from '../../core/ai/provider';
 import { ReaderSettingsSheet } from './ReaderSettingsSheet';
 import { ReaderScrollbar, useReadingProgress } from './ReaderScrollbar';
 import { useChapterSwipe } from './useChapterSwipe';
+import { chapterPreview } from './ChapterPreview';
+import { chapterKey, loadChapterBundle, neighborChapter, type ChapterBundle } from '../../core/bible/chapterBundle';
 import { VerseActionBar } from './VerseActionBar';
 import { ShareSheet } from '../share/ShareSheet';
 import { useImmersiveScreen } from '../../app/Immersive';
@@ -176,26 +178,30 @@ export default function BiblePage() {
     [settings.compareTranslations, translation, book, chapter],
   );
 
+  const curKey = chapterKey(translation, book, chapter);
+  /* A marcação vem com a chave do capítulo: enquanto a consulta do capítulo
+     novo não chega, a do anterior não pode pintar versículos que não são dela. */
   const highlights = useLiveQuery(
-    () => listChapterHighlights(translation, book, chapter),
+    async () => ({ key: chapterKey(translation, book, chapter), rows: await listChapterHighlights(translation, book, chapter) }),
     [translation, book, chapter],
-    [],
   );
-  const chapterFavorites = useLiveQuery(
-    async () => {
-      const rows = await db.favorites.toArray();
-      return rows.filter((f) => f.ref.book === book && f.ref.chapter === chapter);
-    },
-    [book, chapter],
-    [],
+  // todos os favoritos e anotações: a leitura contínua mostra também os dos capítulos vizinhos
+  const allFavorites = useLiveQuery(() => db.favorites.toArray(), [], []);
+  const allNotes = useLiveQuery(() => db.notes.toArray(), [], []);
+  const favoritesOf = useCallback(
+    (b: string, c: number) =>
+      new Set((allFavorites ?? []).filter((f) => f.ref.book === b && f.ref.chapter === c).map((f) => f.ref.verse)),
+    [allFavorites],
   );
-  const chapterNotes = useLiveQuery(
-    async () => {
-      const rows = await db.notes.toArray();
-      return rows.filter((n) => n.ref?.book === book && n.ref?.chapter === chapter);
-    },
-    [book, chapter],
-    [],
+  const notesOf = useCallback(
+    (b: string, c: number) =>
+      new Set(
+        (allNotes ?? [])
+          .filter((n) => n.ref?.book === b && n.ref?.chapter === c)
+          .map((n) => n.ref?.verse)
+          .filter(Boolean) as number[],
+      ),
+    [allNotes],
   );
 
   const [selection, setSelection] = useState<number[]>([]);
@@ -214,7 +220,7 @@ export default function BiblePage() {
   const [versePanelOpen, setVersePanelOpen] = useState(false);
   const [initialWord, setInitialWord] = useState<number | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
-  const readingProgress = useReadingProgress();
+  const readingProgress = useReadingProgress(readerRef, !!settings.continuousReading);
   const lastTapRef = useRef<{ verse: number; time: number } | null>(null);
   const [navHistory, setNavHistory] = useState<NavPosition[]>([]);
   const isWide = useIsWide();
@@ -223,7 +229,6 @@ export default function BiblePage() {
 
   const bookInfo = meta.data?.books.find((b) => b.osis === book);
   const totalChapters = bookInfo?.chapters ?? 1;
-  const verses = chapterText.data ?? [];
 
   /* abreviação de cada tradução de comparação */
   const compareAbbrevs = useMemo(() => {
@@ -236,6 +241,53 @@ export default function BiblePage() {
     () => settings.compareTranslations.filter((id) => id !== translation),
     [settings.compareTranslations, translation],
   );
+
+  /* ------------------------- leitura contínua ------------------------- */
+  /* O capítulo anterior e o seguinte ficam emendados antes e depois do aberto.
+     Rolando para dentro de um deles, ele vira o capítulo aberto (troca o
+     endereço, sem mexer na tela). Com a comparação de traduções ligada fica
+     desligada: os vizinhos não trazem as outras traduções e a altura mudaria. */
+  const continuous = !!settings.continuousReading && activeCompareIds.length === 0;
+  const bundleCache = useRef(new Map<string, ChapterBundle>());
+  const remember = useCallback((b: ChapterBundle) => {
+    const cache = bundleCache.current;
+    cache.delete(b.key);
+    cache.set(b.key, b);
+    while (cache.size > 12) cache.delete(cache.keys().next().value as string);
+  }, []);
+  const books = meta.data?.books ?? [];
+  const prevPos = continuous ? neighborChapter(books, book, chapter, -1) : null;
+  const nextPos = continuous ? neighborChapter(books, book, chapter, 1) : null;
+  const loadNeighbor = useCallback(
+    async (pos: { book: string; chapter: number } | null) => {
+      if (!pos) return null;
+      const cached = bundleCache.current.get(chapterKey(translation, pos.book, pos.chapter));
+      if (cached) return cached;
+      const b = await loadChapterBundle(translation, pos.book, pos.chapter);
+      remember(b);
+      return b;
+    },
+    [translation, remember],
+  );
+  const prevLoad = useAsync(() => loadNeighbor(prevPos), [loadNeighbor, prevPos?.book, prevPos?.chapter]);
+  const nextLoad = useAsync(() => loadNeighbor(nextPos), [loadNeighbor, nextPos?.book, nextPos?.chapter]);
+  const pick = (pos: { book: string; chapter: number } | null, loaded: ChapterBundle | null | undefined) => {
+    if (!pos) return undefined;
+    const key = chapterKey(translation, pos.book, pos.chapter);
+    return loaded?.key === key ? loaded : bundleCache.current.get(key);
+  };
+  const prevBundle = pick(prevPos, prevLoad.data);
+  const nextBundle = pick(nextPos, nextLoad.data);
+
+  /* O capítulo aberto, enquanto o texto dele carrega, usa o que o vizinho já
+     trouxe: assim a troca não passa pelo "Carregando…", que encolheria a página. */
+  const cachedCur = continuous ? bundleCache.current.get(curKey) : undefined;
+  const verses = continuous && chapterText.loading ? (cachedCur?.verses ?? []) : (chapterText.data ?? []);
+  const textLoading = chapterText.loading && !cachedCur;
+  const pericopeMap = continuous && pericopes.loading ? cachedCur?.pericopes : pericopes.data;
+  const psalmTitle = continuous && superscription.loading ? cachedCur?.superscription : superscription.data;
+  const crossRefMap = continuous && chapterCrossRefs.loading ? cachedCur?.crossRefs : chapterCrossRefs.data;
+  const strongsData = continuous && chapterStrongs.loading ? null : chapterStrongs.data;
 
   /* ------------------------- posição e histórico ------------------------- */
 
@@ -313,10 +365,13 @@ export default function BiblePage() {
       }
       setSearchParams({}, { replace: true });
       navigate(`/biblia/${nextBook}/${nextChapter}`);
+      // na leitura contínua o capítulo anterior fica em cima: quem leva a tela
+      // ao começo do capítulo é o alinhamento, depois que ele chega
+      if (continuous) return;
       readerRef.current?.scrollIntoView({ block: 'start' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [navigate, setSearchParams, book, chapter, pushHistory],
+    [navigate, setSearchParams, book, chapter, pushHistory, continuous],
   );
 
   const prev = useCallback(() => {
@@ -334,6 +389,129 @@ export default function BiblePage() {
   }, [book, chapter, goToChapter, meta.data, totalChapters]);
 
   useChapterSwipe(readerRef, prev, next, settings.swipeChapters !== false);
+
+  /* Troca de capítulo pela rolagem e posição da tela.
+     `swapRef`: o capítulo para onde a rolagem levou (aí a tela fica onde está).
+     `alignRef`: o capítulo foi aberto de outro jeito (menu, botões, deslizar):
+     a tela vai ao começo dele — ou ao versículo pedido — quando ele e o
+     vizinho de cima já estiverem desenhados. */
+  const prevElRef = useRef<HTMLElement | null>(null);
+  const nextElRef = useRef<HTMLElement | null>(null);
+  const swapRef = useRef<string | null>(null);
+  const alignRef = useRef(true);
+  const lastKeyRef = useRef('');
+  const barOffset = () => {
+    const bar = document.querySelector<HTMLElement>('.reader-bar');
+    if (!bar) return 0;
+    return (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight;
+  };
+  /* Âncora manual, para navegadores que não seguram a posição sozinhos quando
+     algo muda acima da tela (o Safari do iPhone; o Chrome e o Android seguram):
+     guarda onde está o capítulo que se lê e devolve a tela a ele. */
+  const anchorRef = useRef<{ el: HTMLElement; top: number } | null>(null);
+  const manualAnchor = () =>
+    !(typeof CSS !== 'undefined' && CSS.supports('overflow-anchor', 'auto') &&
+      getComputedStyle(document.documentElement).overflowAnchor !== 'none');
+  const holdAnchor = (el: HTMLElement | null) => {
+    anchorRef.current = el ? { el, top: el.getBoundingClientRect().top } : null;
+  };
+  const restoreAnchor = () => {
+    const a = anchorRef.current;
+    if (!a || !a.el.isConnected || !manualAnchor()) return;
+    const diff = a.el.getBoundingClientRect().top - a.top;
+    if (Math.abs(diff) > 0.5) window.scrollBy(0, diff);
+  };
+  const swapTo = useCallback(
+    (pos: { book: string; chapter: number }, el: HTMLElement) => {
+      const key = chapterKey(translation, pos.book, pos.chapter);
+      if (swapRef.current === key) return;
+      swapRef.current = key;
+      // o vizinho para onde se rolou é o mesmo nó que vira o capítulo aberto
+      holdAnchor(el);
+      navigate(`/biblia/${pos.book}/${pos.chapter}`, { replace: true });
+    },
+    [navigate, translation],
+  );
+  const vParam = searchParams.get('v');
+  const prevShown = !!(continuous && prevBundle && !textLoading);
+  const nextShown = !!(continuous && nextBundle && !textLoading);
+
+  useLayoutEffect(() => {
+    if (!continuous) return;
+    if (lastKeyRef.current !== curKey) {
+      lastKeyRef.current = curKey;
+      alignRef.current = swapRef.current !== curKey;
+      swapRef.current = null;
+      if (!alignRef.current) restoreAnchor(); // veio pela rolagem: a tela fica onde estava
+    }
+    if (!alignRef.current) return;
+    if (!verses.length) return;
+    if (prevPos && !prevShown) return; // espera o de cima, senão ele empurraria a tela
+    /* Uma janela aberta por cima (as Novidades, logo depois de atualizar) trava
+       a rolagem: aí tenta de novo até a tela de fato chegar ao lugar. */
+    let tries = 0;
+    let timer = 0;
+    const align = () => {
+      if (!alignRef.current || !readerRef.current) return;
+      const target = vParam ? document.getElementById(`v-${vParam}`) : null;
+      if (target) target.scrollIntoView({ block: 'center' });
+      else window.scrollTo(0, Math.max(0, window.scrollY + readerRef.current.getBoundingClientRect().top - barOffset()));
+      const arrived = target
+        ? Math.abs(target.getBoundingClientRect().top + target.offsetHeight / 2 - window.innerHeight / 2) < window.innerHeight / 3
+        : Math.abs(readerRef.current.getBoundingClientRect().top - barOffset()) <= 2 ||
+          (window.scrollY === 0 && !prevPos) ||
+          // página curta demais para levar o capítulo ao alto: já está no fim
+          (window.scrollY > 0 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1);
+      if (arrived || ++tries > 120) {
+        alignRef.current = false;
+        holdAnchor(readerRef.current);
+      } else timer = window.setTimeout(align, 250);
+    };
+    align();
+    return () => window.clearTimeout(timer);
+  });
+
+  // o vizinho de cima chega depois (carregamento): a âncora manual também cuida disso
+  useEffect(() => {
+    if (!continuous) return;
+    const box = readerRef.current?.parentElement;
+    if (!box) return;
+    const ro = new ResizeObserver(() => restoreAnchor());
+    ro.observe(box);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [continuous]);
+
+  useEffect(() => {
+    if (!continuous) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (swapRef.current || alignRef.current) return;
+      holdAnchor(readerRef.current);
+      const n = nextElRef.current;
+      if (n && nextPos && n.getBoundingClientRect().top <= barOffset() + 1) {
+        swapTo(nextPos, n);
+        return;
+      }
+      const m = readerRef.current;
+      const p = prevElRef.current;
+      if (p && prevPos && m && m.getBoundingClientRect().top > window.innerHeight * 0.55) swapTo(prevPos, p);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [continuous, swapTo, nextPos?.book, nextPos?.chapter, prevPos?.book, prevPos?.chapter]);
+
+  /** Tocar num versículo de um vizinho: abre aquele capítulo já com o versículo. */
+  const openNeighborVerse = (pos: { book: string; chapter: number }, verse: number) =>
+    navigate(`/biblia/${pos.book}/${pos.chapter}?v=${verse}`, { replace: true });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -393,19 +571,32 @@ export default function BiblePage() {
   const translationLabel = meta.data?.abbrev ?? translation;
 
   const highlightByVerse = useMemo(() => {
+    if (highlights?.key !== curKey) return cachedCur?.highlights ?? new Map<number, string>();
     const map = new Map<number, string>();
-    for (const h of highlights ?? []) map.set(h.verse, h.category);
+    for (const h of highlights.rows) map.set(h.verse, h.category);
     return map;
-  }, [highlights]);
+  }, [highlights, curKey, cachedCur]);
 
-  const favoriteVerses = useMemo(
-    () => new Set((chapterFavorites ?? []).map((f) => f.ref.verse)),
-    [chapterFavorites],
-  );
-  const notedVerses = useMemo(
-    () => new Set((chapterNotes ?? []).map((n) => n.ref?.verse).filter(Boolean) as number[]),
-    [chapterNotes],
-  );
+  const favoriteVerses = useMemo(() => favoritesOf(book, chapter), [favoritesOf, book, chapter]);
+  const notedVerses = useMemo(() => notesOf(book, chapter), [notesOf, book, chapter]);
+
+  /* o capítulo aberto também vai para a memória, com as marcações de agora:
+     quando ele virar vizinho, aparece exatamente como estava */
+  useEffect(() => {
+    if (!continuous || chapterText.loading || pericopes.loading || superscription.loading || chapterCrossRefs.loading) return;
+    if (highlights?.key !== curKey || !chapterText.data?.length) return;
+    remember({
+      key: curKey,
+      book,
+      chapter,
+      verses: chapterText.data,
+      pericopes: pericopes.data ?? new Map(),
+      superscription: superscription.data ?? null,
+      crossRefs: chapterCrossRefs.data ?? new Map(),
+      highlights: highlightByVerse,
+    });
+  }, [continuous, curKey, book, chapter, chapterText.loading, chapterText.data, pericopes.loading, pericopes.data,
+    superscription.loading, superscription.data, chapterCrossRefs.loading, chapterCrossRefs.data, highlights, highlightByVerse, remember]);
 
   /* -------------------------------- ações -------------------------------- */
 
@@ -559,7 +750,21 @@ export default function BiblePage() {
         </div>
       )}
 
-      <article className="reader" ref={readerRef}>
+      {/* Na leitura contínua os três capítulos são irmãos com a chave de cada um:
+          na troca o React mantém os mesmos nós, e a tela não pula. */}
+      {[
+        prevShown && prevBundle && prevPos ? chapterPreview({
+          ref: prevElRef,
+          bundle: prevBundle,
+          translationLabel,
+          verseLayout: settings.verseLayout,
+          textAlign: settings.textAlign,
+          dropCap: settings.dropCap,
+          favorites: favoritesOf(prevPos.book, prevPos.chapter),
+          notes: notesOf(prevPos.book, prevPos.chapter),
+          onVerseTap: (v) => openNeighborVerse(prevPos, v),
+        }) : null,
+      <article key={continuous ? curKey : 'main'} className="reader" ref={readerRef}>
         <header className="reader-head">
           <h1 className="reader-book">{bookName(book)}</h1>
           <p className="reader-chapter-label">
@@ -567,7 +772,7 @@ export default function BiblePage() {
           </p>
         </header>
 
-        {chapterText.loading ? (
+        {textLoading ? (
           <Spinner label="Carregando capítulo…" />
         ) : showColumns ? (
           /* ===== modo colunas ===== */
@@ -601,7 +806,7 @@ export default function BiblePage() {
                   >
                     <span className="verse-num">{verse}</span>
                     {text}
-                    {chapterCrossRefs.data?.has(verse) && (
+                    {crossRefMap?.has(verse) && (
                       <span
                         className="verse-crossref-btn"
                         onClick={(e) => { e.stopPropagation(); openCrossRefForVerse(verse); }}
@@ -637,8 +842,8 @@ export default function BiblePage() {
           >
             {/* o subtítulo do 1º trecho e o título do salmo vêm antes do número
                 do capítulo: acima do texto, como na Bíblia impressa */}
-            {pericopes.data?.get(1) && <h3 className="pericope">{pericopes.data.get(1)}</h3>}
-            {superscription.data && <span className="psalm-title">{superscription.data}</span>}
+            {pericopeMap?.get(1) && <h3 className="pericope">{pericopeMap.get(1)}</h3>}
+            {psalmTitle && <span className="psalm-title">{psalmTitle}</span>}
             {settings.dropCap && settings.verseLayout === 'paragraph' && verses.length > 0 && (
               <span className="chapter-drop-cap" aria-hidden="true">
                 {chapter}
@@ -648,8 +853,8 @@ export default function BiblePage() {
               const verse = index + 1;
               const category = highlightByVerse.get(verse);
               // o do versículo 1 já foi desenhado acima do número do capítulo
-              const heading = verse === 1 ? undefined : pericopes.data?.get(verse);
-              const verseTags: StrongTag[] | undefined = chapterStrongs.data?.[index];
+              const heading = verse === 1 ? undefined : pericopeMap?.get(verse);
+              const verseTags: StrongTag[] | undefined = strongsData?.[index];
               const classes = [
                 'verse',
                 selection.includes(verse) ? 'selected' : '',
@@ -681,7 +886,7 @@ export default function BiblePage() {
                   {verseTags && verseTags.length > 0
                     ? renderVerseWords(text, verseTags, verse, handleVerseTap, handleWordTap)
                     : text}
-                  {chapterCrossRefs.data?.has(verse) && (
+                  {crossRefMap?.has(verse) && (
                     <span
                       className="verse-crossref-btn"
                       onClick={(e) => { e.stopPropagation(); openCrossRefForVerse(verse); }}
@@ -725,7 +930,19 @@ export default function BiblePage() {
             })}
           </div>
         )}
-      </article>
+      </article>,
+        nextShown && nextBundle && nextPos ? chapterPreview({
+          ref: nextElRef,
+          bundle: nextBundle,
+          translationLabel,
+          verseLayout: settings.verseLayout,
+          textAlign: settings.textAlign,
+          dropCap: settings.dropCap,
+          favorites: favoritesOf(nextPos.book, nextPos.chapter),
+          notes: notesOf(nextPos.book, nextPos.chapter),
+          onVerseTap: (v) => openNeighborVerse(nextPos, v),
+        }) : null,
+      ]}
 
       <nav className="reader-nav" aria-label="Navegação de capítulos">
         <button className="btn btn-ghost" onClick={prev}>

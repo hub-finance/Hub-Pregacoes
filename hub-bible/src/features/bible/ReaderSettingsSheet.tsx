@@ -156,6 +156,15 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
+        label="Leitura contínua"
+        value={settings.continuousReading ? 'on' : 'off'}
+        onChange={(v) => update({ continuousReading: v === 'on' })}
+        options={[
+          { value: 'on', label: 'Ligada — role e o próximo capítulo vem em seguida' },
+          { value: 'off', label: 'Desligada — um capítulo por vez' },
+        ]}
+      />
+      <SelectInput
         label="Contraste"
         value={settings.contrast}
         onChange={(v) => update({ contrast: v as 'normal' | 'high' })}

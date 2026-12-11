@@ -36,7 +36,9 @@ export function useChapterSwipe(
         return;
       }
       const reader = ref.current;
-      if (!reader || !reader.contains(e.target as Node)) {
+      // na leitura contínua os capítulos vizinhos também valem
+      const onNeighbor = !!(e.target as Element | null)?.closest?.('.reader-neighbor');
+      if (!reader || !(reader.contains(e.target as Node) || onNeighbor)) {
         start = null;
         return;
       }
