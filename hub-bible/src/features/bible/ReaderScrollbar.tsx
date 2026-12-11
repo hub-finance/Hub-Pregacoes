@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 /**
  * Barra de rolagem discreta do leitor, no estilo dos aplicativos de leitura:
@@ -88,11 +88,22 @@ export function ReaderScrollbar() {
   );
 }
 
-/** Fração já lida da página (0 a 1) — alimenta a linha de progresso do capítulo. */
-export function useReadingProgress(): number {
+/**
+ * Fração já lida da página (0 a 1) — alimenta a linha de progresso do capítulo.
+ * Na leitura contínua a página tem três capítulos: aí conta só o capítulo
+ * aberto (`chapterRef`).
+ */
+export function useReadingProgress(chapterRef?: RefObject<HTMLElement>, perChapter = false): number {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     const update = () => {
+      const el = perChapter ? chapterRef?.current : null;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        const span = r.height - window.innerHeight * 0.5;
+        setProgress(span <= 0 ? 0 : Math.min(1, Math.max(0, -r.top / span)));
+        return;
+      }
       const doc = document.documentElement;
       const scrollable = doc.scrollHeight - doc.clientHeight;
       // capítulo que cabe na tela ainda não foi percorrido: progresso zero,
@@ -110,6 +121,6 @@ export function useReadingProgress(): number {
       window.removeEventListener('resize', update);
       observer.disconnect();
     };
-  }, []);
+  }, [chapterRef, perChapter]);
   return progress;
 }

@@ -109,6 +109,8 @@ export interface AppSettings {
   immersiveReading: boolean;
   /** Deslizar para os lados no texto troca de capítulo (padrão: ligado). */
   swipeChapters?: boolean;
+  /** Leitura contínua: o capítulo anterior e o seguinte emendam no atual. Desligada por padrão. */
+  continuousReading?: boolean;
   /** Menu lateral recolhido: só os ícones, para sobrar largura ao conteúdo. */
   railCollapsed: boolean;
   defaultTranslation: string;

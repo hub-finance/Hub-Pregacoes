@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-11-leitura-continua',
+    title: 'Leitura contínua na Bíblia',
+    items: [
+      {
+        title: 'É só rolar',
+        text: 'Ligue em "Aa" › Leitura contínua. Ao chegar ao fim do capítulo, o seguinte já vem logo abaixo; no começo, o anterior aparece em cima. Passa de um livro para o outro também.',
+      },
+      {
+        title: 'O resto continua igual',
+        text: 'O nome do capítulo no alto muda sozinho, deslizar para os lados continua trocando de capítulo, e marcações, favoritos e anotações aparecem em todos. Vem desligada: quem prefere um capítulo por vez não percebe diferença.',
+      },
+    ],
+  },
+  {
     id: '2026-12-10-ouvir-mensagem',
     title: 'Ouvir a mensagem em voz alta',
     items: [
