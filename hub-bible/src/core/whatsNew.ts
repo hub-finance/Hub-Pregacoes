@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-12-palavras-simples',
+    title: 'IA com palavras simples',
+    items: [
+      {
+        title: 'Sem palavras rebuscadas',
+        text: 'A IA agora evita palavras difíceis que só enfeitam, como "nevrálgico", "arquitetônico" e "solidariedade representativa". Se alguma escapar, ela é trocada sozinha por uma palavra comum ("central", "estrutural", "identificação").',
+      },
+      {
+        title: 'Acrescente as suas',
+        text: 'Em Configurações › IA › "Palavras que a IA não deve usar", escreva uma por linha. Para escolher a troca, escreva "palavra = troca". Vale para o assistente, os estudos e as mensagens.',
+      },
+    ],
+  },
+  {
     id: '2026-12-11-leitura-continua',
     title: 'Leitura contínua na Bíblia',
     items: [
