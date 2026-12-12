@@ -732,13 +732,6 @@ export default function BiblePage() {
             <Icon name="sparkle" />
           </button>
         )}
-        <button
-          className="icon-btn"
-          onClick={() => navigate(`/pregacao?ref=${encodeURIComponent(`${book} ${chapter}`)}`)}
-          aria-label="Modo pregação"
-        >
-          <Icon name="preach" />
-        </button>
       </div>
 
       {navHistory.length > 0 && (

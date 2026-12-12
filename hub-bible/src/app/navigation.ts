@@ -18,6 +18,11 @@ export interface NavItem {
   group: 'ler' | 'preparar' | 'ensinar' | 'pregar' | 'sistema';
   /** Fica fora da lista do menu lateral, que tem atalho próprio para ele. */
   railHidden?: boolean;
+  /**
+   * Fora do menu e dos atalhos (o dono não usa). A tela continua no app,
+   * porque o palco dela é o mesmo das mensagens em HTML e do Modo Aula.
+   */
+  hidden?: boolean;
 }
 
 const ALL_ITEMS: NavItem[] = [
@@ -35,10 +40,10 @@ const ALL_ITEMS: NavItem[] = [
   { to: '/cursos', label: 'Cursos', icon: 'library', quick: true, group: 'ensinar' },
   { to: '/rhema', label: 'Rhema', icon: 'study', quick: true, group: 'ensinar' },
   { to: '/escola', label: 'Escola de Ministros', shortLabel: 'Escola', icon: 'school', quick: true, group: 'ensinar' },
-  { to: '/pregacao', label: 'Modo Pregação', icon: 'preach', quick: true, group: 'pregar' },
+  { to: '/pregacao', label: 'Modo Pregação', icon: 'preach', quick: true, group: 'pregar', hidden: true },
   { to: '/planos', label: 'Plano de leitura', icon: 'calendar', quick: true, group: 'pregar' },
   { to: '/exportar', label: 'Gerar e Exportar', shortLabel: 'Exportar', icon: 'download', quick: true, group: 'pregar' },
-  { to: '/painel', label: 'Minha vida ministerial', icon: 'chart', group: 'sistema' },
+  { to: '/painel', label: 'Minha vida ministerial', icon: 'chart', group: 'sistema', hidden: true },
   // no menu lateral, as configurações ficam no cartão do perfil, embaixo
   { to: '/config', label: 'Configurações', icon: 'settings', quick: true, group: 'sistema', railHidden: true },
   { to: '/ajuda', label: 'Ajuda', icon: 'info', group: 'sistema' },
