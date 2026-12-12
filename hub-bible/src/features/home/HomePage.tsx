@@ -37,7 +37,7 @@ export default function HomePage() {
   const recents = useAsync(() => recentItems(5), []);
   const sermon = useAsync(() => latestSermon(), []);
 
-  const quickItems = NAV_ITEMS.filter((i) => i.quick);
+  const quickItems = NAV_ITEMS.filter((i) => i.quick && !i.hidden);
   const position = settings.lastPosition;
   const activePlan = (plans.data ?? []).find((p) => !p.archived);
   const progress = activePlan ? planProgress(activePlan) : 0;
@@ -162,10 +162,6 @@ export default function HomePage() {
               </Link>
               <span className="dash-tile-meta">
                 {settings.preachingMinutes ? `${settings.preachingMinutes} min` : 'Tempo livre'}
-                {' · '}
-                <button className="dash-link" onClick={() => navigate(`/pregacao/${sermon.data!.id}`)}>
-                  Pregar agora
-                </button>
               </span>
             </>
           ) : (

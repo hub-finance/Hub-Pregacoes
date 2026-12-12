@@ -129,7 +129,7 @@ function AppShell({ children }: { children: ReactNode }) {
         {groups.map((group) => (
           <div key={group}>
             <div className="rail-group-label">{GROUP_LABEL[group]}</div>
-            {NAV_ITEMS.filter((i) => i.group === group && !i.railHidden).map((item) => (
+            {NAV_ITEMS.filter((i) => i.group === group && !i.railHidden && !i.hidden).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

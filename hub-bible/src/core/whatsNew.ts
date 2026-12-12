@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-12-menu-enxuto',
+    title: 'Menu mais enxuto',
+    items: [
+      {
+        title: 'Saíram dois itens',
+        text: '"Modo Pregação" e "Minha vida ministerial" não aparecem mais no menu nem nos atalhos da tela inicial, e o botão de pregação saiu do alto da Bíblia. Para pregar uma mensagem com a Bíblia ao lado, abra a mensagem e toque em "Modo Pregação": esse caminho continua igual.',
+      },
+    ],
+  },
+  {
     id: '2026-12-12-palavras-simples',
     title: 'IA com palavras simples',
     items: [
