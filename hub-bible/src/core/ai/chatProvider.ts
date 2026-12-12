@@ -9,6 +9,7 @@
 import type { AiProvider, AiRequest, AiResponse, AiSegment, AiTaskKind } from './provider';
 import { AI_DISCLAIMER, validateReferences } from './provider';
 import { loadAiConfig, saveGroqModels, type AiProviderId } from './config';
+import { activeSwaps, simplifyWords, vocabularyRule } from './plainWords';
 import { loadAvailableTranslations, getChapter } from '../bible/repository';
 import { parseReference } from '../bible/reference';
 import { bookName } from '../bible/canon';
@@ -666,7 +667,11 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
       const model = config.model || PROVIDER_DEFAULTS[providerId];
       const tokens = maxTokensForTask(request.task);
 
-      const raw = await callApi(config.apiKey, model, SYSTEM_PROMPT, [{ role: 'user', content: userPrompt }], tokens);
+      const swaps = activeSwaps();
+      const raw = simplifyWords(
+        await callApi(config.apiKey, model, `${SYSTEM_PROMPT}\n${vocabularyRule(swaps)}`, [{ role: 'user', content: userPrompt }], tokens),
+        swaps,
+      );
       const suggestedRefs = extractReferences(raw);
       const validRefs = await validateReferences(request.translation, suggestedRefs);
 
@@ -696,7 +701,10 @@ export async function chatComplete(system: string, turns: ChatTurn[], maxTokens:
     throw new Error('Configure a chave de API nas Configurações.');
   }
   const model = config.model || PROVIDER_DEFAULTS[config.provider];
-  return getApiCaller(config.provider)(config.apiKey, model, system, turns, maxTokens);
+  // vale para todo pedido do assistente (conversa, documentos, mensagens em HTML)
+  const swaps = activeSwaps();
+  const raw = await getApiCaller(config.provider)(config.apiKey, model, `${system}\n${vocabularyRule(swaps)}`, turns, maxTokens);
+  return simplifyWords(raw, swaps);
 }
 
 /**

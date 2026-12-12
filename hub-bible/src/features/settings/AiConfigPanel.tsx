@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { SelectInput, TextInput } from '../../components/ui';
+import { SelectInput, TextArea, TextInput } from '../../components/ui';
 import { useToast } from '../../components/Toast';
 import {
   loadAiSettings,
@@ -14,6 +14,7 @@ import {
 } from '../../core/ai/config';
 import { registerAiProvider } from '../../core/ai/provider';
 import { createProvider, fetchGroqModels, testAiKey } from '../../core/ai/chatProvider';
+import { loadCustomWordsText, saveCustomWordsText } from '../../core/ai/plainWords';
 
 const NAMES: Record<ProviderKey, string> = {
   openai: 'ChatGPT (OpenAI)',
@@ -41,6 +42,7 @@ const hasKey = (s: AiSettings, id: ProviderKey) => (s.keys[id] ?? '').trim().len
 export function AiConfigPanel() {
   const [settings, setSettings] = useState<AiSettings>(loadAiSettings);
   const [testing, setTesting] = useState<ProviderKey | null>(null);
+  const [words, setWords] = useState(loadCustomWordsText);
   const { notify } = useToast();
 
   const save = useCallback((next: AiSettings) => {
@@ -142,6 +144,26 @@ export function AiConfigPanel() {
           </section>
         );
       })}
+
+      <section className="card stack" aria-label="Palavras que a IA não deve usar">
+        <strong>Palavras que a IA não deve usar</strong>
+        <p className="small dim" style={{ margin: 0 }}>
+          A IA já evita mais de 30 palavras rebuscadas (como “nevrálgico”, “arquitetônico”
+          e “solidariedade representativa”) e troca por uma comum se alguma escapar.
+          Acrescente aqui as que aparecerem: uma por linha. Para escolher a troca,
+          escreva “palavra = troca”.
+        </p>
+        <TextArea
+          label="Suas palavras"
+          value={words}
+          onChange={(v) => {
+            setWords(v);
+            saveCustomWordsText(v);
+          }}
+          rows={4}
+          placeholder={'paradigma = modelo\nmagnânimo = generoso\nexegético'}
+        />
+      </section>
 
       <div className="card" style={{ background: 'var(--bg-2)', padding: 'var(--sp-3)', borderLeft: '3px solid var(--accent)' }}>
         <p className="small" style={{ margin: 0, lineHeight: 1.6 }}>
