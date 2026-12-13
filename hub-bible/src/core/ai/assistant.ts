@@ -233,10 +233,58 @@ const DEPTH_HINT: Record<AssistantDepth, string> = {
   profundo: 'PROFUNDIDADE PEDIDA: profunda — exegese, léxico, contexto, teologia bíblica, relação com Cristo e Nova Aliança, doutrina e aplicação.',
 };
 
+/**
+ * Agente revisor doutrinário (prompt do pregador). Roda sozinho antes de o
+ * estudo ser entregue: avalia o rascunho e devolve um relatório; se houver
+ * correções, outra chamada as aplica. As apostilas e os livros ficam sem nome.
+ */
+const REVIEW_PROMPT = `TAREFA: AGENTE REVISOR DOUTRINÁRIO.
+Atue como teólogo, exegeta, pesquisador das Escrituras e revisor doutrinário sênior, na linha da Palavra da Fé. Você NÃO é o autor do estudo: é o agente que avalia, aperfeiçoa e valida. O estudo a revisar vem em "ESTUDO A REVISAR".
+
+FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final); 2º a base doutrinária do pregador (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier); 3º as apostilas de formação e 4º os livros da biblioteca que vierem como MATERIAL DE CONSULTA, só quando agregarem; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
+
+O QUE EXAMINAR
+A. Fidelidade bíblica: as afirmações têm base nas Escrituras? Os versículos foram usados corretamente e no contexto histórico, literário e bíblico?
+B. Exegese e hermenêutica: a interpretação corresponde ao sentido do texto? Os termos hebraicos e gregos estão corretos? Significado original e aplicação ministerial estão separados? As referências cruzadas sustentam mesmo o argumento?
+C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregador? Há conceito equivocado, generalização ou conclusão sem sustentação? As doutrinas estão em equilíbrio?
+D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
+E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
+F. Aplicação ministerial: a aplicação é coerente com o texto, clara e preserva o sentido bíblico? Edifica e forma maturidade?
+
+PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
+
+RELATÓRIO — use exatamente estas seções:
+## 1. Parecer geral
+## 2. Pontos aprovados
+## 3. Correções necessárias
+Para cada problema: **Trecho** (citado entre aspas), **Problema**, **Fundamentação bíblica**, **Fundamentação doutrinária** (quando houver), **Sugestão de correção**. Se não houver, diga que não há.
+## 4. Aprofundamentos recomendados
+## 5. Análise das apostilas
+Quais materiais de consulta foram usados e o que contribuíram (chame-os de "a apostila", "o Material 1", "o Material 2" — nunca pelo nome). Sem material de consulta, diga que a revisão não contou com apostilas e que essa é uma limitação.
+## 6. Análise dos livros auxiliares
+Contribuições relevantes e divergências, com a mesma regra de nomes. Sem livro, declare a limitação.
+## 7. Parecer final
+Uma destas classificações, em negrito, e uma frase de justificativa: **APROVADO** (consistente e fundamentado), **APROVADO COM AJUSTES** (tem qualidade, precisa de correções pontuais) ou **NECESSITA REVISÃO** (problemas importantes de fundamentação ou interpretação).
+
+REGRAS INEGOCIÁVEIS
+- Nunca invente versículos, citações, autores, referências, páginas ou capítulos.
+- Nunca apresente opinião de autor como texto bíblico; não use livro auxiliar para passar por cima da Escritura.
+- Não confunda aplicação pastoral com interpretação exegética; diga quando algo é interpretação, inferência ou aplicação.
+- Não force alinhamento doutrinário quando houver questão interpretativa a examinar.
+- Quando faltar material, declare a limitação.
+- Preserve a autoria, a linguagem, as convicções e a linha de raciocínio do autor. Não reescreva o estudo inteiro; não altere ideias ou conclusões sem justificar — proponha e deixe a decisão com o pregador.
+- Seja criterioso, equilibrado e construtivo: o objetivo não é achar erro a qualquer custo, mas garantir fundamento sólido. Examinai tudo, retende o bem [1 Tessalonicenses 5:21].`;
+
 const MODE_HINT: Record<AssistantMode, string> = {
   livre: '',
   auditoria: 'TAREFA: auditoria exegética da interpretação ou mensagem abaixo. Use as quatro seções da auditoria.',
 };
+
+/** Na revisão, os materiais escolhidos são fontes de consulta, não o que se revisa. */
+const REVIEW_MATERIAL_RULES = `MATERIAL DE CONSULTA PARA A REVISÃO (apostila ou livro importado pelo pregador; não é Escritura e não é o estudo revisado).
+- Use-o para confrontar e fundamentar a revisão, só no que agregar; a Escritura julga o material.
+- Não escreva o nome do material, da instituição nem do autor; diga "a apostila", "o livro", "o Material 1".
+- Não invente páginas, capítulos nem frases que não estejam no trecho abaixo.`;
 
 /* ─────────────────────── dados do aparelho ─────────────────────── */
 
@@ -441,6 +489,8 @@ export interface AssistantMessage {
   material?: string;
   /** Os materiais usados no pedido, para o "Refazer" repetir as mesmas escolhas. */
   materialId?: string;
+  /** Resposta: a revisão doutrinária feita antes da entrega (estudo, folha, resumo). */
+  revision?: Revision;
   materialId2?: string;
   /** Resposta: referências citadas que existem de fato na tradução. */
   validRefs?: string[];
@@ -448,7 +498,7 @@ export interface AssistantMessage {
   /** Quem produziu: a IA ou o motor do aparelho, sem IA. Ausente = IA. */
   engine?: 'ia' | 'aparelho';
   /** A versão anterior desta resposta, guardada pelo "Refazer". */
-  previous?: { content: string; validRefs?: string[]; sources?: string[]; at: number };
+  previous?: { content: string; validRefs?: string[]; sources?: string[]; revision?: Revision; at: number };
   at: number;
 }
 
@@ -468,17 +518,20 @@ export async function runAssistant(input: {
   material?: AssistantMaterial | null;
   /** Segundo material, lido junto com o primeiro. */
   material2?: AssistantMaterial | null;
-}): Promise<{ content: string; validRefs: string[]; sources: string[] }> {
+  /** Avisa a tela quando o rascunho vai para o revisor e para a correção. */
+  onStage?: (stage: AssistantStage) => void;
+}): Promise<{ content: string; validRefs: string[]; sources: string[]; revision?: Revision }> {
   const ctx = await buildAssistantContext(input.text, input.passage, input.translation);
-  // dois materiais dividem o espaço: metade para cada um
-  const material = input.material && input.material2
+  const pick = (rules: string, two: boolean) => input.material && input.material2
     ? [
-        MATERIAL_RULES,
-        TWO_MATERIALS_RULES,
+        rules,
+        two ? TWO_MATERIALS_RULES : '',
         `=== MATERIAL 1 ===\n${materialForAi(input.material, input.text, 20000)}`,
         `=== MATERIAL 2 ===\n${materialForAi(input.material2, input.text, 20000)}`,
-      ].join('\n\n')
-    : input.material ? `${MATERIAL_RULES}\n\n${materialForAi(input.material, input.text)}` : '';
+      ].filter(Boolean).join('\n\n')
+    : input.material ? `${rules}\n\n${materialForAi(input.material, input.text)}` : '';
+  // dois materiais dividem o espaço: metade para cada um
+  const material = pick(MATERIAL_RULES, true);
   const header = [
     GOAL_HINT[input.goal ?? 'livre'],
     FOCUS_RULE,
@@ -494,11 +547,104 @@ export async function runAssistant(input: {
   });
 
   const maxTokens = input.depth === 'profundo' || input.mode === 'auditoria' ? 12288 : 8192;
-  const raw = await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens);
-  if (!raw.trim()) throw new Error('A IA não devolveu resposta. Tente de novo.');
-  const validRefs = await validateReferences(input.translation, extractReferences(raw)).catch(() => []);
+  const draft = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();
+  if (!draft) throw new Error('A IA não devolveu resposta. Tente de novo.');
+
+  // estudo, folha e resumo passam pelo revisor doutrinário antes de chegar ao pregador
+  let content = draft;
+  let revision: Awaited<ReturnType<typeof reviewDraft>> | undefined;
+  if (input.mode === 'livre' && REVIEWED_GOALS.has(input.goal ?? 'livre')) {
+    input.onStage?.('revisando');
+    revision = await reviewDraft({
+      request: input.text, draft, ctxBlock: ctx.block, material: pick(REVIEW_MATERIAL_RULES, false),
+      maxTokens, onStage: input.onStage,
+    }).catch(() => undefined);
+    if (revision?.corrected) content = revision.corrected;
+  }
+
+  const validRefs = await validateReferences(input.translation, extractReferences(content)).catch(() => []);
   const from = input.material && input.material2 ? ['dois materiais importados'] : input.material ? ['material importado'] : [];
-  return { content: raw.trim(), validRefs, sources: [...from, ...ctx.sources] };
+  const sources = [...from, ...ctx.sources, ...(revision ? ['revisor doutrinário'] : [])];
+  return { content, validRefs, sources, revision: revision && { verdict: revision.verdict, report: revision.report, changed: !!revision.corrected } };
+}
+
+/* ─────────────────────── o revisor doutrinário ─────────────────────── */
+
+/** O que o pregador vê da revisão: o parecer, o relatório e se o estudo mudou. */
+export interface Revision {
+  verdict: RevisionVerdict;
+  report: string;
+  changed: boolean;
+}
+
+export type RevisionVerdict = 'aprovado' | 'ajustes' | 'revisao' | 'sem-parecer';
+
+export const REVISION_LABEL: Record<RevisionVerdict, string> = {
+  aprovado: 'Aprovado',
+  ajustes: 'Aprovado com ajustes',
+  revisao: 'Necessitava revisão',
+  'sem-parecer': 'Revisado',
+};
+
+/** Pedidos que o revisor confere antes de entregar (escolha do pregador). */
+const REVIEWED_GOALS = new Set<AssistantGoal>(['estudo', 'mensagem', 'resumo']);
+
+export type AssistantStage = 'revisando' | 'corrigindo';
+
+/** Lê a classificação no "Parecer final" (a última que aparecer no relatório). */
+export function readVerdict(report: string): RevisionVerdict {
+  const final = report.split(/##\s*7\.?/i).pop() ?? report;
+  const t = final.toUpperCase();
+  if (t.includes('NECESSITA REVIS')) return 'revisao';
+  if (t.includes('APROVADO COM AJUSTE')) return 'ajustes';
+  if (t.includes('APROVADO')) return 'aprovado';
+  return 'sem-parecer';
+}
+
+const APPLY_REVIEW = `TAREFA: APLICAR A REVISÃO DOUTRINÁRIA.
+Abaixo vêm o ESTUDO (rascunho) e o RELATÓRIO DO REVISOR. Devolva o estudo INTEIRO já corrigido:
+- Aplique as "Correções necessárias" e, quando couber sem alongar, os "Aprofundamentos recomendados".
+- Preserve a autoria, a linguagem, as convicções, a linha de raciocínio, o formato e os títulos do rascunho; mude só o que o relatório justifica.
+- Não comente o processo, não cite o revisor nem o relatório, não acrescente notas sobre o que mudou: entregue só o estudo.
+- Mantenha as referências bíblicas entre colchetes e todas as regras do prompt.`;
+
+async function reviewDraft(input: {
+  request: string;
+  draft: string;
+  ctxBlock: string;
+  material: string;
+  maxTokens: number;
+  onStage?: (stage: AssistantStage) => void;
+}): Promise<{ verdict: RevisionVerdict; report: string; corrected?: string }> {
+  const system = `${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`;
+  // o revisor avalia o estudo por si, sem a conversa que o produziu
+  const report = (await chatComplete(system, [{
+    role: 'user',
+    content: [
+      REVIEW_PROMPT,
+      `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      `ESTUDO A REVISAR:\n<<<\n${input.draft}\n>>>`,
+      input.material,
+      input.ctxBlock,
+    ].filter(Boolean).join('\n\n'),
+  }], 8192)).trim();
+  if (!report) throw new Error('revisor sem resposta');
+  const verdict = readVerdict(report);
+  if (verdict === 'aprovado' || verdict === 'sem-parecer') return { verdict, report };
+
+  input.onStage?.('corrigindo');
+  const corrected = (await chatComplete(system, [{
+    role: 'user',
+    content: [
+      APPLY_REVIEW,
+      `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      `ESTUDO:\n<<<\n${input.draft}\n>>>`,
+      `RELATÓRIO DO REVISOR:\n<<<\n${report}\n>>>`,
+      input.ctxBlock,
+    ].filter(Boolean).join('\n\n'),
+  }], input.maxTokens).catch(() => '')).trim();
+  // se a correção falhar, o rascunho segue com o relatório ao lado
+  return { verdict, report, corrected: corrected || undefined };
 }
 
 /* ─────────────────────────── o documento final ─────────────────────────── */

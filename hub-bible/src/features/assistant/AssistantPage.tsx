@@ -11,8 +11,10 @@ import { READER_FONT_OPTIONS, useSettings, type ReaderFont } from '../../core/se
 import { AI_DISCLAIMER, isAiEnabled } from '../../core/ai/provider';
 import {
   draftDocumentText,
+  REVISION_LABEL,
   runAssistant,
   type AssistantDepth,
+  type AssistantStage,
   type AssistantMessage,
   type AssistantMode,
 } from '../../core/ai/assistant';
@@ -110,6 +112,8 @@ export default function AssistantPage() {
   const [lexicon, setLexicon] = useState<string | null>(null);
   // refazendo a última resposta: o aviso de espera fala disso
   const [redoing, setRedoing] = useState(false);
+  // a resposta passa pelo revisor doutrinário: o aviso de espera diz em que etapa está
+  const [stage, setStage] = useState<AssistantStage | null>(null);
   const [view, setView] = useState<'conversa' | 'documento'>('conversa');
   const goal: AssistantGoal = conv.goal ?? 'livre';
   const saveTimer = useRef<number | undefined>(undefined);
@@ -191,13 +195,14 @@ export default function AssistantPage() {
       const material2 = selectedMaterial2 ? await getMaterial(selectedMaterial2.id) : null;
       if (selectedMaterial2 && !material2) throw new Error('O segundo material não está mais no aparelho.');
       const answer = engine === 'ia'
-        ? await runAssistant({ text: request, mode, depth, passage, translation, history: conv.messages, goal, material, material2 })
+        ? await runAssistant({ text: request, mode, depth, passage, translation, history: conv.messages, goal, material, material2, onStage: setStage })
         : await buildStudyWithoutAi({ text: request, mode, depth, passage, translation, goal, material, material2 });
       const done: AssistantConversation = {
         ...pending,
         title: conv.title || conversationTitle(request),
         messages: [...pending.messages, {
           role: 'assistant', content: answer.content, validRefs: answer.validRefs, sources: answer.sources, engine, at: Date.now(),
+          revision: 'revision' in answer ? (answer.revision as AssistantMessage['revision']) : undefined,
         }],
       };
       setConv(done);
@@ -210,6 +215,7 @@ export default function AssistantPage() {
       setError(err instanceof Error ? err.message : engine === 'ia' ? 'Não foi possível falar com a IA.' : 'Não foi possível montar o estudo.');
     } finally {
       setLoading(false);
+      setStage(null);
     }
   };
 
@@ -244,12 +250,14 @@ export default function AssistantPage() {
         goal,
         material,
         material2,
+        onStage: setStage,
       });
       const done: AssistantConversation = {
         ...conv,
         messages: [...conv.messages.slice(0, last), {
           role: 'assistant', content: fresh.content, validRefs: fresh.validRefs, sources: fresh.sources, engine: 'ia', at: Date.now(),
-          previous: { content: answer.content, validRefs: answer.validRefs, sources: answer.sources, at: answer.at },
+          revision: fresh.revision,
+          previous: { content: answer.content, validRefs: answer.validRefs, sources: answer.sources, revision: answer.revision, at: answer.at },
         }],
       };
       setConv(done);
@@ -262,6 +270,7 @@ export default function AssistantPage() {
     } finally {
       setLoading(false);
       setRedoing(false);
+      setStage(null);
     }
   };
 
@@ -274,8 +283,8 @@ export default function AssistantPage() {
       ...conv,
       messages: [...conv.messages.slice(0, last), {
         ...m,
-        content: m.previous.content, validRefs: m.previous.validRefs, sources: m.previous.sources, at: m.previous.at,
-        previous: { content: m.content, validRefs: m.validRefs, sources: m.sources, at: m.at },
+        content: m.previous.content, validRefs: m.previous.validRefs, sources: m.previous.sources, revision: m.previous.revision, at: m.previous.at,
+        previous: { content: m.content, validRefs: m.validRefs, sources: m.sources, revision: m.revision, at: m.at },
       }],
     };
     setConv(done);
@@ -779,6 +788,15 @@ export default function AssistantPage() {
                   )}
                 </div>
                 <Markdown text={m.content} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
+                {m.revision && (
+                  <details className="assistant-revision">
+                    <summary className="small">
+                      Revisão doutrinária: <strong>{REVISION_LABEL[m.revision.verdict]}</strong>
+                      {m.revision.changed ? ' — o estudo acima já vem com as correções' : ''}. Ver o parecer
+                    </summary>
+                    <Markdown text={m.revision.report} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
+                  </details>
+                )}
                 <div className="row row-wrap assistant-msg-actions">
                   <button className="btn btn-ghost btn-sm" onClick={() => copyAnswer(m)}>
                     <Icon name="copy" size={16} />
@@ -810,7 +828,11 @@ export default function AssistantPage() {
           {loading && (
             <div className="assistant-msg ai row" style={{ gap: 'var(--sp-2)' }}>
               <span className="spinner" />
-              <span className="small dim">{redoing ? 'Refazendo com a IA… a resposta atual continua acima até a nova chegar.' : engine === 'ia' ? 'Estudando o texto…' : 'Montando com os dados do aparelho…'}</span>
+              <span className="small dim">{stage === 'revisando'
+                ? 'O revisor doutrinário está conferindo o estudo antes de entregar…'
+                : stage === 'corrigindo'
+                  ? 'Aplicando as correções do revisor…'
+                  : redoing ? 'Refazendo com a IA… a resposta atual continua acima até a nova chegar.' : engine === 'ia' ? 'Estudando o texto…' : 'Montando com os dados do aparelho…'}</span>
             </div>
           )}
           {conv.messages.some((m) => m.role === 'assistant' && m.engine !== 'aparelho') && (

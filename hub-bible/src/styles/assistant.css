@@ -345,3 +345,17 @@
   top: 0;
   max-height: 100vh;
 }
+
+/* parecer do revisor doutrinário, recolhido embaixo do estudo */
+.assistant-revision {
+  margin-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-2);
+}
+.assistant-revision summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: var(--sp-2) 0;
+  line-height: 1.5;
+  color: var(--text-3);
+}

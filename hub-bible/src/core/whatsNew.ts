@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-revisor-doutrinario',
+    title: 'Revisor doutrinário antes da entrega',
+    items: [
+      {
+        title: 'Todo estudo passa pelo revisor',
+        text: 'No Assistente bíblico com IA, quando você constrói um Estudo, uma Folha de apoio ou um Resumo, a resposta passa sozinha por um revisor doutrinário antes de aparecer. Ele confere a fidelidade bíblica, a exegese, a coerência com a sua base doutrinária e a aplicação. Se achar algo, a IA corrige e só então entrega. Demora um pouco mais.',
+      },
+      {
+        title: 'O parecer fica à mão',
+        text: 'Embaixo do estudo aparece "Revisão doutrinária", com o parecer (Aprovado, Aprovado com ajustes ou Necessitava revisão). Toque para ver o relatório completo: pontos aprovados, correções feitas e aprofundamentos sugeridos. Dúvidas rápidas no "Pedido livre" continuam saindo direto.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-base-primeiro',
     title: 'Ordem de consulta: Bíblia, base doutrinária, depois o resto',
     items: [
