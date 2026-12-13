@@ -249,10 +249,12 @@ export default function GuidesPage() {
         lead="Roteiros de estudo temático — cada guia percorre os conceitos-chave de um assunto, com textos bíblicos e verbetes do dicionário teológico."
       />
 
+      {/* Sem `accept`: no Android o arquivo recebido por aplicativo de conversa
+          costuma vir sem o tipo "JSON" e ficava apagado no seletor. A
+          validação abaixo já recusa o que não for base doutrinária. */}
       <input
         ref={fileInput}
         type="file"
-        accept="application/json,.json"
         className="sr-only"
         onChange={(e) => void onFile(e.target.files?.[0])}
       />

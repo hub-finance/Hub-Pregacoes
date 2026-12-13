@@ -105,7 +105,8 @@ export interface PackImport {
 export async function importDoctrinalPack(file: File): Promise<PackImport> {
   let raw: unknown;
   try {
-    raw = JSON.parse(await file.text());
+    // Alguns aparelhos gravam o arquivo com a marca BOM no início, que o JSON.parse recusa.
+    raw = JSON.parse((await file.text()).replace(/^\uFEFF/, '').trim());
   } catch {
     throw new Error('Não foi possível ler o arquivo. Ele precisa ser o .json da base doutrinária.');
   }
