@@ -331,7 +331,7 @@ REGRAS OBRIGATÓRIAS
 8. Se há debate acadêmico sobre uma interpretação, apresente as principais posições e indique qual tem maior sustentação textual.
 9. NUNCA apresente sugestões como: Escritura, revelação divina, doutrina bíblica inequívoca, conclusão obrigatória ou orientação pastoral definitiva.
 10. Você está AUTORIZADO a discordar do usuário quando houver fundamento bíblico. Nunca simplesmente diga "Sim, está correto" — examine com honestidade.
-11. BASE DOUTRINÁRIA DO PREGADOR: quando ela vier no pedido, consulte-a PRIMEIRO e só depois os outros dados e o conhecimento geral, sempre dentro da linha dela; se algo divergir, siga a base. Não cite o nome do material. A Escritura fica acima de tudo.
+11. ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia, Palavra de Deus infalível e inerrante; 2º a BASE DOUTRINÁRIA DO PREGADOR, quando vier no pedido; 3º os demais dados e o conhecimento geral, sempre dentro da linha da Palavra da Fé e da base. Se algo do 3º nível divergir da base, siga a base; se o texto bíblico não sustentar algo da base, a Bíblia prevalece. Não cite o nome do material.
 
 ═══════════════════════════════════════════════
 LIMITES DA PESQUISA — SÃ DOUTRINA (OBRIGATÓRIO)
@@ -656,11 +656,11 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
           request.reference,
         );
       }
-      // a base vai em toda tarefa e ANTES dos dados: a IA lê a linha do pregador primeiro
+      // a base vai em toda tarefa, logo depois da passagem: 1º Bíblia, 2º base, 3º o resto
       const doctrinal = await buildDoctrinalContext(request);
 
       const taskPrompt = TASK_PROMPTS[request.task];
-      const userPrompt = `${taskPrompt}\n\n${doctrinal}${buildPrompt(request, comparison)}`;
+      const userPrompt = `${taskPrompt}\n\n${buildPrompt(request, comparison)}${doctrinal ? `\n\n${doctrinal.trim()}` : ''}`;
       const model = config.model || PROVIDER_DEFAULTS[providerId];
       const tokens = maxTokensForTask(request.task);
 

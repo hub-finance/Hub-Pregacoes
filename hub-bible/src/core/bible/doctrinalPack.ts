@@ -276,11 +276,16 @@ export function buildPackIndex(pack: DoctrinalPack, matches: GuideMatch[] = []):
   return text.length > MAX_INDEX_CHARS ? `${text.slice(0, MAX_INDEX_CHARS)}…` : text;
 }
 
-/** Instrução comum: a base primeiro, o resto dentro da linha dela. */
+/**
+ * Ordem de consulta definida pelo pregador: 1º a Bíblia (Palavra infalível e
+ * inerrante), 2º a base doutrinária dele, 3º o restante, sempre dentro da
+ * linha da Palavra da Fé.
+ */
 export const DOCTRINAL_ORDER =
-  'ORDEM DE CONSULTA: 1º esta base doutrinária; 2º os demais dados do aparelho; 3º o conhecimento geral. ' +
-  'Tudo o que vier depois da base precisa caber na linha dela; se algo divergir, siga a base e, se valer a pena, ' +
-  'mencione a outra leitura como divergência. A Escritura fica acima de tudo: se o texto não sustentar algo da base, diga com respeito.';
+  'ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia — a Palavra de Deus, infalível e inerrante, autoridade final; ' +
+  '2º esta base doutrinária; 3º os demais dados do aparelho e o conhecimento geral, sempre dentro da linha da Palavra da Fé ' +
+  'e desta base. Se uma fonte do 3º nível divergir da base, siga a base. Se o texto bíblico não sustentar algo da base, ' +
+  'a Bíblia prevalece: diga isso com respeito e mostre o texto.';
 
 /** Monta a seção da base para a IA: guias que batem com o pedido + índice dos outros. */
 export function buildDoctrinalSection(pack: DoctrinalPack, matches: GuideMatch[]): string {

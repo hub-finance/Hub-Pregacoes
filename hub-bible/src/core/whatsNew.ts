@@ -26,11 +26,11 @@ export interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     id: '2026-12-13-base-primeiro',
-    title: 'A IA consulta sua base doutrinária primeiro',
+    title: 'Ordem de consulta: Bíblia, base doutrinária, depois o resto',
     items: [
       {
-        title: 'Sua linha vem antes de tudo',
-        text: 'No assistente e nas análises da Bíblia, a IA recebe primeiro a sua base doutrinária (Guias Doutrinários) e só depois os outros dados e o conhecimento geral, sempre dentro da linha da base. Quando nenhum guia trata do assunto, ela recebe a lista dos seus guias para responder no mesmo espírito. A Escritura continua acima de tudo.',
+        title: 'Sua base logo depois da Bíblia',
+        text: 'A IA e o estudo sem IA seguem a sua ordem: 1º a Bíblia, Palavra infalível e inerrante; 2º a sua base doutrinária (Guias Doutrinários); 3º o resto (dicionário, léxico, comentários, conhecimento geral), sempre dentro da linha da Palavra da Fé. No estudo sem IA, a seção "Na sua linha doutrinária" vem logo depois do texto. Quando nenhum guia trata do assunto, a IA recebe a lista dos seus guias para responder no mesmo espírito.',
       },
     ],
   },
