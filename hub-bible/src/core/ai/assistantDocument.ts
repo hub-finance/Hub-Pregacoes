@@ -9,6 +9,7 @@
  */
 
 import { db, now, uid } from '../db/db';
+import type { Revision } from './assistant';
 import { escapeHtml } from '../backup';
 import type { ExportCategory, ExportFormat, ExportLayout, SermonBlock, StudySection } from '../db/types';
 import { newBlock } from '../data/sermonContent';
@@ -82,6 +83,8 @@ export interface AssistantDocument {
   includeVerses: boolean;
   /** Feito sem IA: as respostas juntas, para o pregador costurar. */
   manual?: boolean;
+  /** Parecer do revisor doutrinário sobre o texto que a IA redigiu ou ajustou. */
+  revision?: Revision;
   updatedAt: number;
 }
 

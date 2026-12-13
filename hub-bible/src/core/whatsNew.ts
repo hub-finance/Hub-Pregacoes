@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-revisor-documento',
+    title: 'Revisor doutrinário também no documento',
+    items: [
+      {
+        title: 'O documento final é conferido',
+        text: 'No Assistente bíblico, no Documento, quando a IA redige o texto ("Redigir com a IA" ou "Redigir de novo") ou faz um ajuste que você pediu, o revisor doutrinário confere o texto e a IA aplica as correções antes de mostrar. Embaixo aparece "Revisão doutrinária do documento", com o parecer. "Desfazer" volta o texto anterior.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-revisor-doutrinario',
     title: 'Revisor doutrinário antes da entrega',
     items: [
