@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-conferencia-sem-ia',
+    title: 'Conferência automática no estudo sem IA',
+    items: [
+      {
+        title: 'Uma checagem no fim do estudo',
+        text: 'No Assistente bíblico sem IA, todo estudo termina com "Conferência automática": quantas referências foram conferidas na sua Bíblia, quais guias da sua base doutrinária entraram e um aviso se aparecer algum termo que você vetou (cura interior, maldição hereditária, pecador salvo pela graça, Espírito que entra e sai, regressão), com a resposta da Escritura. Embaixo vem um roteiro curto para você mesmo revisar. Não substitui o revisor doutrinário, que precisa da IA.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-revisor-documento',
     title: 'Revisor doutrinário também no documento',
     items: [
