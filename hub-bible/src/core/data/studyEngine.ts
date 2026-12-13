@@ -503,7 +503,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
   const p = await getDoctrinalPack().catch(() => null);
   if (p) {
     const refs = [...(anchor ? [anchor] : []), ...texts];
-    for (const m of findGuidesForRequest(p, refs, input.text, 2, 2)) {
+    for (const m of findGuidesForRequest(p, refs, input.text, 3, 3)) {
       for (const s of m.steps) {
         // passo de outro assunto, achado só pela passagem: fica só o nome
         if (focused && !themeStem(`${m.guide.titulo} ${s.conceito} ${s.resumo}`)) {
@@ -664,14 +664,16 @@ const relatedLine = (g: Gathered) =>
 async function studyText(g: Gathered, input: EngineInput): Promise<string> {
   const t = input.translation;
   const anchor = g.main?.verse ? g.main : g.keyTexts.find((r) => r.verse);
+  // ordem do pregador: 1º a Bíblia, 2º a base dele, 3º o resto (contexto,
+  // original, dicionário, comentários) dentro da linha da Palavra da Fé
   const blocks: Array<[string, string]> = [
     ['O texto', await quotesByTestament(t, g.keyTexts)],
+    ['Na sua linha doutrinária', packSection(g)],
     ['Contexto', [
       anchor ? await immediateContext(t, anchor) : '',
       g.cross.length ? `Referências cruzadas: ${g.cross.map((r) => `[${formatReference(r)}]`).join(', ')}.` : '',
     ].filter(Boolean).join('\n\n')],
     ['Língua original', [originalSection(g), familySection(g)].filter(Boolean).join('\n\n')],
-    ['Na sua linha doutrinária', packSection(g)],
     ['O que o dicionário diz', dictionarySection(g)],
     ['Comentários', commentsSection(g)],
     ['Cristo e a Nova Aliança', typologySection(g)],
@@ -750,8 +752,9 @@ async function summaryText(g: Gathered, input: EngineInput): Promise<string> {
   const t = input.translation;
   const first = g.entries[0];
   const parts = [
-    section('Em poucas palavras', first ? first.definicao : ''),
+    // com base importada, ela abre o resumo; o dicionário vem depois
     section('Na sua linha doutrinária', g.pack.slice(0, 3).map((p) => `- **${p.conceito}:** ${p.resumo}`).join('\n')),
+    section('Em poucas palavras', first ? first.definicao : ''),
     section('Textos-chave', await quotes(t, balance(g.keyTexts, 4))),
     section('No original', originalSection({ ...g, lexicon: g.lexicon.slice(0, 2) })),
     section('Distinção', first?.distincao ?? ''),

@@ -24,7 +24,7 @@ import {
   type TheologicalEntry,
   type TypologyPair,
 } from '../bible/reference-data';
-import { buildDoctrinalBlock, findGuidesForRequest, getDoctrinalPack } from '../bible/doctrinalPack';
+import { buildDoctrinalSection, findGuidesForRequest, getDoctrinalPack } from '../bible/doctrinalPack';
 import { GOAL_HINT, GOAL_LABEL, documentGoal, type AssistantGoal } from './assistantDocument';
 import { materialForAi, type AssistantMaterial } from '../data/assistantMaterials';
 
@@ -207,10 +207,13 @@ COMO ESTA ABA FUNCIONA (regras do aplicativo)
    Use-os como fonte principal e prefira-os à memória. O léxico embutido está em
    inglês: traduza e explique em português. A base doutrinária é material pessoal
    de estudo, não Escritura: use o entendimento dela sem citar o nome do material.
-   Ela é a linha doutrinária do pregador: quando estiver no bloco, interprete
-   dentro dela e use o vocabulário dela; havendo mais de um guia, o que vem
-   primeiro tem prioridade. A Escritura continua acima: se o texto bíblico não
-   sustentar algo da base, diga isso com respeito e mostre o texto.
+   Ela é a linha doutrinária do pregador. ORDEM DE CONSULTA (dele): 1º a Bíblia,
+   Palavra de Deus infalível e inerrante; 2º a base doutrinária; 3º os outros
+   dados do aparelho e o conhecimento geral, sempre dentro da linha da Palavra
+   da Fé e da base. Interprete dentro da base e use o vocabulário dela; havendo
+   mais de um guia, o que vem primeiro tem prioridade. Se uma fonte do 3º nível
+   divergir da base, siga a base. Se o texto bíblico não sustentar algo da base,
+   a Bíblia prevalece: diga isso com respeito e mostre o texto.
 2. Não há acesso à internet. Se pedirem "pesquise fontes", investigue a partir do
    texto bíblico, dos dados do aparelho e do conhecimento geral reconhecido, e diga
    que não há consulta a fontes externas; nunca invente obras ou autores.
@@ -326,6 +329,7 @@ export async function buildAssistantContext(
   const sources: string[] = [];
 
   /* 1. texto bíblico: a passagem informada vem primeiro */
+  let hasBible = false;
   const main = passage.trim() ? parseReference(passage) : null;
   const refs = [...(main ? [main] : []), ...findRequestReferences(text)];
   // descarta o que já está dentro de uma passagem anterior (Rm 5:1 dentro de Rm 5:1-2)
@@ -336,6 +340,7 @@ export async function buildAssistantContext(
   const texts = (await Promise.all(unique.map((r) => passageLines(translation, r)))).filter(Boolean);
   if (texts.length) {
     sections.push(`TEXTO BÍBLICO (tradução em uso: ${translation}):\n${texts.join('\n\n')}`);
+    hasBible = true;
     sources.push(`${texts.length} ${texts.length === 1 ? 'passagem' : 'passagens'} da Bíblia`);
   }
 
@@ -402,19 +407,17 @@ export async function buildAssistantContext(
     sources.push(`léxico (${[...seenCodes].join(', ')})`);
   }
 
-  /* 5. base doutrinária importada pelo pregador (fica só no aparelho dele) */
-  // por todas as passagens e pelo tema do pedido, mesmo sem versículo
+  /* 5. base doutrinária importada pelo pregador (fica só no aparelho dele).
+     Ordem do pregador: 1º a Bíblia, 2º a base, 3º o resto na linha da Palavra
+     da Fé — por isso a base entra logo depois do texto bíblico. */
   {
     const pack = await getDoctrinalPack().catch(() => null);
     if (pack) {
-      const block = buildDoctrinalBlock(findGuidesForRequest(pack, unique, text));
-      if (block) {
-        sections.push(
-          'BASE DOUTRINÁRIA DO PREGADOR — é a linha doutrinária dele (material pessoal de estudo; não é Escritura). ' +
-            'Interprete dentro dela; os guias vêm em ordem de prioridade.\n' +
-            block,
-        );
-        sources.push('sua base doutrinária');
+      const matches = findGuidesForRequest(pack, unique, text);
+      const section = buildDoctrinalSection(pack, matches);
+      if (section) {
+        sections.splice(hasBible ? 1 : 0, 0, section);
+        sources.splice(hasBible ? 1 : 0, 0, 'sua base doutrinária');
       }
     }
   }

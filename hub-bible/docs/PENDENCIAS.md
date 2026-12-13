@@ -230,6 +230,13 @@ entregue ao usuário e **não fica no repositório**.
   fundamentos de Hebreus 6). Usuário não tinha base importada. Arquivo fora do
   repositório; o assistente sem IA usa a base em Efésios 1:20, Hebreus 6:1 e
   João 7:38. O livro de Fee não entrou: é método, fica para a Biblioteca.
+- **Terceiro lote (13/12): "Zoe"** (livro escaneado, lido inteiro). Virou
+  uma base de 7 guias, 35 passos e 121 referências, com ids `zoe-*`: vida de
+  Deus; nova criatura; andar na luz; receber e senhorio; reinar em união;
+  resistir ao diabo; dom da justiça. Os testemunhos, os nomes de pregadores e
+  a visão ficaram de fora. O arquivo foi entregue e não fica no repositório; o
+  usuário importou ("7 guias acrescentados"). O seletor recusava o .json no
+  Android, então tiramos o `accept` e passamos a tolerar BOM (PR #161, APK 130).
 - **Próximos livros:** cada um vira um .json com ids próprios (prefixo do
   tema) e é importado com "Acrescentar".
 - **A base influencia o assistente (24/11):** `findGuidesForRequest` (em
