@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-base-qualquer-arquivo',
+    title: 'Base doutrinária: arquivo encontrado no celular',
+    items: [
+      {
+        title: 'O arquivo .json aparece para escolher',
+        text: 'Em Guias Doutrinários, ao tocar em "Acrescentar" ou "Importar", o celular agora mostra todos os arquivos, inclusive o .json recebido por aplicativo de conversa, que antes ficava apagado. Se o arquivo escolhido não for uma base doutrinária, o app avisa e não muda nada.',
+      },
+    ],
+  },
+  {
     id: '2026-12-12-menu-enxuto',
     title: 'Menu mais enxuto',
     items: [
