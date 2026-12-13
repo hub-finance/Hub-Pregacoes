@@ -5,9 +5,10 @@ import type { AssistantDocument, AssistantGoal } from '../ai/assistantDocument';
 /**
  * Conversas do assistente bíblico, guardadas no aparelho.
  *
- * Ficam numa única chave de `settings` (sem mudar o esquema do banco): são
- * poucas e pequenas. Não entram no backup: o que o pregador quer guardar de
- * vez ele salva como anotação, e a anotação vai no backup.
+ * Ficam na tabela `assistantConversations`, sem limite de quantidade (até a
+ * v9 ficavam numa chave de `settings` com teto de 40, e as antigas sumiam).
+ * Não entram no backup: o que o pregador quer guardar de vez ele salva como
+ * anotação, e a anotação vai no backup.
  */
 
 export interface AssistantConversation {
@@ -22,17 +23,8 @@ export interface AssistantConversation {
   updatedAt: number;
 }
 
-const KEY = 'assistant:conversations';
-/** As mais antigas saem quando passa disso. */
-const MAX_CONVERSATIONS = 40;
-
-async function readAll(): Promise<AssistantConversation[]> {
-  const row = await db.settings.get(KEY);
-  return Array.isArray(row?.value) ? (row!.value as AssistantConversation[]) : [];
-}
-
 export async function listConversations(): Promise<AssistantConversation[]> {
-  return (await readAll()).sort((a, b) => b.updatedAt - a.updatedAt);
+  return db.assistantConversations.orderBy('updatedAt').reverse().toArray();
 }
 
 export function newConversation(): AssistantConversation {
@@ -47,13 +39,9 @@ export function conversationTitle(text: string): string {
 }
 
 export async function saveConversation(conv: AssistantConversation): Promise<void> {
-  const all = (await readAll()).filter((c) => c.id !== conv.id);
-  all.push({ ...conv, updatedAt: now() });
-  all.sort((a, b) => b.updatedAt - a.updatedAt);
-  await db.settings.put({ key: KEY, value: all.slice(0, MAX_CONVERSATIONS) });
+  await db.assistantConversations.put({ ...conv, updatedAt: now() });
 }
 
 export async function removeConversation(id: string): Promise<void> {
-  const all = (await readAll()).filter((c) => c.id !== id);
-  await db.settings.put({ key: KEY, value: all });
+  await db.assistantConversations.delete(id);
 }

@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-conversas-sem-limite',
+    title: 'Conversas do assistente sem limite',
+    items: [
+      {
+        title: 'Nenhum estudo some mais',
+        text: 'O Assistente bíblico guardava só as 40 conversas mais recentes, e a mais antiga sumia a cada conversa nova. Agora não há limite: em "Conversas" ficam todas. As que você já tinha passaram para o novo lugar sem perda.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-conferencia-sem-ia',
     title: 'Conferência automática no estudo sem IA',
     items: [
