@@ -13,7 +13,7 @@ import { activeSwaps, simplifyWords, vocabularyRule } from './plainWords';
 import { loadAvailableTranslations, getChapter } from '../bible/repository';
 import { parseReference } from '../bible/reference';
 import { bookName } from '../bible/canon';
-import { buildDoctrinalBlock, findGuidesForPassage, getDoctrinalPack } from '../bible/doctrinalPack';
+import { buildDoctrinalSection, findGuidesForPassage, getDoctrinalPack } from '../bible/doctrinalPack';
 
 /* ──────────────────── comparação multi-tradução ──────────────────── */
 
@@ -54,16 +54,12 @@ async function buildTranslationComparison(
 /* ──────────────────── base doutrinária do pregador ──────────────────── */
 
 async function buildDoctrinalContext(request: AiRequest): Promise<string> {
-  if (!request.reference) return '';
-  const parsed = parseReference(request.reference);
-  if (!parsed) return '';
   const pack = await getDoctrinalPack().catch(() => null);
   if (!pack) return '';
-  const block = buildDoctrinalBlock(
-    findGuidesForPassage(pack, parsed, request.task === 'exegese-capitulo'),
-  );
-  if (!block) return '';
-  return `\n\nBASE DOUTRINÁRIA DO PREGADOR (material pessoal de estudo que ele importou; não é Escritura):\n${block}`;
+  const parsed = request.reference ? parseReference(request.reference) : null;
+  const matches = parsed ? findGuidesForPassage(pack, parsed, request.task === 'exegese-capitulo') : [];
+  const section = buildDoctrinalSection(pack, matches);
+  return section ? `${section}\n\n` : '';
 }
 
 /* ─────────────────────── prompts por tarefa ─────────────────────── */
@@ -335,6 +331,7 @@ REGRAS OBRIGATÓRIAS
 8. Se há debate acadêmico sobre uma interpretação, apresente as principais posições e indique qual tem maior sustentação textual.
 9. NUNCA apresente sugestões como: Escritura, revelação divina, doutrina bíblica inequívoca, conclusão obrigatória ou orientação pastoral definitiva.
 10. Você está AUTORIZADO a discordar do usuário quando houver fundamento bíblico. Nunca simplesmente diga "Sim, está correto" — examine com honestidade.
+11. BASE DOUTRINÁRIA DO PREGADOR: quando ela vier no pedido, consulte-a PRIMEIRO e só depois os outros dados e o conhecimento geral, sempre dentro da linha dela; se algo divergir, siga a base. Não cite o nome do material. A Escritura fica acima de tudo.
 
 ═══════════════════════════════════════════════
 LIMITES DA PESQUISA — SÃ DOUTRINA (OBRIGATÓRIO)
@@ -653,17 +650,17 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
       if (!config.apiKey) throw new Error('Configure a chave de API nas Configurações.');
 
       let comparison = '';
-      let doctrinal = '';
       if ((request.task === 'exegese' || request.task === 'exegese-capitulo') && request.reference) {
         comparison = await buildTranslationComparison(
           request.translation,
           request.reference,
         );
-        doctrinal = await buildDoctrinalContext(request);
       }
+      // a base vai em toda tarefa e ANTES dos dados: a IA lê a linha do pregador primeiro
+      const doctrinal = await buildDoctrinalContext(request);
 
       const taskPrompt = TASK_PROMPTS[request.task];
-      const userPrompt = `${taskPrompt}\n\n${buildPrompt(request, comparison)}${doctrinal}`;
+      const userPrompt = `${taskPrompt}\n\n${doctrinal}${buildPrompt(request, comparison)}`;
       const model = config.model || PROVIDER_DEFAULTS[providerId];
       const tokens = maxTokensForTask(request.task);
 

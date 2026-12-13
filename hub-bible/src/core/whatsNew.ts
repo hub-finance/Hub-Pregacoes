@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-13-base-primeiro',
+    title: 'A IA consulta sua base doutrinária primeiro',
+    items: [
+      {
+        title: 'Sua linha vem antes de tudo',
+        text: 'No assistente e nas análises da Bíblia, a IA recebe primeiro a sua base doutrinária (Guias Doutrinários) e só depois os outros dados e o conhecimento geral, sempre dentro da linha da base. Quando nenhum guia trata do assunto, ela recebe a lista dos seus guias para responder no mesmo espírito. A Escritura continua acima de tudo.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-base-qualquer-arquivo',
     title: 'Base doutrinária: arquivo encontrado no celular',
     items: [

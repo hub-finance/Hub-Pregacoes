@@ -258,6 +258,45 @@ export function findGuidesForRequest(
     .map(({ guide, steps }) => ({ guide, steps }));
 }
 
+/** Limite do índice da base: título e descrição dos guias que não vieram inteiros. */
+const MAX_INDEX_CHARS = 4000;
+
+/**
+ * Índice da base (título e descrição dos guias que não entraram no bloco). Vai
+ * em todo pedido à IA, mesmo quando nenhum guia bate com a passagem: o pregador
+ * quer que a IA conheça a linha inteira antes de buscar qualquer outra coisa.
+ */
+export function buildPackIndex(pack: DoctrinalPack, matches: GuideMatch[] = []): string {
+  const used = new Set(matches.map((m) => m.guide.id));
+  const lines = pack.guias
+    .filter((g) => !used.has(g.id))
+    .map((g) => `- ${g.titulo}${g.descricao ? ` — ${g.descricao}` : ''}`);
+  if (!lines.length) return '';
+  const text = lines.join('\n');
+  return text.length > MAX_INDEX_CHARS ? `${text.slice(0, MAX_INDEX_CHARS)}…` : text;
+}
+
+/** Instrução comum: a base primeiro, o resto dentro da linha dela. */
+export const DOCTRINAL_ORDER =
+  'ORDEM DE CONSULTA: 1º esta base doutrinária; 2º os demais dados do aparelho; 3º o conhecimento geral. ' +
+  'Tudo o que vier depois da base precisa caber na linha dela; se algo divergir, siga a base e, se valer a pena, ' +
+  'mencione a outra leitura como divergência. A Escritura fica acima de tudo: se o texto não sustentar algo da base, diga com respeito.';
+
+/** Monta a seção da base para a IA: guias que batem com o pedido + índice dos outros. */
+export function buildDoctrinalSection(pack: DoctrinalPack, matches: GuideMatch[]): string {
+  const block = buildDoctrinalBlock(matches);
+  const index = buildPackIndex(pack, matches);
+  if (!block && !index) return '';
+  const parts = [
+    'BASE DOUTRINÁRIA DO PREGADOR — a linha doutrinária dele (material pessoal de estudo; não é Escritura; não cite o nome do material).',
+    DOCTRINAL_ORDER,
+  ];
+  if (block) parts.push(`GUIAS LIGADOS A ESTE PEDIDO (em ordem de prioridade):\n${block}`);
+  else parts.push('Nenhum guia trata diretamente deste pedido: responda dentro do espírito da base pelo índice abaixo.');
+  if (index) parts.push(`OUTROS GUIAS DA BASE (use se o pedido tocar neles):\n${index}`);
+  return parts.join('\n\n');
+}
+
 /** Limite para não estourar o contexto nem o custo da chamada. */
 const MAX_BLOCK_CHARS = 14000;
 
