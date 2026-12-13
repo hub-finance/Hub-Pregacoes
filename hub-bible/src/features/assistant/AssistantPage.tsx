@@ -118,6 +118,7 @@ export default function AssistantPage() {
   const goal: AssistantGoal = conv.goal ?? 'livre';
   const saveTimer = useRef<number | undefined>(undefined);
   const [docWorking, setDocWorking] = useState(false);
+  const [docStage, setDocStage] = useState<AssistantStage | null>(null);
   // a IA demora: quando ela volta, o documento é aplicado sobre a conversa atual
   const convRef = useRef(conv);
   convRef.current = conv;
@@ -361,7 +362,7 @@ export default function AssistantPage() {
     setDocWorking(true);
     try {
       const out = await draftDocumentText({
-        goal: base.goal, history: convRef.current.messages, translation, passage: lastPassage(),
+        goal: base.goal, history: convRef.current.messages, translation, passage: lastPassage(), onStage: setDocStage,
       });
       const { title, body } = splitTitle(out.content);
       await commitDocument({
@@ -373,12 +374,14 @@ export default function AssistantPage() {
         // o texto da IA cita os versículos só pela referência: eles entram no fim
         includeVerses: base.manual ? true : base.includeVerses,
         manual: false,
+        revision: out.revision,
         updatedAt: Date.now(),
       });
     } catch (err) {
       notify(err instanceof Error ? err.message : 'A IA não conseguiu redigir o documento.');
     } finally {
       setDocWorking(false);
+      setDocStage(null);
     }
   };
 
@@ -389,7 +392,7 @@ export default function AssistantPage() {
     try {
       const out = await draftDocumentText({
         goal: doc.goal, history: convRef.current.messages, translation, passage: lastPassage(),
-        current: `# ${doc.title}\n\n${doc.text}`, request,
+        current: `# ${doc.title}\n\n${doc.text}`, request, onStage: setDocStage,
       });
       const { body } = splitTitle(out.content);
       await commitDocument({
@@ -397,6 +400,7 @@ export default function AssistantPage() {
         text: body,
         previousText: doc.text,
         validRefs: [...new Set([...doc.validRefs, ...out.validRefs])],
+        revision: out.revision,
         updatedAt: Date.now(),
       });
       return true;
@@ -405,6 +409,7 @@ export default function AssistantPage() {
       return false;
     } finally {
       setDocWorking(false);
+      setDocStage(null);
     }
   };
 
@@ -730,6 +735,7 @@ export default function AssistantPage() {
           author={settings.userName}
           aiEnabled={enabled}
           working={docWorking}
+          stage={docStage}
           onChange={updateDocument}
           onRevise={reviseWithAi}
           onRedraft={() => conv.document && draftWithAi(conv.document)}

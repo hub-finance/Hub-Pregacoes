@@ -673,7 +673,8 @@ export async function draftDocumentText(input: {
   passage?: string;
   current?: string;
   request?: string;
-}): Promise<{ content: string; validRefs: string[] }> {
+  onStage?: (stage: AssistantStage) => void;
+}): Promise<{ content: string; validRefs: string[]; revision?: Revision }> {
   const goal = documentGoal(input.goal);
   const label = GOAL_LABEL[goal].toUpperCase();
   const revising = !!(input.current && input.request);
@@ -688,8 +689,24 @@ export async function draftDocumentText(input: {
   if (turns[0]?.role === 'assistant') turns.shift();
   turns.push({ role: 'user', content: [GOAL_HINT[goal], FOCUS_RULE, order, ctx.block].filter(Boolean).join('\n\n') });
 
-  const raw = await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, goal === 'resumo' ? 4096 : 12288);
-  if (!raw.trim()) throw new Error('A IA não devolveu o documento. Tente de novo.');
-  const validRefs = await validateReferences(input.translation, extractReferences(raw)).catch(() => []);
-  return { content: raw.trim(), validRefs };
+  const maxTokens = goal === 'resumo' ? 4096 : 12288;
+  const raw = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();
+  if (!raw) throw new Error('A IA não devolveu o documento. Tente de novo.');
+
+  // o documento que vai para fora também passa pelo revisor doutrinário
+  input.onStage?.('revisando');
+  const review = await reviewDraft({
+    request: revising
+      ? `${input.history.find((m) => m.role === 'user')?.content ?? ''}\n(ajuste pedido no documento: ${input.request!.trim()})`
+      : seed,
+    draft: raw, ctxBlock: ctx.block, material: '', maxTokens, onStage: input.onStage,
+  }).catch(() => undefined);
+  const content = review?.corrected ?? raw;
+
+  const validRefs = await validateReferences(input.translation, extractReferences(content)).catch(() => []);
+  return {
+    content,
+    validRefs,
+    revision: review && { verdict: review.verdict, report: review.report, changed: !!review.corrected },
+  };
 }

@@ -33,6 +33,7 @@ import {
   type TypologyPair,
 } from '../bible/reference-data';
 import { findGuidesForRequest, getDoctrinalPack } from '../bible/doctrinalPack';
+import { engineCheck } from './engineCheck';
 import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
 import type { AssistantGoal } from '../ai/assistantDocument';
@@ -805,7 +806,25 @@ const NOTHING =
   'Não encontrei no aparelho material sobre isso. Cite uma passagem (ex.: Romanos 5:1), uma palavra do original ' +
   '(ex.: pistis, emunah) ou um tema do dicionário (ex.: justificação, graça, cura) e eu monto de novo.';
 
+/**
+ * O estudo sem IA, com a conferência automática no fim: referências
+ * conferidas, guias da base que entraram e termos vetados (pedido do pregador;
+ * o revisor doutrinário de verdade só existe com a IA).
+ */
 export async function buildStudyWithoutAi(input: EngineInput): Promise<EngineOutput> {
+  const out = await assembleWithoutAi(input);
+  if (out.content === NOTHING) return out;
+  const cited = [...new Set([...out.content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]))]
+    .filter((c) => !!parseReference(c));
+  const check = await engineCheck(out.content, cited, out.validRefs).catch(() => '');
+  if (!check) return out;
+  // os versículos da resposta bíblica nos avisos também abrem ao toque
+  const extra = [...check.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
+  const more = extra.length ? await validateReferences(input.translation, extra).catch(() => []) : [];
+  return { ...out, content: `${out.content}\n\n${check}`, validRefs: [...new Set([...out.validRefs, ...more])] };
+}
+
+async function assembleWithoutAi(input: EngineInput): Promise<EngineOutput> {
   if (input.material && input.material2) return buildFromTwoMaterials(input, input.material, input.material2);
   if (input.material) return buildFromMaterial(input, input.material);
   const g = await gather(input);

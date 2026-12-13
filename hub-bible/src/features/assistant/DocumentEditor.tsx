@@ -5,7 +5,7 @@ import { useToast } from '../../components/Toast';
 import { useAsync } from '../../hooks';
 import { deliverFile, shareExportFile } from '../../core/export/deliver';
 import { getMeta } from '../../core/bible/repository';
-import type { AssistantMessage } from '../../core/ai/assistant';
+import { REVISION_LABEL, type AssistantMessage, type AssistantStage } from '../../core/ai/assistant';
 import {
   exportDocument,
   GOAL_TITLE_LABEL,
@@ -27,6 +27,8 @@ interface Props {
   aiEnabled: boolean;
   /** A IA está redigindo ou revendo o texto. */
   working: boolean;
+  /** Etapa do revisor doutrinário, para o aviso de espera. */
+  stage?: AssistantStage | null;
   onChange: (doc: AssistantDocument) => void;
   /** Pede à IA o documento inteiro revisto com o ajuste. */
   onRevise: (request: string) => Promise<boolean>;
@@ -42,7 +44,7 @@ type Busy = '' | 'pdf' | 'docx' | 'share' | 'study' | 'export' | 'html' | 'html-
  * edita de cima a baixo, ajusta com a IA e leva para fora.
  */
 export function DocumentEditor({
-  doc, messages, translation, author, aiEnabled, working, onChange, onRevise, onRedraft, onRef,
+  doc, messages, translation, author, aiEnabled, working, stage, onChange, onRevise, onRedraft, onRef,
 }: Props) {
   const { notify } = useToast();
   const navigate = useNavigate();
@@ -103,7 +105,8 @@ export function DocumentEditor({
 
   const undo = () => {
     if (doc.previousText === undefined) return;
-    update({ text: doc.previousText, previousText: doc.text });
+    // o parecer era do texto que saiu: volta o texto anterior, sem parecer
+    update({ text: doc.previousText, previousText: doc.text, revision: undefined });
   };
 
   return (
@@ -156,7 +159,13 @@ export function DocumentEditor({
         {working ? (
           <div className="row" style={{ gap: 'var(--sp-2)', padding: 'var(--sp-5) 0' }}>
             <span className="spinner" />
-            <span className="small dim">A IA está escrevendo o documento inteiro…</span>
+            <span className="small dim">
+              {stage === 'revisando'
+                ? 'O revisor doutrinário está conferindo o documento…'
+                : stage === 'corrigindo'
+                  ? 'Aplicando as correções do revisor…'
+                  : 'A IA está escrevendo o documento inteiro…'}
+            </span>
           </div>
         ) : tab === 'editar' ? (
           <textarea
@@ -169,6 +178,15 @@ export function DocumentEditor({
           <div className="assistant-doc-preview">
             <Markdown text={doc.text} validRefs={new Set(doc.validRefs)} onRef={onRef} />
           </div>
+        )}
+        {!working && doc.revision && (
+          <details className="assistant-revision">
+            <summary className="small">
+              Revisão doutrinária do documento: <strong>{REVISION_LABEL[doc.revision.verdict]}</strong>
+              {doc.revision.changed ? ' — o texto já vem com as correções' : ''}. Ver o parecer
+            </summary>
+            <Markdown text={doc.revision.report} validRefs={new Set(doc.validRefs)} onRef={onRef} />
+          </details>
         )}
         {tab === 'editar' && !working && (
           <p className="small dim" style={{ margin: 0 }}>
