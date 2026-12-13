@@ -48,7 +48,7 @@ const TWO_MATERIALS_RULES = `SÃO DOIS MATERIAIS, lidos juntos para um só estud
 - Onde divergirem, apresente as duas leituras com os textos de cada uma e diga qual é a mais sustentada pela Escritura — o texto decide, não o autor.
 - Integre tudo num texto só, coeso; ao citar, indique de qual material veio a frase.`;
 
-export type AssistantMode = 'livre' | 'auditoria' | 'revisao';
+export type AssistantMode = 'livre' | 'auditoria';
 export type AssistantDepth = 'auto' | 'objetivo' | 'profundo';
 
 /* ───────────────────────── o prompt mestre ───────────────────────── */
@@ -234,9 +234,9 @@ const DEPTH_HINT: Record<AssistantDepth, string> = {
 };
 
 /**
- * Agente revisor doutrinário (prompt do pregador). Não escreve o estudo:
- * avalia um estudo já feito e devolve um relatório. As apostilas e os livros
- * ficam sem nome — o texto gerado nunca diz de onde vieram.
+ * Agente revisor doutrinário (prompt do pregador). Roda sozinho antes de o
+ * estudo ser entregue: avalia o rascunho e devolve um relatório; se houver
+ * correções, outra chamada as aplica. As apostilas e os livros ficam sem nome.
  */
 const REVIEW_PROMPT = `TAREFA: AGENTE REVISOR DOUTRINÁRIO.
 Atue como teólogo, exegeta, pesquisador das Escrituras e revisor doutrinário sênior, na linha da Palavra da Fé. Você NÃO é o autor do estudo: é o agente que avalia, aperfeiçoa e valida. O estudo a revisar vem em "ESTUDO A REVISAR".
@@ -278,7 +278,6 @@ REGRAS INEGOCIÁVEIS
 const MODE_HINT: Record<AssistantMode, string> = {
   livre: '',
   auditoria: 'TAREFA: auditoria exegética da interpretação ou mensagem abaixo. Use as quatro seções da auditoria.',
-  revisao: REVIEW_PROMPT,
 };
 
 /** Na revisão, os materiais escolhidos são fontes de consulta, não o que se revisa. */
@@ -490,8 +489,8 @@ export interface AssistantMessage {
   material?: string;
   /** Os materiais usados no pedido, para o "Refazer" repetir as mesmas escolhas. */
   materialId?: string;
-  /** Revisor doutrinário: o estudo revisado, quando não é o próprio texto do pedido. */
-  review?: string;
+  /** Resposta: a revisão doutrinária feita antes da entrega (estudo, folha, resumo). */
+  revision?: Revision;
   materialId2?: string;
   /** Resposta: referências citadas que existem de fato na tradução. */
   validRefs?: string[];
@@ -499,7 +498,7 @@ export interface AssistantMessage {
   /** Quem produziu: a IA ou o motor do aparelho, sem IA. Ausente = IA. */
   engine?: 'ia' | 'aparelho';
   /** A versão anterior desta resposta, guardada pelo "Refazer". */
-  previous?: { content: string; validRefs?: string[]; sources?: string[]; at: number };
+  previous?: { content: string; validRefs?: string[]; sources?: string[]; revision?: Revision; at: number };
   at: number;
 }
 
@@ -519,23 +518,20 @@ export async function runAssistant(input: {
   material?: AssistantMaterial | null;
   /** Segundo material, lido junto com o primeiro. */
   material2?: AssistantMaterial | null;
-  /** Revisor doutrinário: o estudo a revisar (colado ou uma resposta anterior). */
-  review?: string;
-}): Promise<{ content: string; validRefs: string[]; sources: string[] }> {
-  const reviewing = input.mode === 'revisao' && !!input.review?.trim();
-  // na revisão, a Bíblia e a base são buscadas pelo que o ESTUDO diz, não pelo pedido
-  const basis = reviewing ? `${input.text}\n\n${input.review}` : input.text;
-  const ctx = await buildAssistantContext(basis, input.passage, input.translation);
-  const rules = reviewing ? REVIEW_MATERIAL_RULES : MATERIAL_RULES;
-  // dois materiais dividem o espaço: metade para cada um
-  const material = input.material && input.material2
+  /** Avisa a tela quando o rascunho vai para o revisor e para a correção. */
+  onStage?: (stage: AssistantStage) => void;
+}): Promise<{ content: string; validRefs: string[]; sources: string[]; revision?: Revision }> {
+  const ctx = await buildAssistantContext(input.text, input.passage, input.translation);
+  const pick = (rules: string, two: boolean) => input.material && input.material2
     ? [
         rules,
-        reviewing ? '' : TWO_MATERIALS_RULES,
-        `=== MATERIAL 1 ===\n${materialForAi(input.material, basis, 20000)}`,
-        `=== MATERIAL 2 ===\n${materialForAi(input.material2, basis, 20000)}`,
+        two ? TWO_MATERIALS_RULES : '',
+        `=== MATERIAL 1 ===\n${materialForAi(input.material, input.text, 20000)}`,
+        `=== MATERIAL 2 ===\n${materialForAi(input.material2, input.text, 20000)}`,
       ].filter(Boolean).join('\n\n')
-    : input.material ? `${rules}\n\n${materialForAi(input.material, basis)}` : '';
+    : input.material ? `${rules}\n\n${materialForAi(input.material, input.text)}` : '';
+  // dois materiais dividem o espaço: metade para cada um
+  const material = pick(MATERIAL_RULES, true);
   const header = [
     GOAL_HINT[input.goal ?? 'livre'],
     FOCUS_RULE,
@@ -544,25 +540,111 @@ export async function runAssistant(input: {
     input.passage.trim() ? `PASSAGEM EM FOCO: ${input.passage.trim()}` : '',
   ].filter(Boolean).join('\n');
 
-  // o revisor avalia o estudo por si: sem a conversa que o produziu
-  const turns: ChatTurn[] = reviewing ? [] : input.history.slice(-HISTORY_TURNS).map((m) => ({ role: m.role, content: m.content }));
+  const turns: ChatTurn[] = input.history.slice(-HISTORY_TURNS).map((m) => ({ role: m.role, content: m.content }));
   turns.push({
     role: 'user',
-    content: [
-      header,
-      `PEDIDO:\n${input.text.trim()}`,
-      reviewing ? `ESTUDO A REVISAR:\n<<<\n${input.review!.trim()}\n>>>` : '',
-      material,
-      ctx.block,
-    ].filter(Boolean).join('\n\n'),
+    content: [header, `PEDIDO:\n${input.text.trim()}`, material, ctx.block].filter(Boolean).join('\n\n'),
   });
 
-  const maxTokens = input.depth === 'profundo' || input.mode !== 'livre' ? 12288 : 8192;
-  const raw = await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens);
-  if (!raw.trim()) throw new Error('A IA não devolveu resposta. Tente de novo.');
-  const validRefs = await validateReferences(input.translation, extractReferences(raw)).catch(() => []);
+  const maxTokens = input.depth === 'profundo' || input.mode === 'auditoria' ? 12288 : 8192;
+  const draft = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();
+  if (!draft) throw new Error('A IA não devolveu resposta. Tente de novo.');
+
+  // estudo, folha e resumo passam pelo revisor doutrinário antes de chegar ao pregador
+  let content = draft;
+  let revision: Awaited<ReturnType<typeof reviewDraft>> | undefined;
+  if (input.mode === 'livre' && REVIEWED_GOALS.has(input.goal ?? 'livre')) {
+    input.onStage?.('revisando');
+    revision = await reviewDraft({
+      request: input.text, draft, ctxBlock: ctx.block, material: pick(REVIEW_MATERIAL_RULES, false),
+      maxTokens, onStage: input.onStage,
+    }).catch(() => undefined);
+    if (revision?.corrected) content = revision.corrected;
+  }
+
+  const validRefs = await validateReferences(input.translation, extractReferences(content)).catch(() => []);
   const from = input.material && input.material2 ? ['dois materiais importados'] : input.material ? ['material importado'] : [];
-  return { content: raw.trim(), validRefs, sources: [...from, ...ctx.sources] };
+  const sources = [...from, ...ctx.sources, ...(revision ? ['revisor doutrinário'] : [])];
+  return { content, validRefs, sources, revision: revision && { verdict: revision.verdict, report: revision.report, changed: !!revision.corrected } };
+}
+
+/* ─────────────────────── o revisor doutrinário ─────────────────────── */
+
+/** O que o pregador vê da revisão: o parecer, o relatório e se o estudo mudou. */
+export interface Revision {
+  verdict: RevisionVerdict;
+  report: string;
+  changed: boolean;
+}
+
+export type RevisionVerdict = 'aprovado' | 'ajustes' | 'revisao' | 'sem-parecer';
+
+export const REVISION_LABEL: Record<RevisionVerdict, string> = {
+  aprovado: 'Aprovado',
+  ajustes: 'Aprovado com ajustes',
+  revisao: 'Necessitava revisão',
+  'sem-parecer': 'Revisado',
+};
+
+/** Pedidos que o revisor confere antes de entregar (escolha do pregador). */
+const REVIEWED_GOALS = new Set<AssistantGoal>(['estudo', 'mensagem', 'resumo']);
+
+export type AssistantStage = 'revisando' | 'corrigindo';
+
+/** Lê a classificação no "Parecer final" (a última que aparecer no relatório). */
+export function readVerdict(report: string): RevisionVerdict {
+  const final = report.split(/##\s*7\.?/i).pop() ?? report;
+  const t = final.toUpperCase();
+  if (t.includes('NECESSITA REVIS')) return 'revisao';
+  if (t.includes('APROVADO COM AJUSTE')) return 'ajustes';
+  if (t.includes('APROVADO')) return 'aprovado';
+  return 'sem-parecer';
+}
+
+const APPLY_REVIEW = `TAREFA: APLICAR A REVISÃO DOUTRINÁRIA.
+Abaixo vêm o ESTUDO (rascunho) e o RELATÓRIO DO REVISOR. Devolva o estudo INTEIRO já corrigido:
+- Aplique as "Correções necessárias" e, quando couber sem alongar, os "Aprofundamentos recomendados".
+- Preserve a autoria, a linguagem, as convicções, a linha de raciocínio, o formato e os títulos do rascunho; mude só o que o relatório justifica.
+- Não comente o processo, não cite o revisor nem o relatório, não acrescente notas sobre o que mudou: entregue só o estudo.
+- Mantenha as referências bíblicas entre colchetes e todas as regras do prompt.`;
+
+async function reviewDraft(input: {
+  request: string;
+  draft: string;
+  ctxBlock: string;
+  material: string;
+  maxTokens: number;
+  onStage?: (stage: AssistantStage) => void;
+}): Promise<{ verdict: RevisionVerdict; report: string; corrected?: string }> {
+  const system = `${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`;
+  // o revisor avalia o estudo por si, sem a conversa que o produziu
+  const report = (await chatComplete(system, [{
+    role: 'user',
+    content: [
+      REVIEW_PROMPT,
+      `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      `ESTUDO A REVISAR:\n<<<\n${input.draft}\n>>>`,
+      input.material,
+      input.ctxBlock,
+    ].filter(Boolean).join('\n\n'),
+  }], 8192)).trim();
+  if (!report) throw new Error('revisor sem resposta');
+  const verdict = readVerdict(report);
+  if (verdict === 'aprovado' || verdict === 'sem-parecer') return { verdict, report };
+
+  input.onStage?.('corrigindo');
+  const corrected = (await chatComplete(system, [{
+    role: 'user',
+    content: [
+      APPLY_REVIEW,
+      `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      `ESTUDO:\n<<<\n${input.draft}\n>>>`,
+      `RELATÓRIO DO REVISOR:\n<<<\n${report}\n>>>`,
+      input.ctxBlock,
+    ].filter(Boolean).join('\n\n'),
+  }], input.maxTokens).catch(() => '')).trim();
+  // se a correção falhar, o rascunho segue com o relatório ao lado
+  return { verdict, report, corrected: corrected || undefined };
 }
 
 /* ─────────────────────────── o documento final ─────────────────────────── */

@@ -26,15 +26,15 @@ export interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     id: '2026-12-13-revisor-doutrinario',
-    title: 'Revisor doutrinário no assistente',
+    title: 'Revisor doutrinário antes da entrega',
     items: [
       {
-        title: 'Um revisor para os seus estudos',
-        text: 'No Assistente bíblico, toque em "Revisar" embaixo de um estudo, ou escolha a aba "Revisor doutrinário" e cole um estudo. Ele examina a fidelidade bíblica, a exegese, a coerência com a sua base doutrinária e a aplicação, e devolve um relatório em 7 partes: parecer geral, pontos aprovados, correções necessárias, aprofundamentos, apostilas, livros auxiliares e o parecer final (Aprovado, Aprovado com ajustes ou Necessita revisão). Ele não reescreve o seu estudo: sugere, e a decisão é sua.',
+        title: 'Todo estudo passa pelo revisor',
+        text: 'No Assistente bíblico com IA, quando você constrói um Estudo, uma Folha de apoio ou um Resumo, a resposta passa sozinha por um revisor doutrinário antes de aparecer. Ele confere a fidelidade bíblica, a exegese, a coerência com a sua base doutrinária e a aplicação. Se achar algo, a IA corrige e só então entrega. Demora um pouco mais.',
       },
       {
-        title: 'Apostilas e livros como consulta',
-        text: 'Na revisão, a apostila ou o livro escolhido em "Material" serve de fonte de consulta, não de assunto. Sem material, o relatório avisa a limitação. O nome do material não aparece no texto.',
+        title: 'O parecer fica à mão',
+        text: 'Embaixo do estudo aparece "Revisão doutrinária", com o parecer (Aprovado, Aprovado com ajustes ou Necessitava revisão). Toque para ver o relatório completo: pontos aprovados, correções feitas e aprofundamentos sugeridos. Dúvidas rápidas no "Pedido livre" continuam saindo direto.',
       },
     ],
   },

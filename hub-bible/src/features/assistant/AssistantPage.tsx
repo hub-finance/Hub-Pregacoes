@@ -11,8 +11,10 @@ import { READER_FONT_OPTIONS, useSettings, type ReaderFont } from '../../core/se
 import { AI_DISCLAIMER, isAiEnabled } from '../../core/ai/provider';
 import {
   draftDocumentText,
+  REVISION_LABEL,
   runAssistant,
   type AssistantDepth,
+  type AssistantStage,
   type AssistantMessage,
   type AssistantMode,
 } from '../../core/ai/assistant';
@@ -44,17 +46,7 @@ import { documentFromAnswers, GOAL_LABEL, splitTitle, type AssistantDocument, ty
 const MODES: { id: AssistantMode; label: string }[] = [
   { id: 'livre', label: 'Pedido livre' },
   { id: 'auditoria', label: 'Conferir interpretação' },
-  { id: 'revisao', label: 'Revisor doutrinário' },
 ];
-
-const MODE_META: Record<AssistantMode, string> = {
-  livre: 'Pedido',
-  auditoria: 'Conferir interpretação',
-  revisao: 'Revisor doutrinário',
-};
-
-const REVIEW_LAST = 'Revise o último estudo desta conversa.';
-const REVIEW_PASTED = 'Revise este estudo.';
 
 const GOALS: { id: AssistantGoal; hint: string }[] = [
   { id: 'livre', hint: 'Tirar uma dúvida, estudar uma palavra, um versículo ou um tema.' },
@@ -120,6 +112,8 @@ export default function AssistantPage() {
   const [lexicon, setLexicon] = useState<string | null>(null);
   // refazendo a última resposta: o aviso de espera fala disso
   const [redoing, setRedoing] = useState(false);
+  // a resposta passa pelo revisor doutrinário: o aviso de espera diz em que etapa está
+  const [stage, setStage] = useState<AssistantStage | null>(null);
   const [view, setView] = useState<'conversa' | 'documento'>('conversa');
   const goal: AssistantGoal = conv.goal ?? 'livre';
   const saveTimer = useRef<number | undefined>(undefined);
@@ -177,30 +171,15 @@ export default function AssistantPage() {
     setParams({}, { replace: true });
   }, [params, setParams]);
 
-  const send = async (override?: string, reviewOf?: string) => {
+  const send = async (override?: string) => {
     const typed = (override ?? text).trim();
-    // revisor: revisa o estudo colado ou, com a caixa vazia, a última resposta
-    const sendMode: AssistantMode = reviewOf !== undefined ? 'revisao' : mode;
-    let review: string | undefined;
-    if (sendMode === 'revisao') {
-      const lastAi = [...conv.messages].reverse().find((m) => m.role === 'assistant');
-      review = reviewOf ?? (typed || lastAi?.content);
-      if (!review?.trim()) {
-        setError('Cole o estudo a revisar na caixa, ou faça um estudo nesta conversa e toque em "Revisar" embaixo dele.');
-        return;
-      }
-    }
     // com um material escolhido, dá para pedir sem escrever: o pedido padrão vale
-    const request = sendMode === 'revisao'
-      ? (reviewOf !== undefined || !typed ? REVIEW_LAST : typed)
-      : typed || (selectedMaterial ? MATERIAL_REQUEST[sendMode === 'auditoria' ? 'auditoria' : goal] : '');
+    const request = typed || (selectedMaterial ? MATERIAL_REQUEST[mode === 'auditoria' ? 'auditoria' : goal] : '');
     if (!request || loading || passageInvalid) return;
     setLoading(true);
     setError('');
     const userMsg: AssistantMessage = {
-      role: 'user', content: request, mode: sendMode, depth, passage: passage.trim() || undefined,
-      // o estudo colado já é o próprio pedido; a resposta revisada vai guardada à parte
-      review: sendMode === 'revisao' && request === REVIEW_LAST ? review : undefined,
+      role: 'user', content: request, mode, depth, passage: passage.trim() || undefined,
       material: selectedMaterial2 ? `${selectedMaterial?.title} + ${selectedMaterial2.title}` : selectedMaterial?.title,
       materialId: selectedMaterial?.id,
       materialId2: selectedMaterial2?.id,
@@ -216,19 +195,14 @@ export default function AssistantPage() {
       const material2 = selectedMaterial2 ? await getMaterial(selectedMaterial2.id) : null;
       if (selectedMaterial2 && !material2) throw new Error('O segundo material não está mais no aparelho.');
       const answer = engine === 'ia'
-        ? await runAssistant({
-          text: sendMode === 'revisao' && request !== REVIEW_LAST ? REVIEW_PASTED : request,
-          mode: sendMode, depth, passage, translation, history: conv.messages, goal, material, material2, review,
-        })
-        // sem IA, o revisor monta o roteiro de conferência com os textos do estudo
-        : sendMode === 'revisao'
-          ? await buildStudyWithoutAi({ text: review!, mode: sendMode, depth, passage, translation, goal, material: null, material2: null })
-          : await buildStudyWithoutAi({ text: request, mode: sendMode, depth, passage, translation, goal, material, material2 });
+        ? await runAssistant({ text: request, mode, depth, passage, translation, history: conv.messages, goal, material, material2, onStage: setStage })
+        : await buildStudyWithoutAi({ text: request, mode, depth, passage, translation, goal, material, material2 });
       const done: AssistantConversation = {
         ...pending,
         title: conv.title || conversationTitle(request),
         messages: [...pending.messages, {
           role: 'assistant', content: answer.content, validRefs: answer.validRefs, sources: answer.sources, engine, at: Date.now(),
+          revision: 'revision' in answer ? (answer.revision as AssistantMessage['revision']) : undefined,
         }],
       };
       setConv(done);
@@ -241,6 +215,7 @@ export default function AssistantPage() {
       setError(err instanceof Error ? err.message : engine === 'ia' ? 'Não foi possível falar com a IA.' : 'Não foi possível montar o estudo.');
     } finally {
       setLoading(false);
+      setStage(null);
     }
   };
 
@@ -265,10 +240,8 @@ export default function AssistantPage() {
       const material = id1 ? await getMaterial(id1) : null;
       if (asked.material && !material) throw new Error('O material deste pedido não está mais no aparelho.');
       const material2 = id2 ? await getMaterial(id2) : null;
-      const reviewed = asked.mode === 'revisao';
       const fresh = await runAssistant({
-        text: reviewed && !asked.review ? REVIEW_PASTED : asked.content,
-        review: reviewed ? asked.review ?? asked.content : undefined,
+        text: asked.content,
         mode: asked.mode ?? 'livre',
         depth: asked.depth ?? 'auto',
         passage: asked.passage ?? '',
@@ -277,12 +250,14 @@ export default function AssistantPage() {
         goal,
         material,
         material2,
+        onStage: setStage,
       });
       const done: AssistantConversation = {
         ...conv,
         messages: [...conv.messages.slice(0, last), {
           role: 'assistant', content: fresh.content, validRefs: fresh.validRefs, sources: fresh.sources, engine: 'ia', at: Date.now(),
-          previous: { content: answer.content, validRefs: answer.validRefs, sources: answer.sources, at: answer.at },
+          revision: fresh.revision,
+          previous: { content: answer.content, validRefs: answer.validRefs, sources: answer.sources, revision: answer.revision, at: answer.at },
         }],
       };
       setConv(done);
@@ -295,6 +270,7 @@ export default function AssistantPage() {
     } finally {
       setLoading(false);
       setRedoing(false);
+      setStage(null);
     }
   };
 
@@ -307,8 +283,8 @@ export default function AssistantPage() {
       ...conv,
       messages: [...conv.messages.slice(0, last), {
         ...m,
-        content: m.previous.content, validRefs: m.previous.validRefs, sources: m.previous.sources, at: m.previous.at,
-        previous: { content: m.content, validRefs: m.validRefs, sources: m.sources, at: m.at },
+        content: m.previous.content, validRefs: m.previous.validRefs, sources: m.previous.sources, revision: m.previous.revision, at: m.previous.at,
+        previous: { content: m.content, validRefs: m.validRefs, sources: m.sources, revision: m.revision, at: m.at },
       }],
     };
     setConv(done);
@@ -499,22 +475,16 @@ export default function AssistantPage() {
   
           <div className="field">
             <label htmlFor="assistant-text">
-              {mode === 'auditoria'
-                ? 'Cole a interpretação ou o trecho da mensagem'
-                : mode === 'revisao'
-                  ? 'Cole o estudo a revisar — ou deixe em branco para revisar o último estudo desta conversa'
-                  : 'O que você quer estudar?'}
+              {mode === 'auditoria' ? 'Cole a interpretação ou o trecho da mensagem' : 'O que você quer estudar?'}
             </label>
             <textarea
               id="assistant-text"
               className="textarea"
-              rows={mode === 'livre' ? 3 : 7}
+              rows={mode === 'auditoria' ? 7 : 3}
               value={text}
               placeholder={mode === 'auditoria'
                 ? 'Ex.: Em Marcos 11:23 a palavra falada tem poder por si mesma, por isso…'
-                : mode === 'revisao'
-                  ? 'O revisor examina a fidelidade bíblica, a exegese, a coerência com a sua base doutrinária e a aplicação, e dá o parecer final.'
-                  : 'Ex.: Qual a diferença entre justificação e santificação?'}
+                : 'Ex.: Qual a diferença entre justificação e santificação?'}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
@@ -523,11 +493,7 @@ export default function AssistantPage() {
           </div>
   
           <div className="field">
-            <label htmlFor="assistant-material">
-              {mode === 'revisao'
-                ? 'Apostila ou livro para consultar na revisão (opcional)'
-                : 'Material (opcional) — livro, apostila, estudo ou mensagem'}
-            </label>
+            <label htmlFor="assistant-material">Material (opcional) — livro, apostila, estudo ou mensagem</label>
             <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
               <select
                 id="assistant-material"
@@ -806,7 +772,7 @@ export default function AssistantPage() {
             m.role === 'user' ? (
               <div key={i} className="assistant-msg user">
                 <div className="assistant-msg-meta small dim">
-                  {MODE_META[m.mode ?? 'livre']}
+                  {m.mode === 'auditoria' ? 'Conferir interpretação' : 'Pedido'}
                   {m.passage ? ` · ${m.passage}` : ''}
                   {m.material ? ` · Material: ${m.material}` : ''}
                   {m.depth && m.depth !== 'auto' ? ` · ${DEPTHS.find((d) => d.id === m.depth)?.label}` : ''}
@@ -822,6 +788,15 @@ export default function AssistantPage() {
                   )}
                 </div>
                 <Markdown text={m.content} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
+                {m.revision && (
+                  <details className="assistant-revision">
+                    <summary className="small">
+                      Revisão doutrinária: <strong>{REVISION_LABEL[m.revision.verdict]}</strong>
+                      {m.revision.changed ? ' — o estudo acima já vem com as correções' : ''}. Ver o parecer
+                    </summary>
+                    <Markdown text={m.revision.report} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
+                  </details>
+                )}
                 <div className="row row-wrap assistant-msg-actions">
                   <button className="btn btn-ghost btn-sm" onClick={() => copyAnswer(m)}>
                     <Icon name="copy" size={16} />
@@ -834,12 +809,6 @@ export default function AssistantPage() {
                     <Icon name="note" size={16} />
                     <span>Salvar como anotação</span>
                   </button>
-                  {engine === 'ia' && conv.messages[i - 1]?.mode !== 'revisao' && (
-                    <button className="btn btn-ghost btn-sm" onClick={() => send('', m.content)} disabled={loading}>
-                      <Icon name="check" size={16} />
-                      <span>Revisar</span>
-                    </button>
-                  )}
                   {i === conv.messages.length - 1 && m.engine !== 'aparelho' && engine === 'ia' && (
                     <button className="btn btn-ghost btn-sm" onClick={redo} disabled={loading}>
                       <Icon name="reset" size={16} />
@@ -859,7 +828,11 @@ export default function AssistantPage() {
           {loading && (
             <div className="assistant-msg ai row" style={{ gap: 'var(--sp-2)' }}>
               <span className="spinner" />
-              <span className="small dim">{redoing ? 'Refazendo com a IA… a resposta atual continua acima até a nova chegar.' : engine === 'ia' ? 'Estudando o texto…' : 'Montando com os dados do aparelho…'}</span>
+              <span className="small dim">{stage === 'revisando'
+                ? 'O revisor doutrinário está conferindo o estudo antes de entregar…'
+                : stage === 'corrigindo'
+                  ? 'Aplicando as correções do revisor…'
+                  : redoing ? 'Refazendo com a IA… a resposta atual continua acima até a nova chegar.' : engine === 'ia' ? 'Estudando o texto…' : 'Montando com os dados do aparelho…'}</span>
             </div>
           )}
           {conv.messages.some((m) => m.role === 'assistant' && m.engine !== 'aparelho') && (
