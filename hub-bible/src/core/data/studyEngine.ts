@@ -812,7 +812,8 @@ export async function buildStudyWithoutAi(input: EngineInput): Promise<EngineOut
   const empty = !g.keyTexts.length && !g.entries.length && !g.lexicon.length && !g.pack.length;
   if (empty) return { content: NOTHING, validRefs: [], sources: [] };
 
-  const body = input.mode === 'auditoria'
+  // sem IA, o revisor vira o roteiro de conferência com os textos do estudo
+  const body = input.mode !== 'livre'
     ? await auditText(g, input)
     : input.goal === 'mensagem'
       ? await messageText(g, input)
@@ -821,7 +822,7 @@ export async function buildStudyWithoutAi(input: EngineInput): Promise<EngineOut
         : await studyText(g, input);
 
   const note = '*Montado com os dados do seu aparelho, sem IA: os textos, o léxico e o dicionário como estão nas fontes. A interpretação e a aplicação são suas.*';
-  const title = input.mode === 'auditoria' ? 'Material para conferir' : g.title;
+  const title = input.mode === 'revisao' ? 'Estudo para revisar' : input.mode === 'auditoria' ? 'Material para conferir' : g.title;
   const content = `# ${title}\n\n${note}\n\n${body}`;
   const cited = [...content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
   const validRefs = await validateReferences(input.translation, [...new Set(cited)]).catch(() => []);

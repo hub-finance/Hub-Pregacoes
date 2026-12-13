@@ -48,7 +48,7 @@ const TWO_MATERIALS_RULES = `SÃO DOIS MATERIAIS, lidos juntos para um só estud
 - Onde divergirem, apresente as duas leituras com os textos de cada uma e diga qual é a mais sustentada pela Escritura — o texto decide, não o autor.
 - Integre tudo num texto só, coeso; ao citar, indique de qual material veio a frase.`;
 
-export type AssistantMode = 'livre' | 'auditoria';
+export type AssistantMode = 'livre' | 'auditoria' | 'revisao';
 export type AssistantDepth = 'auto' | 'objetivo' | 'profundo';
 
 /* ───────────────────────── o prompt mestre ───────────────────────── */
@@ -233,10 +233,59 @@ const DEPTH_HINT: Record<AssistantDepth, string> = {
   profundo: 'PROFUNDIDADE PEDIDA: profunda — exegese, léxico, contexto, teologia bíblica, relação com Cristo e Nova Aliança, doutrina e aplicação.',
 };
 
+/**
+ * Agente revisor doutrinário (prompt do pregador). Não escreve o estudo:
+ * avalia um estudo já feito e devolve um relatório. As apostilas e os livros
+ * ficam sem nome — o texto gerado nunca diz de onde vieram.
+ */
+const REVIEW_PROMPT = `TAREFA: AGENTE REVISOR DOUTRINÁRIO.
+Atue como teólogo, exegeta, pesquisador das Escrituras e revisor doutrinário sênior, na linha da Palavra da Fé. Você NÃO é o autor do estudo: é o agente que avalia, aperfeiçoa e valida. O estudo a revisar vem em "ESTUDO A REVISAR".
+
+FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final); 2º a base doutrinária do pregador (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier); 3º as apostilas de formação e 4º os livros da biblioteca que vierem como MATERIAL DE CONSULTA, só quando agregarem; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
+
+O QUE EXAMINAR
+A. Fidelidade bíblica: as afirmações têm base nas Escrituras? Os versículos foram usados corretamente e no contexto histórico, literário e bíblico?
+B. Exegese e hermenêutica: a interpretação corresponde ao sentido do texto? Os termos hebraicos e gregos estão corretos? Significado original e aplicação ministerial estão separados? As referências cruzadas sustentam mesmo o argumento?
+C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregador? Há conceito equivocado, generalização ou conclusão sem sustentação? As doutrinas estão em equilíbrio?
+D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
+E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
+F. Aplicação ministerial: a aplicação é coerente com o texto, clara e preserva o sentido bíblico? Edifica e forma maturidade?
+
+PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
+
+RELATÓRIO — use exatamente estas seções:
+## 1. Parecer geral
+## 2. Pontos aprovados
+## 3. Correções necessárias
+Para cada problema: **Trecho** (citado entre aspas), **Problema**, **Fundamentação bíblica**, **Fundamentação doutrinária** (quando houver), **Sugestão de correção**. Se não houver, diga que não há.
+## 4. Aprofundamentos recomendados
+## 5. Análise das apostilas
+Quais materiais de consulta foram usados e o que contribuíram (chame-os de "a apostila", "o Material 1", "o Material 2" — nunca pelo nome). Sem material de consulta, diga que a revisão não contou com apostilas e que essa é uma limitação.
+## 6. Análise dos livros auxiliares
+Contribuições relevantes e divergências, com a mesma regra de nomes. Sem livro, declare a limitação.
+## 7. Parecer final
+Uma destas classificações, em negrito, e uma frase de justificativa: **APROVADO** (consistente e fundamentado), **APROVADO COM AJUSTES** (tem qualidade, precisa de correções pontuais) ou **NECESSITA REVISÃO** (problemas importantes de fundamentação ou interpretação).
+
+REGRAS INEGOCIÁVEIS
+- Nunca invente versículos, citações, autores, referências, páginas ou capítulos.
+- Nunca apresente opinião de autor como texto bíblico; não use livro auxiliar para passar por cima da Escritura.
+- Não confunda aplicação pastoral com interpretação exegética; diga quando algo é interpretação, inferência ou aplicação.
+- Não force alinhamento doutrinário quando houver questão interpretativa a examinar.
+- Quando faltar material, declare a limitação.
+- Preserve a autoria, a linguagem, as convicções e a linha de raciocínio do autor. Não reescreva o estudo inteiro; não altere ideias ou conclusões sem justificar — proponha e deixe a decisão com o pregador.
+- Seja criterioso, equilibrado e construtivo: o objetivo não é achar erro a qualquer custo, mas garantir fundamento sólido. Examinai tudo, retende o bem [1 Tessalonicenses 5:21].`;
+
 const MODE_HINT: Record<AssistantMode, string> = {
   livre: '',
   auditoria: 'TAREFA: auditoria exegética da interpretação ou mensagem abaixo. Use as quatro seções da auditoria.',
+  revisao: REVIEW_PROMPT,
 };
+
+/** Na revisão, os materiais escolhidos são fontes de consulta, não o que se revisa. */
+const REVIEW_MATERIAL_RULES = `MATERIAL DE CONSULTA PARA A REVISÃO (apostila ou livro importado pelo pregador; não é Escritura e não é o estudo revisado).
+- Use-o para confrontar e fundamentar a revisão, só no que agregar; a Escritura julga o material.
+- Não escreva o nome do material, da instituição nem do autor; diga "a apostila", "o livro", "o Material 1".
+- Não invente páginas, capítulos nem frases que não estejam no trecho abaixo.`;
 
 /* ─────────────────────── dados do aparelho ─────────────────────── */
 
@@ -441,6 +490,8 @@ export interface AssistantMessage {
   material?: string;
   /** Os materiais usados no pedido, para o "Refazer" repetir as mesmas escolhas. */
   materialId?: string;
+  /** Revisor doutrinário: o estudo revisado, quando não é o próprio texto do pedido. */
+  review?: string;
   materialId2?: string;
   /** Resposta: referências citadas que existem de fato na tradução. */
   validRefs?: string[];
@@ -468,17 +519,23 @@ export async function runAssistant(input: {
   material?: AssistantMaterial | null;
   /** Segundo material, lido junto com o primeiro. */
   material2?: AssistantMaterial | null;
+  /** Revisor doutrinário: o estudo a revisar (colado ou uma resposta anterior). */
+  review?: string;
 }): Promise<{ content: string; validRefs: string[]; sources: string[] }> {
-  const ctx = await buildAssistantContext(input.text, input.passage, input.translation);
+  const reviewing = input.mode === 'revisao' && !!input.review?.trim();
+  // na revisão, a Bíblia e a base são buscadas pelo que o ESTUDO diz, não pelo pedido
+  const basis = reviewing ? `${input.text}\n\n${input.review}` : input.text;
+  const ctx = await buildAssistantContext(basis, input.passage, input.translation);
+  const rules = reviewing ? REVIEW_MATERIAL_RULES : MATERIAL_RULES;
   // dois materiais dividem o espaço: metade para cada um
   const material = input.material && input.material2
     ? [
-        MATERIAL_RULES,
-        TWO_MATERIALS_RULES,
-        `=== MATERIAL 1 ===\n${materialForAi(input.material, input.text, 20000)}`,
-        `=== MATERIAL 2 ===\n${materialForAi(input.material2, input.text, 20000)}`,
-      ].join('\n\n')
-    : input.material ? `${MATERIAL_RULES}\n\n${materialForAi(input.material, input.text)}` : '';
+        rules,
+        reviewing ? '' : TWO_MATERIALS_RULES,
+        `=== MATERIAL 1 ===\n${materialForAi(input.material, basis, 20000)}`,
+        `=== MATERIAL 2 ===\n${materialForAi(input.material2, basis, 20000)}`,
+      ].filter(Boolean).join('\n\n')
+    : input.material ? `${rules}\n\n${materialForAi(input.material, basis)}` : '';
   const header = [
     GOAL_HINT[input.goal ?? 'livre'],
     FOCUS_RULE,
@@ -487,13 +544,20 @@ export async function runAssistant(input: {
     input.passage.trim() ? `PASSAGEM EM FOCO: ${input.passage.trim()}` : '',
   ].filter(Boolean).join('\n');
 
-  const turns: ChatTurn[] = input.history.slice(-HISTORY_TURNS).map((m) => ({ role: m.role, content: m.content }));
+  // o revisor avalia o estudo por si: sem a conversa que o produziu
+  const turns: ChatTurn[] = reviewing ? [] : input.history.slice(-HISTORY_TURNS).map((m) => ({ role: m.role, content: m.content }));
   turns.push({
     role: 'user',
-    content: [header, `PEDIDO:\n${input.text.trim()}`, material, ctx.block].filter(Boolean).join('\n\n'),
+    content: [
+      header,
+      `PEDIDO:\n${input.text.trim()}`,
+      reviewing ? `ESTUDO A REVISAR:\n<<<\n${input.review!.trim()}\n>>>` : '',
+      material,
+      ctx.block,
+    ].filter(Boolean).join('\n\n'),
   });
 
-  const maxTokens = input.depth === 'profundo' || input.mode === 'auditoria' ? 12288 : 8192;
+  const maxTokens = input.depth === 'profundo' || input.mode !== 'livre' ? 12288 : 8192;
   const raw = await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens);
   if (!raw.trim()) throw new Error('A IA não devolveu resposta. Tente de novo.');
   const validRefs = await validateReferences(input.translation, extractReferences(raw)).catch(() => []);
