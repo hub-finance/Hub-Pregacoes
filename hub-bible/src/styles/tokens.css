@@ -1,7 +1,7 @@
 /* =========================================================================
    Hub Bible — Design tokens
    Paleta sóbria e ministerial: papel quente, tinta profunda, dourado discreto.
-   Temas: sépia, institucional, ministerial, grafite e menta, índigo noturno, marinho e ouro, vinho e mel, preto e preto e amarelo.
+   Temas: clássico, sépia, institucional, ministerial, grafite e menta, índigo noturno, marinho e ouro, vinho e mel, preto e preto e amarelo.
    ========================================================================= */
 
 :root {
@@ -68,6 +68,36 @@
   --shadow-2: 0 6px 20px rgba(24, 20, 14, 0.08);
   --shadow-3: 0 18px 48px rgba(24, 20, 14, 0.14);
   --overlay: rgba(20, 17, 12, 0.4);
+}
+
+/* -------------------------------- clássico -------------------------------- */
+/* Como a Bíblia impressa (pedido do dono em 14/12/2026): branco puro, letra
+   preta e cinza, e o vermelho só no número do capítulo e em poucos detalhes.
+   Carmim fechado, não vermelho vivo: fica sóbrio e passa de 7:1 no branco. */
+:root[data-theme='classico'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f5f5f5;
+  --surface: #ffffff;
+  --surface-2: #f6f6f6;
+  --surface-hover: #f0f0f0;
+  --border: #e4e4e4;
+  --border-strong: #cccccc;
+  --text: #141414;
+  --text-2: #444444;
+  --text-3: #6e6e6e;
+  --accent: #a3171f;
+  --accent-strong: #84111a;
+  --accent-soft: #fbeeee;
+  --accent-contrast: #ffffff;
+  --danger: #b3261e;
+  --success: #2e7a52;
+  --info: #2d5f8a;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.07);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --overlay: rgba(0, 0, 0, 0.38);
 }
 
 /* --------------------------------- preto --------------------------------- */
@@ -403,13 +433,22 @@
 /* Só os temas de papel (claro e sépia). Os escuros e os azuis/verdes têm a
    regra própria acima — sem listá-los aqui, esta regra (mais específica por
    causa dos :not) vencia e deixava o texto preto sobre fundo escuro. */
-:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']):not([data-theme='grafite']):not([data-theme='indigo']) {
+:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']):not([data-theme='grafite']):not([data-theme='indigo']):not([data-theme='classico']) {
   --text: #000000;
   --text-2: #2a2620;
   --text-3: #4a443b;
   --border: #9a8f7e;
   --border-strong: #6d6355;
   --accent: #5c4416;
+}
+
+:root[data-contrast='high'][data-theme='classico'] {
+  --text: #000000;
+  --text-2: #222222;
+  --text-3: #444444;
+  --border: #9a9a9a;
+  --border-strong: #6a6a6a;
+  --accent: #8a1018;
 }
 
 /* ---------------------- categorias de marcação (grifos) ------------------- */

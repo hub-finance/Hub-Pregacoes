@@ -10,7 +10,7 @@ import {
 import type { HighlightCategory } from '../categories';
 import { HIGHLIGHT_CATEGORIES } from '../categories';
 
-export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo';
+export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'classico';
 
 /**
  * Temas que saíram (pedido do pregador) e o mais parecido que fica no lugar:
@@ -36,6 +36,7 @@ const THEME_COLOR: Record<ResolvedTheme, string> = {
   grafite: '#121921',
   indigo: '#1c1747',
   amarelo: '#000000',
+  classico: '#ffffff',
 };
 
 /**

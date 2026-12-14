@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-14-tema-classico',
+    title: 'Tema Clássico, como a Bíblia impressa',
+    items: [
+      {
+        title: 'Branco, preto e um toque de vermelho',
+        text: 'Fundo todo branco, letra preta e cinza, menu branco com os nomes em preto e o número do capítulo em vermelho. Para escolher: Configurações → Tema → Clássico, ou o botão "Aa" na leitura.',
+      },
+    ],
+  },
+  {
     id: '2026-12-14-conversas-no-backup',
     title: 'Conversas do assistente no backup',
     items: [
