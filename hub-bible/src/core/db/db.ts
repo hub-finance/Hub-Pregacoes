@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { AssistantConversation } from '../data/assistant';
 import type {
   AiAnalysis,
   Attachment,
@@ -58,6 +59,7 @@ export class HubBibleDB extends Dexie {
   exportVersions!: Table<ExportVersion, string>;
   exportFiles!: Table<ExportFile, string>;
   docMarks!: Table<DocMark, string>;
+  assistantConversations!: Table<AssistantConversation, string>;
 
   constructor() {
     super('hub-bible');
@@ -126,6 +128,19 @@ export class HubBibleDB extends Dexie {
     this.version(8).stores({
       docMarks: 'id, attachmentId, updatedAt',
     });
+
+    // v9 — conversas do assistente numa tabela própria. Ficavam numa chave de
+    // `settings`, com teto de 40: a cada conversa nova a mais antiga sumia, e
+    // o pregador perdia estudos. Agora não há teto; a migração leva as que
+    // estavam na chave para a tabela e apaga a chave.
+    this.version(9)
+      .stores({ assistantConversations: 'id, updatedAt' })
+      .upgrade(async (tx) => {
+        const row = await tx.table('settings').get('assistant:conversations');
+        const list = Array.isArray(row?.value) ? row.value : [];
+        if (list.length) await tx.table('assistantConversations').bulkPut(list);
+        await tx.table('settings').delete('assistant:conversations');
+      });
   }
 }
 
