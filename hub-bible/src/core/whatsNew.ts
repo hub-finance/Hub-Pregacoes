@@ -25,6 +25,20 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-14-conversas-no-backup',
+    title: 'Conversas do assistente no backup',
+    items: [
+      {
+        title: 'As conversas voltam a ir no backup',
+        text: 'Na versão anterior as conversas do Assistente bíblico ficaram fora do backup. Agora vão de novo, na parte "Assistente bíblico" (Configurações → Backup e privacidade).',
+      },
+      {
+        title: 'Backup antigo devolve conversas que sumiram',
+        text: 'Se você tem um arquivo de backup antigo, use "Restaurar de um arquivo": as conversas dele são somadas às do aparelho, sem apagar nenhuma. Assim voltam as que tinham sumido pelo antigo limite de 40.',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-conversas-sem-limite',
     title: 'Conversas do assistente sem limite',
     items: [
