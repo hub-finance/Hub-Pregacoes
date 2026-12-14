@@ -29,8 +29,8 @@
   border-right: 1px solid #e4e4e4;
 }
 :root[data-theme='classico'] .app-shell > .rail::after {
-  filter: grayscale(1);
-  opacity: 0.05;
+  filter: grayscale(1) brightness(0.45);
+  opacity: 0.08;
 }
 :root[data-theme='classico'] .app-shell > .rail .rail-item.active,
 :root[data-theme='classico'] .app-shell > .rail .rail-item.active:hover {
@@ -72,8 +72,16 @@
   display: none;
 }
 :root[data-theme='classico'] .dash-hero-farol {
-  filter: grayscale(1);
-  opacity: 0.12;
+  /* em grafite, como o do menu: cinza claro ele sumia no branco (o dono
+     achou apagado demais) */
+  filter: grayscale(1) brightness(0.45) contrast(1.4);
+  opacity: 0.9;
+}
+@media (max-width: 899px) {
+  /* no celular ele fica atrás do texto: mais leve, mas ainda visível */
+  :root[data-theme='classico'] .dash-hero-farol {
+    opacity: 0.3;
+  }
 }
 :root[data-theme='classico'] .dash-hello {
   color: var(--text-3);
