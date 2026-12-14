@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-14-classico-farol',
+    title: 'Farol mais visível no tema Clássico',
+    items: [
+      {
+        title: 'O farol do Início agora aparece',
+        text: 'No tema Clássico, o farol ao lado do versículo do dia estava apagado demais. Agora vem em grafite, como o do menu.',
+      },
+    ],
+  },
+  {
     id: '2026-12-14-tema-classico',
     title: 'Tema Clássico, como a Bíblia impressa',
     items: [
