@@ -1,4 +1,5 @@
 import { db } from './db/db';
+import { mergeConversations } from './data/assistant';
 import { forgetMemoryCache } from './bible/repository';
 import { downloadBlob } from './share/share';
 import { HAS_RHEMA } from './edition';
@@ -54,6 +55,8 @@ export interface BackupExtra {
   commentaries: unknown[];
   commentaryEntries: unknown[];
   aiAnalyses: unknown[];
+  /** Conversas do assistente (até a v133 iam em `settings`, na chave `assistant:conversations`). */
+  assistantConversations?: unknown[];
   /** Registros de `settings` que são dados do usuário (assistente, base doutrinária…). */
   settings: unknown[];
 }
@@ -106,7 +109,9 @@ function wants(options: BackupOptions, part: BackupPart): boolean {
 const PART_TABLE: Partial<Record<(typeof TABLES)[number], BackupPart>> = { sermons: 'sermons', devotionals: 'courses' };
 
 
-const EXTRA_TABLES = ['dictionaries', 'dictionaryEntries', 'commentaries', 'commentaryEntries', 'aiAnalyses'] as const;
+const EXTRA_TABLES = ['dictionaries', 'dictionaryEntries', 'commentaries', 'commentaryEntries', 'aiAnalyses', 'assistantConversations'] as const;
+const ASSISTANT_TABLES: readonly string[] = ['aiAnalyses', 'assistantConversations'];
+const OLD_CONVERSATIONS_KEY = 'assistant:conversations';
 
 /* Um arquivo (Blob) não cabe em JSON: vai como base64 e volta como Blob. */
 interface PackedBlob { __blob: string; type: string }
@@ -147,7 +152,7 @@ async function collectExtra(want: (part: BackupPart) => boolean): Promise<Backup
   }
   const extra = { attachments: packed, settings: [] as unknown[] } as BackupExtra;
   for (const name of EXTRA_TABLES) {
-    const take = name === 'aiAnalyses' ? want('assistant') : want('dictionaries');
+    const take = ASSISTANT_TABLES.includes(name) ? want('assistant') : want('dictionaries');
     extra[name] = take ? await db.table(name).toArray() : [];
   }
   // só registros do usuário; marcas internas (reparos, caches) o app refaz.
@@ -183,10 +188,9 @@ export async function estimateBackupParts(): Promise<Record<BackupPart, PartSize
   const courses = await db.devotionals.toArray();
 
   const rows = await db.settings.toArray();
-  const conv = rows.find((r) => r.key === 'assistant:conversations')?.value;
   const mats = rows.find((r) => r.key === 'assistant:materials')?.value;
   const assistantBytes = rows.filter((r) => r.key.startsWith('assistant:')).reduce((n, r) => n + json(r), 0)
-    + json(await db.aiAnalyses.toArray());
+    + json(await db.aiAnalyses.toArray()) + json(await db.assistantConversations.toArray());
   const pack = rows.find((r) => r.key === 'doctrinal-pack');
 
   const dicts = await db.dictionaries.count();
@@ -200,7 +204,7 @@ export async function estimateBackupParts(): Promise<Record<BackupPart, PartSize
   };
   const dictBytes = (await sample('dictionaryEntries')) + (await sample('commentaryEntries'));
 
-  const nConv = Array.isArray(conv) ? conv.length : 0;
+  const nConv = await db.assistantConversations.count();
   const nMat = Array.isArray(mats) ? mats.length : 0;
   return {
     bibles: { bytes: bibleBytes, detail: ids.length ? plural(ids.length, 'Bíblia', 'Bíblias') : 'nenhuma importada' },
@@ -266,6 +270,7 @@ export async function createBackup(
     counts.dictionaries = extra.dictionaries.length;
     counts.commentaries = extra.commentaries.length;
     counts.aiAnalyses = extra.aiAnalyses.length;
+    counts.assistantConversations = extra.assistantConversations?.length ?? 0;
     counts.userSettings = extra.settings.length;
   }
 
@@ -365,12 +370,24 @@ export async function restoreBackup(
     for (const name of EXTRA_TABLES) {
       const rows = extra[name];
       if (!Array.isArray(rows) || !rows.length) continue;
-      await db.table(name).bulkPut(rows);
-      restored[name] = rows.length;
+      // conversas somam às do aparelho: um backup antigo devolve as que
+      // sumiram sem apagar as novas (na mesma conversa fica a mais recente)
+      if (name === 'assistantConversations') restored[name] = await mergeConversations(rows);
+      else {
+        await db.table(name).bulkPut(rows);
+        restored[name] = rows.length;
+      }
     }
     if (Array.isArray(extra.settings) && extra.settings.length) {
-      await db.settings.bulkPut(extra.settings as Parameters<typeof db.settings.bulkPut>[0]);
-      restored.userSettings = extra.settings.length;
+      // backups até a v133 trazem as conversas nesta chave: vão para a tabela
+      const rows = extra.settings as Array<{ key: string; value?: unknown }>;
+      const old = rows.find((r) => r.key === OLD_CONVERSATIONS_KEY)?.value;
+      if (Array.isArray(old) && old.length) {
+        restored.assistantConversations = (restored.assistantConversations ?? 0) + await mergeConversations(old);
+      }
+      const rest = rows.filter((r) => r.key !== OLD_CONVERSATIONS_KEY);
+      if (rest.length) await db.settings.bulkPut(rest as Parameters<typeof db.settings.bulkPut>[0]);
+      restored.userSettings = rest.length;
     }
   }
 

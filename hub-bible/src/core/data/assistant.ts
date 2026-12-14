@@ -7,8 +7,7 @@ import type { AssistantDocument, AssistantGoal } from '../ai/assistantDocument';
  *
  * Ficam na tabela `assistantConversations`, sem limite de quantidade (até a
  * v9 ficavam numa chave de `settings` com teto de 40, e as antigas sumiam).
- * Não entram no backup: o que o pregador quer guardar de vez ele salva como
- * anotação, e a anotação vai no backup.
+ * Vão no backup, na parte "Assistente bíblico".
  */
 
 export interface AssistantConversation {
@@ -25,6 +24,22 @@ export interface AssistantConversation {
 
 export async function listConversations(): Promise<AssistantConversation[]> {
   return db.assistantConversations.orderBy('updatedAt').reverse().toArray();
+}
+
+/**
+ * Junta conversas vindas de um backup às do aparelho, sem apagar nenhuma.
+ * Quando a mesma conversa existe dos dois lados, fica a mais recente.
+ * Devolve quantas foram gravadas.
+ */
+export async function mergeConversations(rows: unknown[]): Promise<number> {
+  const incoming = rows.filter((r): r is AssistantConversation =>
+    !!r && typeof r === 'object' && typeof (r as AssistantConversation).id === 'string'
+    && Array.isArray((r as AssistantConversation).messages));
+  if (!incoming.length) return 0;
+  const local = await db.assistantConversations.bulkGet(incoming.map((c) => c.id));
+  const take = incoming.filter((c, i) => !local[i] || (c.updatedAt ?? 0) > (local[i]!.updatedAt ?? 0));
+  if (take.length) await db.assistantConversations.bulkPut(take);
+  return take.length;
 }
 
 export function newConversation(): AssistantConversation {
