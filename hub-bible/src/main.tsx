@@ -18,6 +18,7 @@ import './styles/marinho.css';
 import './styles/bordo.css';
 import './styles/paletas.css';
 import './styles/shell.css';
+import './styles/classico.css';
 import { registerReaderFonts } from './styles/fonts';
 
 registerReaderFonts();
