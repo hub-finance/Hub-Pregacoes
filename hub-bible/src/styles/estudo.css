@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Estudo — no estilo do estudo impresso que o dono trouxe como modelo
+   ("A Ceia do Senhor", 14/12/2026): preto, azul-marinho e cinza.
+
+   Do impresso vêm: página branca; títulos em letra de livro, em negrito, com
+   um fio preto embaixo; o cabeçalho das tabelas em preto (aqui, o menu e a
+   barra de baixo); citações numa caixa com fio preto (o versículo do dia);
+   cantos quase retos e nada de sombra. O azul-marinho entra no lugar do
+   destaque: botão principal, item aberto e números dos versículos.
+
+   Vem depois de shell.css.
+   ========================================================================== */
+
+:root[data-theme='estudo'] {
+  --rail-bg: #111111;
+  --rail-fg: #e4e4e4;
+  --rail-strong: #ffffff;
+  --rail-muted: #9a9a9a;
+  --rail-accent: #a9bfdc;
+  --rail-accent-2: #c3d3e8;
+  --rail-ink: #ffffff;
+  --rail-line: rgba(255, 255, 255, 0.1);
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active: #1f3a5f;
+  --gold-grad: linear-gradient(180deg, #2b4c78, #1f3a5f);
+  --font-heading: 'Lora', var(--font-serif);
+}
+
+/* menu: o azul do farol, e a marca-d'água azul (o dourado vira marrom no preto) */
+:root[data-theme='estudo'] .app-shell > .rail::after {
+  background-image: url('../assets/farol-mark-azul.png');
+}
+:root[data-theme='estudo'] .app-shell > .rail .rail-item.active .ico {
+  background: #2b4c78;
+  color: #ffffff;
+}
+
+/* cartões como no impresso: fio cinza, canto quase reto, sem sombra */
+:root[data-theme='estudo'] .card,
+:root[data-theme='estudo'] .quick {
+  border-radius: 6px;
+  box-shadow: none;
+}
+:root[data-theme='estudo'] .card-link:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #111111;
+}
+
+/* títulos: letra de livro, negrito, com o fio preto embaixo */
+:root[data-theme='estudo'] .page-title,
+:root[data-theme='estudo'] .dash-head h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #111111;
+  flex: 1;
+}
+:root[data-theme='estudo'] .dash-head h2 {
+  font-size: 1.25rem;
+}
+:root[data-theme='estudo'] .section-title,
+:root[data-theme='estudo'] .dash-kicker,
+:root[data-theme='estudo'] .dash-tile-label {
+  color: #111111;
+}
+
+/* leitura: capitular preta em letra de livro, versículos em azul-marinho */
+:root[data-theme='estudo'][data-reader-style='tema'] .chapter-drop-cap {
+  color: #111111;
+  font-weight: 700;
+}
+:root[data-theme='estudo'][data-reader-style='tema'] .verse-num {
+  color: var(--accent);
+}
+
+/* Início: o versículo do dia na caixa de citação do impresso */
+:root[data-theme='estudo'] .dash-hero {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid #111111;
+  border-radius: 6px;
+  box-shadow: none;
+}
+:root[data-theme='estudo'] .dash-hero-sea {
+  display: none;
+}
+:root[data-theme='estudo'] .dash-hero-farol {
+  filter: grayscale(1) brightness(0.45) contrast(1.4);
+  opacity: 0.85;
+}
+:root[data-theme='estudo'] .dash-hello {
+  color: var(--text-3);
+}
+:root[data-theme='estudo'] .dash-hello b {
+  color: var(--text);
+}
+:root[data-theme='estudo'] .dash-verse {
+  color: var(--text);
+  font-style: italic;
+  font-size: 1.15rem;
+}
+:root[data-theme='estudo'] .dash-ref {
+  color: var(--accent);
+}
+:root[data-theme='estudo'] .page.dash .btn.dash-btn-gold.dash-btn-gold {
+  box-shadow: none;
+  border-radius: 6px;
+}
+:root[data-theme='estudo'] .dash-hero .btn.dash-btn-ghost.dash-btn-ghost {
+  border-color: #bdbdbd;
+  color: var(--text);
+  border-radius: 6px;
+}
+:root[data-theme='estudo'] .dash-hero .btn.dash-btn-ghost.dash-btn-ghost:hover {
+  border-color: #111111;
+}
+
+@media (max-width: 899px) {
+  :root[data-theme='estudo'] .dash-hero {
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  :root[data-theme='estudo'] .dash-hero-farol {
+    opacity: 0.25;
+  }
+  :root[data-theme='estudo'] .bottom-nav {
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+  :root[data-theme='estudo'] .bottom-nav-create {
+    border-radius: 10px;
+    box-shadow: 0 6px 14px rgba(31, 58, 95, 0.4);
+  }
+}
