@@ -66,10 +66,31 @@
   color: #111111;
 }
 
-/* leitura: capitular preta em letra de livro, versículos em azul-marinho */
+/* leitura: o azul-marinho nos detalhes (pedido do dono) — a capitular, o
+   "Capítulo 3" e um fio sob o nome do livro; o texto segue preto */
 :root[data-theme='estudo'][data-reader-style='tema'] .chapter-drop-cap {
-  color: #111111;
+  color: var(--accent);
   font-weight: 700;
+}
+:root[data-theme='estudo'][data-reader-style='tema'] .reader-book {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root[data-theme='estudo'][data-reader-style='tema'] .reader-head::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+:root[data-theme='estudo'][data-reader-style='tema'] .reader-chapter-label {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 :root[data-theme='estudo'][data-reader-style='tema'] .verse-num {
   color: var(--accent);
@@ -133,4 +154,20 @@
     border-radius: 10px;
     box-shadow: 0 6px 14px rgba(31, 58, 95, 0.4);
   }
+}
+
+/* seletor do capítulo e Anterior/Próximo: o nome em azul-marinho, com fio
+   azul no seletor, como as caixas do impresso */
+:root[data-theme='estudo'] .reader-pill {
+  color: var(--accent);
+  font-weight: 700;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: none;
+}
+:root[data-theme='estudo'] .reader-pill .reader-pill-caret {
+  color: var(--accent);
+}
+:root[data-theme='estudo'] .reader-nav .btn-ghost {
+  color: var(--accent);
+  font-weight: 700;
 }
