@@ -1,7 +1,7 @@
 /* =========================================================================
    Hub Bible — Design tokens
    Paleta sóbria e ministerial: papel quente, tinta profunda, dourado discreto.
-   Temas: clássico, sépia, institucional, ministerial, grafite e menta, índigo noturno, marinho e ouro, vinho e mel, preto e preto e amarelo.
+   Temas: estudo, clássico, sépia, institucional, ministerial, grafite e menta, índigo noturno, marinho e ouro, vinho e mel, preto e preto e amarelo.
    ========================================================================= */
 
 :root {
@@ -98,6 +98,36 @@
   --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.07);
   --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.12);
   --overlay: rgba(0, 0, 0, 0.38);
+}
+
+/* --------------------------------- estudo -------------------------------- */
+/* Como o estudo impresso que o dono trouxe (14/12/2026): página branca,
+   preto, azul-marinho e cinza. Os títulos em letra de livro com fio preto e
+   o menu preto como o cabeçalho das tabelas ficam em estudo.css. */
+:root[data-theme='estudo'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f0f0f0;
+  --surface: #ffffff;
+  --surface-2: #f0f0f0;
+  --surface-hover: #e9e9e9;
+  --border: #d4d4d4;
+  --border-strong: #111111;
+  --text: #111111;
+  --text-2: #3a3a3a;
+  --text-3: #666666;
+  --accent: #1f3a5f;
+  --accent-strong: #142a47;
+  --accent-soft: #e8edf4;
+  --accent-contrast: #ffffff;
+  --danger: #a8322b;
+  --success: #2e7a52;
+  --info: #1f3a5f;
+  --shadow-1: none;
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.08);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.14);
+  --overlay: rgba(0, 0, 0, 0.42);
 }
 
 /* --------------------------------- preto --------------------------------- */
@@ -433,7 +463,7 @@
 /* Só os temas de papel (claro e sépia). Os escuros e os azuis/verdes têm a
    regra própria acima — sem listá-los aqui, esta regra (mais específica por
    causa dos :not) vencia e deixava o texto preto sobre fundo escuro. */
-:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']):not([data-theme='grafite']):not([data-theme='indigo']):not([data-theme='classico']) {
+:root[data-contrast='high']:not([data-theme='marinho']):not([data-theme='amarelo']):not([data-theme='ministerial']):not([data-theme='institucional']):not([data-theme='preto']):not([data-theme='bordo']):not([data-theme='grafite']):not([data-theme='indigo']):not([data-theme='classico']):not([data-theme='estudo']) {
   --text: #000000;
   --text-2: #2a2620;
   --text-3: #4a443b;
@@ -449,6 +479,14 @@
   --border: #9a9a9a;
   --border-strong: #6a6a6a;
   --accent: #8a1018;
+}
+
+:root[data-contrast='high'][data-theme='estudo'] {
+  --text: #000000;
+  --text-2: #1e1e1e;
+  --text-3: #3d3d3d;
+  --border: #8a8a8a;
+  --accent: #102440;
 }
 
 /* ---------------------- categorias de marcação (grifos) ------------------- */

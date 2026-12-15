@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-15-tema-estudo',
+    title: 'Tema Estudo: preto, azul-marinho e cinza',
+    items: [
+      {
+        title: 'No estilo de um estudo impresso',
+        text: 'Página branca, títulos em letra de livro com um traço preto embaixo, menu preto e o azul-marinho nos botões e nos números dos versículos. Para escolher: Configurações → Tema → Estudo, ou o botão "Aa" na leitura.',
+      },
+    ],
+  },
+  {
     id: '2026-12-14-classico-farol',
     title: 'Farol mais visível no tema Clássico',
     items: [
