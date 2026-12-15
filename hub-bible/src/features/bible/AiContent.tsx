@@ -65,7 +65,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
   const navigate = useNavigate();
   const { notify } = useToast();
   const { settings } = useSettings();
-  const [format, setFormat] = useState<'aula' | 'topicos' | 'a4'>('aula');
+  const [format, setFormat] = useState<'aula' | 'topicos' | 'a4' | 'painel'>('aula');
   const [palette, setPalette] = useState<'azul' | 'vermelho' | 'vinho' | 'escuro'>('azul');
   const [busy, setBusy] = useState<'' | 'estudos' | 'pdf'>('');
   const run = async (kind: 'estudos' | 'pdf') => {
@@ -104,9 +104,10 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
             { value: 'aula', label: 'Aula — folha de apostila' },
             { value: 'topicos', label: 'Mensagem por tópicos' },
             { value: 'a4', label: 'Apostila em página A4' },
+            { value: 'painel', label: 'Estudo no estilo do app (azul-marinho e dourado)' },
           ]}
         />
-        <SelectInput
+        {format !== 'painel' && <SelectInput
           label="Cores"
           value={palette}
           onChange={(v) => setPalette(v as typeof palette)}
@@ -116,7 +117,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
             { value: 'vinho', label: 'Vinho e creme' },
             { value: 'escuro', label: 'Preto e dourado (escuro)' },
           ]}
-        />
+        />}
       </div>
       <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
         <button className="btn btn-primary" disabled={!!busy} onClick={() => run('estudos')}>

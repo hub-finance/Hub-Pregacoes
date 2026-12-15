@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-15-html-estilo-app',
+    title: 'Novo modelo de HTML no estilo do app',
+    items: [
+      {
+        title: 'Estudo em azul-marinho e dourado',
+        text: 'Ao gerar ou baixar um HTML, escolha o formato "Estudo no estilo do app": capa azul-marinho com o título, cada tópico num cartão branco com a barra dourada e os versículos em destaque. Fica no "Gerar em HTML" do assistente, no "Levar este estudo" e no botão HTML dos arquivos PDF e Word.',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-tema-estudo',
     title: 'Tema Estudo: preto, azul-marinho e cinza',
     items: [

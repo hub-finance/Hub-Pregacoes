@@ -27,9 +27,13 @@ import type { Devotional, Sermon, Study } from '../db/types';
 /**
  * topicos: um tópico por tela, como no Gerador; aula: a folha de apostila
  * corrida com os mesmos controles (o desenho da "Aula Pastoral" do dono);
- * a4: a página simples, para estudar e imprimir.
+ * a4: a página simples, para estudar e imprimir;
+ * painel: o estudo com a cara do app no tema Marinho e ouro — capa
+ * azul-marinho, tópicos em cartões brancos com a barra dourada (pedido do
+ * dono, com as fotos do Início e do assistente como modelo). Tem cores
+ * próprias: a escolha de cores não muda este formato.
  */
-export type HtmlFormat = 'topicos' | 'aula' | 'a4';
+export type HtmlFormat = 'topicos' | 'aula' | 'a4' | 'painel';
 /** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
 export type HtmlPalette = 'azul' | 'vermelho' | 'vinho' | 'escuro';
 
@@ -329,6 +333,76 @@ ${body}
 `;
 }
 
+/* ───────────── Painel — o estudo com a cara do app (marinho e ouro) ───────────── */
+
+/**
+ * Um tópico por cartão. O h2 leva a etiqueta escondida atrás de um travessão
+ * (o leitor do app monta o menu pelo texto do h2), e o bloco JSON
+ * `script#mensagem` vai junto para o PDF e o Modo Pregação lerem os tópicos
+ * do jeito certo.
+ */
+function painelHtml(message: Message, origin: string): string {
+  const card = (blocks: Block[], head = '') =>
+    `<section class="card">${head}${blocks.map(blockHtml).join('\n')}</section>`;
+  const topics = message.topicos.map((t) =>
+    card(t.blocos, `<h2>${t.etiqueta ? `<span class="kicker">${escapeHtml(t.etiqueta)}</span><span class="sep"> — </span>` : ''}${escapeHtml(t.titulo)}</h2>`));
+  const body = [message.abertura.length ? card(message.abertura) : '', ...topics].filter(Boolean).join('\n');
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(message.titulo)}</title>
+${paletteMeta('azul')}
+<style>
+@page{size:A4;margin:14mm 12mm}
+*{box-sizing:border-box}
+html{background:#EEF2F7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:#14243F;font:400 1.04rem/1.65 'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif}
+.capa{position:relative;overflow:hidden;color:#fff;padding:44px 24px 40px;border-radius:0 0 28px 28px;
+background:radial-gradient(1.5px 1.5px at 78% 22%,#fff8 50%,transparent),radial-gradient(1px 1px at 88% 58%,#fff7 50%,transparent),
+radial-gradient(1.2px 1.2px at 64% 74%,#fff6 50%,transparent),radial-gradient(120% 90% at 85% 100%,#1d3f6e 0%,transparent 60%),
+linear-gradient(160deg,#12305A 0%,#0B1F3D 55%,#081730 100%)}
+.capa-in{max-width:46rem;margin:0 auto}
+.capa .origem{margin:0 0 10px;color:#D9B46A;font-weight:700;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+h1{margin:0;font-size:2rem;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.capa .fio{width:64px;height:3px;margin-top:18px;border-radius:2px;background:linear-gradient(90deg,#E2C27E,#B8892A)}
+main{max-width:46rem;margin:0 auto;padding:22px 16px 48px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border:1px solid #DCE3EE;border-left:4px solid #B8892A;border-radius:22px;padding:20px 22px;box-shadow:0 6px 18px rgba(16,35,66,.06)}
+h2{margin:0 0 .6em;color:#8A6A2F;font-size:1.32rem;line-height:1.3;font-weight:700;break-after:avoid}
+h2 .kicker{display:block;margin-bottom:4px;color:#B8892A;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+h2 .sep{display:none}
+h3{margin:1.1em 0 .4em;color:#12305A;font-size:1.1rem;break-after:avoid}
+p{margin:0 0 .8em}
+.card>:last-child{margin-bottom:0}
+strong{color:#0B1F3D}
+ul{margin:0 0 .9em;padding-left:1.3em}
+li{margin-bottom:.35em}
+li::marker{color:#B8892A}
+blockquote{margin:.9em 0 1em;padding:.8em 1em;background:#F4F6FA;border-left:4px solid #B8892A;border-radius:0 14px 14px 0;break-inside:avoid}
+blockquote p{margin:0;font-style:italic;color:#1D2F4F}
+cite{display:block;margin-top:.45em;font-style:normal;font-weight:700;font-size:.86em;letter-spacing:.03em;color:#8A6A2F}
+.destaque{margin:.9em 0;padding:.85em 1em;color:#fff;font-weight:600;border-radius:14px;border-left:4px solid #D9B46A;background:linear-gradient(160deg,#12305A,#0B1F3D)}
+.destaque strong{color:#F0D79C}
+.refs{color:#8A6A2F;font-weight:600}
+@media (min-width:760px){.capa{padding:56px 32px 52px;border-radius:0 0 32px 32px}h1{font-size:2.4rem}main{padding:28px 24px 64px}.card{padding:26px 30px}}
+@media print{html{background:#fff}.capa{border-radius:0 0 18px 18px}main{padding:16px 0 0}.card{box-shadow:none;break-inside:auto}}
+</style>
+</head>
+<body>
+<div class="capa"><div class="capa-in">
+${origin ? `<p class="origem">${escapeHtml(origin)}</p>` : ''}<h1>${escapeHtml(message.titulo)}</h1>
+<div class="fio"></div>
+</div></div>
+<main>
+${body}
+</main>
+<script type="application/json" id="mensagem">${scriptJson(message)}</script>
+</body>
+</html>
+`;
+}
+
 /* ───────────── Aula — folha de apostila (desenho do dono) ───────────── */
 
 /** Cores da folha: o modelo nasce em vinho e creme; as outras sobrepõem. */
@@ -409,6 +483,7 @@ function aulaHtml(message: Message, palette: HtmlPalette, origin: string): strin
  */
 export function messageHtml(message: Message, format: HtmlFormat, palette: HtmlPalette = 'azul', origin = ''): string {
   if (format === 'aula') return aulaHtml(message, palette, origin);
+  if (format === 'painel') return painelHtml(message, origin);
   return format === 'a4' ? a4Html(message, palette) : topicsHtml(message, palette);
 }
 
