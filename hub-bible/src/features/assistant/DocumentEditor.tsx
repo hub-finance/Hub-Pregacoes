@@ -279,19 +279,23 @@ export function DocumentEditor({
               { value: 'topicos', label: 'Mensagem por tópicos (como no Gerador)' },
               { value: 'aula', label: 'Aula — folha de apostila (com tópicos e cronômetro)' },
               { value: 'a4', label: 'Apostila em página A4' },
+              { value: 'painel', label: 'Estudo no estilo do app (azul-marinho e dourado)' },
             ]}
           />
-          <SelectInput
-            label="Cores"
-            value={htmlPalette}
-            onChange={(v) => setHtmlPalette(v as HtmlPalette)}
-            options={[
-              { value: 'azul', label: 'Azul e dourado' },
-              { value: 'vermelho', label: 'Vermelho e preto' },
-              { value: 'vinho', label: 'Vinho e creme' },
-              { value: 'escuro', label: 'Preto e dourado (escuro)' },
-            ]}
-          />
+          {/* o estudo no estilo do app tem cores próprias */}
+          {htmlFormat !== 'painel' && (
+            <SelectInput
+              label="Cores"
+              value={htmlPalette}
+              onChange={(v) => setHtmlPalette(v as HtmlPalette)}
+              options={[
+                { value: 'azul', label: 'Azul e dourado' },
+                { value: 'vermelho', label: 'Vermelho e preto' },
+                { value: 'vinho', label: 'Vinho e creme' },
+                { value: 'escuro', label: 'Preto e dourado (escuro)' },
+              ]}
+            />
+          )}
           <SelectInput
             label="Guardar em"
             value={htmlTarget}
