@@ -64,6 +64,35 @@ const FOCUS_RULE =
   'Se um correlato merecer estudo, diga numa linha no fim que ele pede um estudo próprio. ' +
   'Quando o pedido é um título com ações (por exemplo, "Ouça, creia e declare"), o assunto são exatamente essas partes — ouvir a Palavra, crer, declarar —, na ordem dada, e nada além delas.';
 
+/**
+ * O que o pregador pôs entre aspas no pedido (pedido do dono: "coloquei aspas
+ * para ele focar"). Aspas retas e curvas; trechos vazios ficam de fora.
+ */
+export function quotedFocus(text: string): string[] {
+  const found = [...text.matchAll(/"([^"\n]{1,120})"|“([^”\n]{1,120})”|«([^»\n]{1,120})»/g)]
+    .map((m) => (m[1] ?? m[2] ?? m[3] ?? '').trim())
+    .filter(Boolean);
+  return [...new Set(found)];
+}
+
+/**
+ * A trava de foco das aspas. Sem ela, o molde do estudo (Nova Aliança,
+ * aplicação…) puxava o texto para o crente e para temas vizinhos, e o
+ * estudo saía genérico.
+ */
+export function quotedFocusRule(text: string): string {
+  const quoted = quotedFocus(text);
+  if (!quoted.length) return '';
+  const list = quoted.map((q) => `"${q}"`).join(', ');
+  const request = text.replace(/\s+/g, ' ').trim();
+  return [
+    `FOCO MARCADO ENTRE ASPAS: o pregador pôs ${list} entre aspas no pedido ("${request}").`,
+    `As aspas dizem de quem ou de quê o assunto trata e são o centro obrigatório: o estudo inteiro é sobre o pedido APLICADO a ${list} — o acontecimento, a pessoa ou o conceito marcado, nele mesmo.`,
+    'Cada seção, inclusive as do molde (contexto, original, doutrina, Cristo e a Nova Aliança, aplicação), começa no que está entre aspas e volta a ele; os versículos escolhidos tratam diretamente disso.',
+    'O que passa para outro sujeito ou tema (o crente, a Igreja, a autoridade, outros assuntos) só entra como consequência, em uma ou duas frases, nunca como seção, tópico ou parágrafo próprio.',
+  ].join(' ');
+}
+
 const ASSISTANT_PROMPT = `
 ═══════════════════════════════════════════════
 ASSISTENTE BÍBLICO DOUTRINÁRIO DA PALAVRA DA FÉ
@@ -250,6 +279,7 @@ C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregad
 D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
 E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
 F. Aplicação ministerial: a aplicação é coerente com o texto, clara e preserva o sentido bíblico? Edifica e forma maturidade?
+G. Foco no pedido: o estudo trata do que foi pedido? Se vier "FOCO MARCADO ENTRE ASPAS", todo trecho, parágrafo ou seção que se afasta do que está entre aspas (por exemplo, passando a falar do crente ou de outro tema) é CORREÇÃO NECESSÁRIA: reduzir a uma frase de consequência ou trocar por conteúdo centrado no foco. Estudo que se afastou do foco em parte importante não pode ser APROVADO.
 
 PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
 
@@ -535,6 +565,7 @@ export async function runAssistant(input: {
   const header = [
     GOAL_HINT[input.goal ?? 'livre'],
     FOCUS_RULE,
+    quotedFocusRule(input.text),
     MODE_HINT[input.mode],
     DEPTH_HINT[input.depth],
     input.passage.trim() ? `PASSAGEM EM FOCO: ${input.passage.trim()}` : '',
@@ -623,6 +654,7 @@ async function reviewDraft(input: {
     content: [
       REVIEW_PROMPT,
       `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      quotedFocusRule(input.request),
       `ESTUDO A REVISAR:\n<<<\n${input.draft}\n>>>`,
       input.material,
       input.ctxBlock,
@@ -638,6 +670,7 @@ async function reviewDraft(input: {
     content: [
       APPLY_REVIEW,
       `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
+      quotedFocusRule(input.request),
       `ESTUDO:\n<<<\n${input.draft}\n>>>`,
       `RELATÓRIO DO REVISOR:\n<<<\n${report}\n>>>`,
       input.ctxBlock,
@@ -687,7 +720,9 @@ export async function draftDocumentText(input: {
 
   const turns: ChatTurn[] = input.history.slice(-12).map((m) => ({ role: m.role, content: m.content }));
   if (turns[0]?.role === 'assistant') turns.shift();
-  turns.push({ role: 'user', content: [GOAL_HINT[goal], FOCUS_RULE, order, ctx.block].filter(Boolean).join('\n\n') });
+  // as aspas do primeiro pedido valem para o documento inteiro
+  const focus = quotedFocusRule([input.history.find((m) => m.role === 'user')?.content ?? '', revising ? input.request! : ''].join('\n'));
+  turns.push({ role: 'user', content: [GOAL_HINT[goal], FOCUS_RULE, focus, order, ctx.block].filter(Boolean).join('\n\n') });
 
   const maxTokens = goal === 'resumo' ? 4096 : 12288;
   const raw = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();

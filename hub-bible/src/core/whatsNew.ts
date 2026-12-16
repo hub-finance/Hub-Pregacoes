@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-16-foco-aspas',
+    title: 'O assistente respeita o que vai entre aspas',
+    items: [
+      {
+        title: 'Aspas marcam o foco do estudo',
+        text: 'No Assistente bíblico, o que você puser entre aspas vira o centro obrigatório. Por exemplo, em O poder da ressurreição de "Jesus", o estudo inteiro fica na ressurreição de Jesus, e o que é sobre o crente ou outros temas entra só como consequência, em uma ou duas frases. O revisor doutrinário confere isso antes de entregar, e o documento montado segue o mesmo foco.',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-html-estilo-app',
     title: 'Novo modelo de HTML no estilo do app',
     items: [
