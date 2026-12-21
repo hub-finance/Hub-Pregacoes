@@ -23,7 +23,7 @@ import { loadAvailableTranslations } from '../../core/bible/repository';
 import { SyncPanel } from './SyncPanel';
 import { AiConfigPanel } from './AiConfigPanel';
 import { slugify } from '../../core/categories';
-import { APP_VERSION } from '../../core/edition';
+import { APP_VERSION, OWNER_NAME, SPECIAL_EDITION } from '../../core/edition';
 
 /**
  * A versão que a tela mostra. O número depois do ponto é a compilação — o mesmo
@@ -104,6 +104,7 @@ export default function SettingsPage() {
               { value: 'grafite', label: 'Grafite e menta (grafite, aço e verde menta)' },
               { value: 'preto', label: 'Preto (leitura à noite, com relevo)' },
               { value: 'amarelo', label: 'Preto e amarelo' },
+              ...(SPECIAL_EDITION ? [{ value: 'petroleo', label: 'Petróleo e ouro (edição limitada)' }] : []),
             ]}
           />
           <Toggle
@@ -322,6 +323,11 @@ export default function SettingsPage() {
             <span style={{ flex: 1 }}>{tr("Farol da Palavra")}</span>
             <span className="badge">v{APP_VERSION}</span>
           </div>
+          {SPECIAL_EDITION && (
+            <p className="small" style={{ margin: 0 }}>
+              <b>{tr('Edição limitada')}</b>{OWNER_NAME ? ` — ${OWNER_NAME}` : ''}
+            </p>
+          )}
           <Link className="btn btn-sm" to="/novidades" style={{ alignSelf: 'flex-start' }}>
             {tr("Novidades — o que mudou")}
           </Link>

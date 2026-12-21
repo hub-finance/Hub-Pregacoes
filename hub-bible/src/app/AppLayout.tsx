@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { SearchScopeProvider, useScopedSearch } from './SearchScope';
 import { ImmersiveProvider, useImmersive } from './Immersive';
 import { BrandCrest } from '../components/BrandCrest';
+import { OWNER_NAME, SPECIAL_EDITION } from '../core/edition';
 import { Sheet } from '../components/Sheet';
 import { bookName } from '../core/bible/canon';
 import { newSermon, newStudy, saveDoc } from '../core/data/documents';
@@ -27,12 +28,13 @@ const THEME_LABEL: Record<ResolvedTheme, string> = {
   amarelo: 'preto e amarelo',
   classico: 'clássico',
   estudo: 'estudo',
+  petroleo: 'petróleo e ouro',
 };
 
 /* A lua serve aos dois temas escuros: o que muda entre eles é a cor da tela,
    e o ícone já vem tingido por ela. */
 const themeIcon = (theme: ResolvedTheme): IconName =>
-  theme === 'marinho' || theme === 'bordo' || theme === 'institucional' || theme === 'classico' || theme === 'estudo' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
+  theme === 'marinho' || theme === 'petroleo' || theme === 'bordo' || theme === 'institucional' || theme === 'classico' || theme === 'estudo' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   /* O provider precisa envolver `children` para que as telas registrem a busca
@@ -83,7 +85,9 @@ function AppShell({ children }: { children: ReactNode }) {
 
   const cycleTheme = () => {
     // do papel ao mais escuro, na ordem em que a vista desce a luz
-    const order = ['estudo', 'classico', 'sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
+    const base = ['estudo', 'classico', 'sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
+    // o tema exclusivo só existe na edição limitada
+    const order: ResolvedTheme[] = SPECIAL_EDITION ? ['petroleo', ...base] : [...base];
     const current = order.indexOf(resolvedTheme);
     update({ theme: order[(current + 1) % order.length] });
   };
@@ -105,6 +109,12 @@ function AppShell({ children }: { children: ReactNode }) {
           <span className="rail-brand-text">
             <span className="rail-brand-name" ref={nameRef}>{t('Farol')}</span>
             <span className="rail-brand-sub">{t('da Palavra')}</span>
+            {SPECIAL_EDITION && (
+              <span className="rail-edition">
+                {t('Edição limitada')}
+                {OWNER_NAME && <span className="rail-edition-owner">{OWNER_NAME}</span>}
+              </span>
+            )}
           </span>
           <button
             className="icon-btn rail-toggle"

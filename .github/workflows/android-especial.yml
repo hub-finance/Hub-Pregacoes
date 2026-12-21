@@ -1,0 +1,122 @@
+# Gera o APK da edição limitada do Farol da Palavra.
+#
+# É a edição completa (português e inglês, Rhema e Escola de Ministros) com o
+# tema exclusivo Petróleo e ouro, o inglês de partida e o nome do dono já
+# preenchido. O nome não fica no código: vem da variável `HUB_OWNER` do
+# repositório (Settings › Secrets and variables › Actions › Variables).
+#
+# Entregue em mãos: o APK fica só nos Artifacts desta execução (pede login no
+# GitHub), nunca nas versões públicas (Release). Identificador próprio no
+# Android (`app.hubbible.leitor.especial`), então não se mistura com a
+# edição completa.
+name: APK edição limitada
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: hub-bible/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: hub-bible
+        run: npm ci
+
+      # O mesmo `HUB_BUILD` do versionCode entra no app web, que o mostra em
+      # Configurações › Sobre: é assim que se confere no aparelho se a versão
+      # instalada é a nova.
+      - name: Compilar o app web
+        working-directory: hub-bible
+        env:
+          HUB_BUILD: ${{ github.run_number }}
+          HUB_SPECIAL: '1'
+          HUB_OWNER: ${{ vars.HUB_OWNER }}
+        run: |
+          if [ -z "$HUB_OWNER" ]; then echo "Falta a variável HUB_OWNER (Settings › Secrets and variables › Actions › Variables)"; exit 1; fi
+          npm run build
+
+      # O service worker não entra no APK. Dentro do aplicativo ele não tem
+      # função — os arquivos já vêm no pacote — e o cache dele sobrevive à
+      # atualização, fazendo uma versão nova continuar mostrando telas antigas.
+      # Sem `sw.js` no pacote, um service worker que tenha sobrado de uma
+      # instalação anterior recebe 404 na verificação e o próprio sistema o
+      # remove.
+      - name: Tirar o service worker do pacote Android
+        working-directory: hub-bible
+        run: rm -f dist/sw.js dist/workbox-*.js dist/registerSW.js
+
+      # copia dist/ para dentro do projeto Android; é o passo que o .gitignore
+      # dispensa de versionar
+      - name: Sincronizar com o projeto Android
+        working-directory: hub-bible
+        run: npx cap sync android
+
+      # `cache: gradle` guarda as bibliotecas do Android entre uma execução e
+      # outra. Sem isso tudo era baixado de novo do Maven Central a cada APK, e
+      # o servidor às vezes recusava por excesso de pedidos (erro 429).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            hub-bible/android/**/*.gradle*
+            hub-bible/android/**/gradle-wrapper.properties
+
+      # O Maven Central às vezes recusa (429) as máquinas do GitHub, mesmo com as
+      # novas tentativas. O Gradle aplica sozinho os scripts de init.d: este
+      # troca o endereço dele pelo espelho oficial do Google, nos repositórios
+      # do app e nos dos plugins (que declaram os próprios).
+      - name: Usar o espelho do Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/espelho-maven.gradle <<'GRADLE'
+            // Busca o Maven Central no espelho do Google: o servidor principal recusa (429)
+            // pedidos das máquinas do GitHub quando há muito movimento.
+            def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            def redirect = { RepositoryHandler repos ->
+              repos.configureEach { repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                  repo.url = mirror
+                }
+              }
+            }
+            settingsEvaluated { settings -> redirect(settings.pluginManagement.repositories) }
+            allprojects {
+              redirect(buildscript.repositories)
+              redirect(repositories)
+            }
+          GRADLE
+
+      # `HUB_BUILD` vira o versionCode. Sem ele todo APK saía como versão 1, e o
+      # Android recusa instalar por cima quando o número não sobe — era por isso
+      # que consertos entregues aqui não chegavam ao aparelho.
+      - name: Gerar o APK
+        working-directory: hub-bible/android
+        env:
+          HUB_BUILD: ${{ github.run_number }}
+          HUB_SPECIAL: '1'
+        run: |
+          # o nome no ícone, em inglês (o idioma de partida desta edição)
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">Lighthouse of the Word</string>|; s|<string name="title_activity_main">.*</string>|<string name="title_activity_main">Lighthouse of the Word</string>|' app/src/main/res/values/strings.xml
+          chmod +x ./gradlew
+          # se o servidor de bibliotecas recusar (429), espera e tenta de novo
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $i = 3 ] && exit 1; sleep $((60 * i)); done
+
+      - name: Anexar o APK à execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: edicao-limitada-v${{ github.run_number }}
+          path: hub-bible/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

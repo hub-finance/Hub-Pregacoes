@@ -10,8 +10,9 @@ import {
 import type { HighlightCategory } from '../categories';
 import { HIGHLIGHT_CATEGORIES } from '../categories';
 import { setLang, type Lang } from '../i18n';
+import { OWNER_NAME, SPECIAL_EDITION } from '../edition';
 
-export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'classico' | 'estudo';
+export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'classico' | 'estudo' | 'petroleo';
 
 /**
  * Temas que saíram (pedido do pregador) e o mais parecido que fica no lugar:
@@ -39,6 +40,7 @@ const THEME_COLOR: Record<ResolvedTheme, string> = {
   amarelo: '#000000',
   classico: '#ffffff',
   estudo: '#111111',
+  petroleo: '#0a3238',
 };
 
 /**
@@ -156,9 +158,12 @@ const SETTINGS_VERSION = 3;
 
 const STORAGE_KEY = 'hub-bible:appearance';
 
+/* a edição limitada já abre do jeito do dono: o nome, o tema exclusivo, o
+   inglês e a King James */
 export const DEFAULT_SETTINGS: AppSettings = {
-  userName: '',
-  theme: 'system',
+  userName: OWNER_NAME,
+  theme: SPECIAL_EDITION ? 'petroleo' : 'system',
+  ...(SPECIAL_EDITION ? { language: 'en' as Lang } : {}),
   shareBackground: undefined,
   shareMark: undefined,
   shareFormat: undefined,
@@ -175,7 +180,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dropCap: true,
   immersiveReading: true,
   railCollapsed: false,
-  defaultTranslation: 'pt_almeida',
+  defaultTranslation: SPECIAL_EDITION ? 'en_kjv' : 'pt_almeida',
   compareTranslation: null,
   compareTranslations: [],
   compareLayout: 'stacked',
@@ -209,6 +214,8 @@ function migrate(merged: AppSettings, storedVersion: number): AppSettings {
   }
   const retired = RETIRED_THEMES[next.theme as string];
   if (retired) next = { ...next, theme: retired };
+  // o tema exclusivo da edição limitada não existe nas outras edições
+  if (next.theme === 'petroleo' && !SPECIAL_EDITION) next = { ...next, theme: 'marinho' };
   return { ...next, settingsVersion: SETTINGS_VERSION };
 }
 

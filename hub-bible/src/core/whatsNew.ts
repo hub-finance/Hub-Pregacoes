@@ -1,4 +1,4 @@
-import { HAS_RHEMA } from './edition';
+import { HAS_RHEMA, SPECIAL_EDITION } from './edition';
 import { getLang } from './i18n';
 
 /**
@@ -7,7 +7,8 @@ import { getLang } from './i18n';
  * Depois de atualizar, a tela de Novidades abre uma vez com as entradas que
  * ainda não foram vistas. Para acrescentar uma: ponha a nova NO TOPO, com um
  * `id` novo (nunca reaproveite), e escreva o que a pessoa vê e onde tocar.
- * `full: true` marca o que só existe na edição completa (Rhema, Escola).
+ * `full: true` marca o que só existe na edição completa (Rhema, Escola);
+ * `special: true` (na entrada), o que só existe na edição limitada.
  */
 
 export interface WhatsNewItem {
@@ -27,9 +28,39 @@ export interface WhatsNewEntry {
    * têm esta versão: o histórico antigo descreve telas em português.
    */
   en?: { title: string; items: WhatsNewItem[] };
+  /** Só na edição limitada (o tema exclusivo e o selo). */
+  special?: boolean;
 }
 
 const ENTRIES: WhatsNewEntry[] = [
+  {
+    id: '2026-12-21-edicao-limitada',
+    special: true,
+    title: 'Edição limitada',
+    items: [
+      {
+        title: 'Um design só seu: Petróleo e ouro',
+        text: 'Esta edição vem com um tema exclusivo: menu e barras em azul-petróleo, o conteúdo em branco para ler e os destaques em dourado. Para trocar de tema, toque no botão de tema no alto ou vá em Configurações › Aparência e leitura.',
+      },
+      {
+        title: 'Tudo da edição completa',
+        text: 'O aplicativo inteiro, em português e inglês, com Rhema e Escola de Ministros. O selo da edição limitada aparece no menu, no Início e em Configurações › Sobre.',
+      },
+    ],
+    en: {
+      title: 'Limited Edition',
+      items: [
+        {
+          title: 'A design of your own: Petrol and gold',
+          text: 'This edition comes with an exclusive theme: menu and bars in petrol blue, content in white for reading and highlights in gold. To change the theme, tap the theme button at the top or go to Settings › Appearance and reading.',
+        },
+        {
+          title: 'Everything in the complete edition',
+          text: 'The whole app, in English and Portuguese, with Rhema and the School of Ministry. The Limited Edition seal appears in the menu, on Home and in Settings › About.',
+        },
+      ],
+    },
+  },
   {
     id: '2026-12-22-bilingue',
     title: 'O app agora também em inglês',
@@ -708,6 +739,7 @@ const SEEN_KEY = 'hub-bible:novidades:visto';
 const SETTINGS_KEY = 'hub-bible:appearance';
 
 function visible(entry: WhatsNewEntry): WhatsNewEntry {
+  if (entry.special && !SPECIAL_EDITION) return { ...entry, items: [] };
   if (getLang() === 'en') {
     if (!entry.en) return { ...entry, items: [] };
     entry = { ...entry, title: entry.en.title, reducedTitle: undefined, items: entry.en.items };

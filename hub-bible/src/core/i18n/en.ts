@@ -1578,4 +1578,12 @@ export const EN: Record<string, string> = {
   "Não encontrei no aparelho material sobre isso. Cite uma passagem (ex.: Romanos 5:1), uma palavra do original (ex.: pistis, emunah) ou um tema do dicionário (ex.: justificação, graça, cura) e eu monto de novo.": "I found no material about this on the device. Mention a passage (e.g. Romans 5:1), an original word (e.g. pistis, emunah) or a dictionary theme (e.g. justification, grace, healing) and I will build it again.",
   "Importe a apostila em PDF ou Word e dê a aula com a Bíblia ao lado — ou escreva um estudo.": "Import the handout as PDF or Word and teach with the Bible alongside — or write a study.",
   "Importe o material do curso em PDF, Word ou apresentação — e ensine com a Bíblia ao lado.": "Import the course material as PDF, Word or a presentation — and teach with the Bible alongside.",
+  "Edição limitada": "Limited Edition",
+  "Petróleo e ouro (edição limitada)": "Petrol and gold (limited edition)",
+  "Petróleo e ouro": "Petrol and gold",
+  "petróleo e ouro": "petrol and gold",
+  "Entrando…": "Signing in…",
+  "Entrar": "Sign in",
+  "Criando…": "Creating…",
+  "Criar conta": "Create account",
 };

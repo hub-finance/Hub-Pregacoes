@@ -9,7 +9,10 @@ def hubBuild = (System.getenv("HUB_BUILD") ?: "1").toInteger()
    tem o seu identificador, então uma nunca instala por cima da outra e cada
    APK só atualiza a própria edição. */
 def hubReduzida = System.getenv("HUB_EDITION") == "reduzida"
-def hubAppId = hubReduzida ? "app.hubbible.leitor.v2" : "app.hubbible.leitor"
+/* Edição limitada (HUB_SPECIAL=1): entregue em mãos, com identificador
+   próprio — nunca instala por cima da completa nem é substituída por ela. */
+def hubEspecial = !hubReduzida && System.getenv("HUB_SPECIAL") == "1"
+def hubAppId = hubReduzida ? "app.hubbible.leitor.v2" : hubEspecial ? "app.hubbible.leitor.especial" : "app.hubbible.leitor"
 def hubVersionName = hubReduzida ? "2.0.${hubBuild}" : "1.0.${hubBuild}"
 
 android {

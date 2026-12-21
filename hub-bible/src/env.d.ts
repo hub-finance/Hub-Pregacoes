@@ -6,3 +6,5 @@
  */
 declare const __HUB_BUILD__: string;
 declare const __HUB_EDITION__: 'completa' | 'reduzida';
+declare const __HUB_SPECIAL__: boolean;
+declare const __HUB_OWNER__: string;

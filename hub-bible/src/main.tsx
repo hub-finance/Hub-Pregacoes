@@ -15,6 +15,7 @@ import './styles/assistant.css';
 import './styles/institucional.css';
 import './styles/preto.css';
 import './styles/marinho.css';
+import './styles/petroleo.css';
 import './styles/bordo.css';
 import './styles/paletas.css';
 import './styles/shell.css';

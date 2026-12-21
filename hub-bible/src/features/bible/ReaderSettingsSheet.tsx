@@ -2,6 +2,7 @@ import { Sheet } from '../../components/Sheet';
 import { FONT_POINTS_MAX, FONT_POINTS_MIN, pointsToScale, scaleToPoints } from '../../core/settings/fontPoints';
 import { Icon, type IconName } from '../../components/Icon';
 import { RangeInput, SelectInput } from '../../components/ui';
+import { SPECIAL_EDITION } from '../../core/edition';
 import { MEASURE_PRESETS, READER_FONT_OPTIONS, READER_STYLE_OPTIONS, useSettings, type ReaderFont, type ReaderStyle, type ThemeChoice } from '../../core/settings/SettingsContext';
 import { t as tr } from '../../core/i18n';
 
@@ -21,6 +22,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
     { id: 'preto', label: 'Preto', icon: 'moon' as const },
     { id: 'amarelo', label: 'Preto e amarelo', icon: 'moon' as const },
     { id: 'institucional', label: 'Institucional', icon: 'sun' as const },
+    ...(SPECIAL_EDITION ? [{ id: 'petroleo' as const, label: 'Petróleo e ouro', icon: 'sun' as const }] : []),
     { id: 'system', label: 'Sistema', icon: 'settings' as const },
   ];
 

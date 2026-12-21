@@ -121,10 +121,10 @@ export function SyncPanel() {
       )}
       <div className="row row-wrap">
         <button type="submit" className="btn btn-primary" disabled={busy !== null}>
-          {busy === 'entrar' ? 'Entrando…' : 'Entrar'}
+          {busy === 'entrar' ? t('Entrando…') : t('Entrar')}
         </button>
         <button type="button" className="btn btn-ghost" disabled={busy !== null} onClick={() => void submit('criar')}>
-          {busy === 'criar' ? 'Criando…' : 'Criar conta'}
+          {busy === 'criar' ? t('Criando…') : t('Criar conta')}
         </button>
       </div>
     </form>
