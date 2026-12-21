@@ -13,6 +13,7 @@ import { activeSwaps, simplifyWords, vocabularyRule } from './plainWords';
 import { loadAvailableTranslations, getChapter } from '../bible/repository';
 import { parseReference } from '../bible/reference';
 import { bookName } from '../bible/canon';
+import { getLang, t } from '../i18n';
 import { buildDoctrinalSection, findGuidesForPassage, getDoctrinalPack } from '../bible/doctrinalPack';
 
 /* ──────────────────── comparação multi-tradução ──────────────────── */
@@ -252,6 +253,31 @@ REGRAS METODOLÓGICAS:
 - Seja preciso, direto e acessível a um pastor que prepara estudo ou sermão; sem rodeios nem palavreado.
 - Cada seção traz só o essencial, em poucos parágrafos ou itens. Se uma seção não se aplica a este texto, pule-a em vez de preenchê-la.`,
 };
+
+/**
+ * Com a bandeira dos EUA, a resposta vem em inglês. As regras do sistema
+ * continuam em português (são longas e bem afinadas); esta nota vem por
+ * último e vale sobre qualquer menção a "português". A Escritura nunca é
+ * traduzida pela IA: só se cita o texto que veio do aparelho.
+ */
+export function languageRule(): string {
+  if (getLang() !== 'en') return '';
+  return `
+═══════════════════════════════════════════════
+LANGUAGE OVERRIDE — the user has the app in English
+═══════════════════════════════════════════════
+This rule takes precedence over every instruction above that mentions Portuguese.
+- Write the whole answer in clear, natural American English: headings, explanations,
+  applications, questions. Same tone, structure and rules as above.
+- Bible references in English form inside brackets: [John 3:16], [Romans 5:1-5],
+  [1 Corinthians 13:4], [Psalm 23:1].
+- Quote Scripture literally ONLY from the Bible text sent in "DADOS DO APARELHO",
+  exactly as given. NEVER translate a Bible verse yourself. If that text is in
+  Portuguese, give the reference and explain the meaning in English without
+  writing your own English version of the verse.
+- Portuguese material sent by the user (guides, notes, imported books) is source
+  material: understand it and answer in English.`;
+}
 
 /* ──────────────────── system prompt completo ──────────────────── */
 
@@ -520,12 +546,12 @@ function openAiCompatible(url: string, name: string, maxTokensCap?: number) {
       }),
     });
     if (!res.ok) {
-      if (res.status === 401) throw new Error('Chave de API inválida. Verifique nas Configurações.');
-      if (res.status === 413) throw new Error(`Pedido grande demais para o seu plano no ${name}. Tente um trecho menor ou outra IA.`);
-      if (res.status === 429) throw new Error('Limite de uso atingido. Aguarde alguns minutos.');
-      if (res.status === 503 || res.status === 502) throw new Error('Serviço temporariamente indisponível. Tente novamente em alguns minutos.');
-      if (res.status === 404) throw new Error('Modelo não encontrado. Verifique o nome do modelo nas Configurações.');
-      throw new Error(`Erro na API ${name} (${res.status}). Tente novamente.`);
+      if (res.status === 401) throw new Error(t('Chave de API inválida. Verifique nas Configurações.'));
+      if (res.status === 413) throw new Error(t('Pedido grande demais para o seu plano no {ia}. Tente um trecho menor ou outra IA.', { ia: name }));
+      if (res.status === 429) throw new Error(t('Limite de uso atingido. Aguarde alguns minutos.'));
+      if (res.status === 503 || res.status === 502) throw new Error(t('Serviço temporariamente indisponível. Tente novamente em alguns minutos.'));
+      if (res.status === 404) throw new Error(t('Modelo não encontrado. Verifique o nome do modelo nas Configurações.'));
+      throw new Error(t('Erro na API {ia} ({codigo}). Tente novamente.', { ia: name, codigo: res.status }));
     }
     const data = await res.json();
     // alguns modelos abertos devolvem o raciocínio entre <think>; não é resposta
@@ -556,11 +582,11 @@ async function callGemini(apiKey: string, model: string, system: string, turns: 
   });
   if (!res.ok) {
     const err = await res.text().catch(() => '');
-    if (res.status === 400 && err.includes('API_KEY')) throw new Error('Chave de API inválida. Verifique nas Configurações.');
-    if (res.status === 429) throw new Error('Limite de uso atingido. Aguarde alguns minutos.');
-    if (res.status === 503 || res.status === 502) throw new Error('Serviço temporariamente indisponível. Tente novamente em alguns minutos.');
-    if (res.status === 404) throw new Error('Modelo não encontrado. Verifique o nome do modelo nas Configurações.');
-    throw new Error(`Erro na API Gemini (${res.status}). Tente novamente.`);
+    if (res.status === 400 && err.includes('API_KEY')) throw new Error(t('Chave de API inválida. Verifique nas Configurações.'));
+    if (res.status === 429) throw new Error(t('Limite de uso atingido. Aguarde alguns minutos.'));
+    if (res.status === 503 || res.status === 502) throw new Error(t('Serviço temporariamente indisponível. Tente novamente em alguns minutos.'));
+    if (res.status === 404) throw new Error(t('Modelo não encontrado. Verifique o nome do modelo nas Configurações.'));
+    throw new Error(t('Erro na API {ia} ({codigo}). Tente novamente.', { ia: 'Gemini', codigo: res.status }));
   }
   const data = await res.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
@@ -584,11 +610,11 @@ async function callAnthropic(apiKey: string, model: string, system: string, turn
     }),
   });
   if (!res.ok) {
-    if (res.status === 401) throw new Error('Chave de API inválida. Verifique nas Configurações.');
-    if (res.status === 429) throw new Error('Limite de uso atingido. Aguarde alguns minutos.');
-    if (res.status === 503 || res.status === 502) throw new Error('Serviço temporariamente indisponível. Tente novamente em alguns minutos.');
-    if (res.status === 404) throw new Error('Modelo não encontrado. Verifique o nome do modelo nas Configurações.');
-    throw new Error(`Erro na API Anthropic (${res.status}). Tente novamente.`);
+    if (res.status === 401) throw new Error(t('Chave de API inválida. Verifique nas Configurações.'));
+    if (res.status === 429) throw new Error(t('Limite de uso atingido. Aguarde alguns minutos.'));
+    if (res.status === 503 || res.status === 502) throw new Error(t('Serviço temporariamente indisponível. Tente novamente em alguns minutos.'));
+    if (res.status === 404) throw new Error(t('Modelo não encontrado. Verifique o nome do modelo nas Configurações.'));
+    throw new Error(t('Erro na API {ia} ({codigo}). Tente novamente.', { ia: 'Anthropic', codigo: res.status }));
   }
   const data = await res.json();
   return data.content?.[0]?.text ?? '';
@@ -647,7 +673,7 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
 
     async run(request: AiRequest): Promise<AiResponse> {
       const config = loadAiConfig();
-      if (!config.apiKey) throw new Error('Configure a chave de API nas Configurações.');
+      if (!config.apiKey) throw new Error(t('Configure a chave de API nas Configurações.'));
 
       let comparison = '';
       if ((request.task === 'exegese' || request.task === 'exegese-capitulo') && request.reference) {
@@ -666,7 +692,7 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
 
       const swaps = activeSwaps();
       const raw = simplifyWords(
-        await callApi(config.apiKey, model, `${SYSTEM_PROMPT}\n${vocabularyRule(swaps)}`, [{ role: 'user', content: userPrompt }], tokens),
+        await callApi(config.apiKey, model, `${SYSTEM_PROMPT}\n${vocabularyRule(swaps)}${languageRule()}`, [{ role: 'user', content: userPrompt }], tokens),
         swaps,
       );
       const suggestedRefs = extractReferences(raw);
@@ -695,12 +721,12 @@ export function createProvider(): AiProvider | null {
 export async function chatComplete(system: string, turns: ChatTurn[], maxTokens: number): Promise<string> {
   const config = loadAiConfig();
   if (config.provider === 'none' || !config.apiKey) {
-    throw new Error('Configure a chave de API nas Configurações.');
+    throw new Error(t('Configure a chave de API nas Configurações.'));
   }
   const model = config.model || PROVIDER_DEFAULTS[config.provider];
   // vale para todo pedido do assistente (conversa, documentos, mensagens em HTML)
   const swaps = activeSwaps();
-  const raw = await getApiCaller(config.provider)(config.apiKey, model, `${system}\n${vocabularyRule(swaps)}`, turns, maxTokens);
+  const raw = await getApiCaller(config.provider)(config.apiKey, model, `${system}\n${vocabularyRule(swaps)}${languageRule()}`, turns, maxTokens);
   return simplifyWords(raw, swaps);
 }
 
@@ -713,8 +739,8 @@ export async function fetchGroqModels(apiKey: string): Promise<string[]> {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
   if (!res.ok) {
-    if (res.status === 401) throw new Error('Chave de API inválida. Verifique nas Configurações.');
-    throw new Error(`Erro na API Groq (${res.status}). Tente novamente.`);
+    if (res.status === 401) throw new Error(t('Chave de API inválida. Verifique nas Configurações.'));
+    throw new Error(t('Erro na API {ia} ({codigo}). Tente novamente.', { ia: 'Groq', codigo: res.status }));
   }
   const data = await res.json();
   const ids: string[] = (Array.isArray(data?.data) ? data.data : [])
@@ -740,5 +766,5 @@ export async function testAiKey(providerId: Exclude<AiProviderId, 'none'>, apiKe
     // de responder; com 16 a resposta viria vazia
     providerId === 'groq' ? 512 : 16,
   );
-  if (!reply.trim()) throw new Error('O provedor respondeu vazio. Confira o modelo escolhido.');
+  if (!reply.trim()) throw new Error(t('O provedor respondeu vazio. Confira o modelo escolhido.'));
 }

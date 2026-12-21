@@ -12,6 +12,7 @@ import { FORMAT_LABEL, FORMAT_SHORT } from '../../core/export/files';
 import { generateFiles, type GeneratedFile } from '../../core/export/generate';
 import { STATUS_LABEL } from './status';
 import { locale } from '../../core/i18n';
+import { t as tr } from '../../core/i18n';
 
 interface Props {
   doc: ExportDoc;
@@ -52,7 +53,7 @@ export function FilesTab({ doc, flush, replace }: Props) {
       await flush();
       const { doc: next, version } = await approveVersion(doc.id);
       replace(next);
-      notify(`Versão ${version.version} aprovada. Os arquivos sairão dela.`);
+      notify(tr('Versão {n} aprovada. Os arquivos sairão dela.', { n: version.version }));
     } catch (err) {
       notify((err as Error).message, 'error');
     } finally {
@@ -63,11 +64,11 @@ export function FilesTab({ doc, flush, replace }: Props) {
   const generate = async (only?: ExportFormat[]) => {
     const chosen = only ?? formats;
     if (!chosen.length) {
-      notify('Escolha pelo menos um formato.', 'error');
+      notify(tr("Escolha pelo menos um formato."), 'error');
       return;
     }
     if (split && !editions.length) {
-      notify('Escolha a versão do instrutor, a do participante ou as duas.', 'error');
+      notify(tr("Escolha a versão do instrutor, a do participante ou as duas."), 'error');
       return;
     }
     setResults(null);
@@ -94,7 +95,7 @@ export function FilesTab({ doc, flush, replace }: Props) {
     try {
       notify(await deliverFile(blob, filename));
     } catch (err) {
-      notify(`Não foi possível salvar o arquivo: ${(err as Error).message}`, 'error');
+      notify(tr('Não foi possível salvar o arquivo: {erro}', { erro: (err as Error).message }), 'error');
     }
   };
 
@@ -102,7 +103,7 @@ export function FilesTab({ doc, flush, replace }: Props) {
     try {
       notify(await shareExportFile(blob, filename));
     } catch (err) {
-      notify(`Não foi possível compartilhar: ${(err as Error).message}`, 'error');
+      notify(tr('Não foi possível compartilhar: {erro}', { erro: (err as Error).message }), 'error');
     }
   };
 
@@ -116,29 +117,27 @@ export function FilesTab({ doc, flush, replace }: Props) {
       <section className="card stack" aria-labelledby="xp-approve">
         <div className="row row-wrap">
           <h2 id="xp-approve" className="card-title" style={{ margin: 0 }}>
-            1. Aprovar a versão
+            {tr("1. Aprovar a versão")}
           </h2>
           <span className="spacer" />
           <span className={`xp-status ${doc.status}`}>{STATUS_LABEL[doc.status]}</span>
         </div>
         {!doc.approvedVersion ? (
           <p className="small muted" style={{ margin: 0 }}>
-            Revise o conteúdo e a formatação. Ao aprovar, esta revisão vira a versão 1 — é dela que o Word e o PDF
-            saem, com o mesmo conteúdo.
+            {tr("Revise o conteúdo e a formatação. Ao aprovar, esta revisão vira a versão 1 — é dela que o Word e o PDF saem, com o mesmo conteúdo.")}
           </p>
         ) : unapprovedChanges ? (
           <p className="small muted" style={{ margin: 0 }}>
-            Há alterações depois da versão {doc.approvedVersion}. Aprove de novo para que elas entrem nos arquivos; até
-            lá, os arquivos continuam saindo da versão {doc.approvedVersion}.
+            {tr("Há alterações depois da versão")} {doc.approvedVersion}{tr(". Aprove de novo para que elas entrem nos arquivos; até lá, os arquivos continuam saindo da versão")} {doc.approvedVersion}.
           </p>
         ) : (
           <p className="small muted" style={{ margin: 0 }}>
-            A versão {doc.approvedVersion} é exatamente o que está na revisão.
+            {tr("A versão")} {doc.approvedVersion} {tr("é exatamente o que está na revisão.")}
           </p>
         )}
         <div>
           <button className="btn btn-primary" onClick={approve} disabled={approving || busy || (!!doc.approvedVersion && !unapprovedChanges)}>
-            {approving ? 'Aprovando…' : doc.approvedVersion ? `Aprovar como versão ${doc.versionCount + 1}` : 'Aprovar e finalizar a revisão'}
+            {approving ? tr("Aprovando…") : doc.approvedVersion ? tr('Aprovar como versão {n}', { n: doc.versionCount + 1 }) : tr("Aprovar e finalizar a revisão")}
           </button>
         </div>
       </section>
@@ -146,9 +145,9 @@ export function FilesTab({ doc, flush, replace }: Props) {
       {/* ------------------------------- geração ------------------------------- */}
       <section className="card stack" aria-labelledby="xp-generate">
         <h2 id="xp-generate" className="card-title" style={{ margin: 0 }}>
-          2. Gerar os arquivos {doc.approvedVersion ? `da versão ${doc.approvedVersion}` : ''}
+          {tr("2. Gerar os arquivos")} {doc.approvedVersion ? tr('da versão {n}', { n: doc.approvedVersion }) : ''}
         </h2>
-        <div className="row row-wrap" role="group" aria-label="Formatos">
+        <div className="row row-wrap" role="group" aria-label={tr("Formatos")}>
           {FORMATS.map((f) => (
             <label key={f} className="xp-check">
               <input type="checkbox" checked={formats.includes(f)} onChange={() => toggleFormat(f)} />
@@ -158,31 +157,31 @@ export function FilesTab({ doc, flush, replace }: Props) {
         </div>
         {split && (
           <div className="stack" style={{ gap: 4 }}>
-            <div className="row row-wrap" role="group" aria-label="Versões">
+            <div className="row row-wrap" role="group" aria-label={tr("Versões")}>
               <label className="xp-check">
                 <input type="checkbox" checked={editions.includes('instrutor')} onChange={() => toggleEdition('instrutor')} />
-                Material do instrutor (completo)
+                {tr("Material do instrutor (completo)")}
               </label>
               <label className="xp-check">
                 <input type="checkbox" checked={editions.includes('participante')} onChange={() => toggleEdition('participante')} />
-                Material do participante
+                {tr("Material do participante")}
               </label>
             </div>
-            <span className="small dim">O do participante sai sem as partes marcadas como “Só instrutor”.</span>
+            <span className="small dim">{tr("O do participante sai sem as partes marcadas como “Só instrutor”.")}</span>
           </div>
         )}
         <div className="row row-wrap">
           <button className="btn btn-primary" onClick={() => generate()} disabled={busy || !doc.approvedVersion || !formats.length}>
-            {busy ? 'Gerando…' : 'Gerar arquivos'}
+            {busy ? tr("Gerando…") : tr("Gerar arquivos")}
           </button>
           <button className="btn btn-sm" onClick={() => setFormats(['docx', 'pdf'])} disabled={busy}>
-            Word + PDF
+            {tr("Word + PDF")}
           </button>
-          {!doc.approvedVersion && <span className="small dim">Aprove uma versão primeiro.</span>}
+          {!doc.approvedVersion && <span className="small dim">{tr("Aprove uma versão primeiro.")}</span>}
         </div>
         {doc.layout.toc && formats.includes('docx') && (
           <p className="small dim" style={{ margin: 0 }}>
-            No Word, o sumário é preenchido ao abrir o arquivo: confirme “Atualizar campos” quando o Word perguntar.
+            {tr("No Word, o sumário é preenchido ao abrir o arquivo: confirme “Atualizar campos” quando o Word perguntar.")}
           </p>
         )}
 
@@ -208,27 +207,27 @@ export function FilesTab({ doc, flush, replace }: Props) {
               <div key={r.filename} className="xp-file">
                 <Icon name={r.ok ? 'check' : 'warning'} size={18} />
                 <span className="xp-file-name">
-                  {r.ok ? `${FORMAT_SHORT[r.format]}${r.edition ? ` (${r.edition})` : ''} gerado e conferido` : `${FORMAT_SHORT[r.format]}${r.edition ? ` (${r.edition})` : ''} não foi gerado`}
+                  {tr(r.ok ? '{formato} gerado e conferido' : '{formato} não foi gerado', { formato: `${FORMAT_SHORT[r.format]}${r.edition ? ` (${tr(r.edition)})` : ''}` })}
                   <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>
                     {r.ok
-                      ? [r.filename, r.blob ? formatBytes(r.blob.size) : '', r.pages ? `${r.pages} página${r.pages > 1 ? 's' : ''}` : '']
+                      ? [r.filename, r.blob ? formatBytes(r.blob.size) : '', r.pages ? tr(r.pages > 1 ? '{n} páginas' : '{n} página', { n: r.pages }) : '']
                           .filter(Boolean)
                           .join(' · ')
                       : r.error}
                   </span>
                   {r.storeError && (
                     <span className="small xp-error" style={{ display: 'block', fontWeight: 400 }}>
-                      {r.storeError} O arquivo está pronto para baixar agora.
+                      {r.storeError} {tr("O arquivo está pronto para baixar agora.")}
                     </span>
                   )}
                 </span>
                 {r.ok && r.blob && (
                   <>
                     <button className="btn btn-sm btn-primary" onClick={() => download(r.blob!, r.filename)}>
-                      Baixar
+                      {tr("Baixar")}
                     </button>
                     <button className="btn btn-sm" onClick={() => share(r.blob!, r.filename)}>
-                      Compartilhar
+                      {tr("Compartilhar")}
                     </button>
                   </>
                 )}
@@ -237,7 +236,7 @@ export function FilesTab({ doc, flush, replace }: Props) {
             {failed.length > 0 && (
               <div>
                 <button className="btn btn-sm" onClick={() => generate(failed)} disabled={busy}>
-                  Tentar novamente ({failed.map((f) => FORMAT_SHORT[f]).join(', ')})
+                  {tr("Tentar novamente (")}{failed.map((f) => FORMAT_SHORT[f]).join(', ')})
                 </button>
               </div>
             )}
@@ -248,11 +247,11 @@ export function FilesTab({ doc, flush, replace }: Props) {
       {/* ------------------------------- arquivos ------------------------------ */}
       <section className="card stack" aria-labelledby="xp-files">
         <h2 id="xp-files" className="card-title" style={{ margin: 0 }}>
-          Arquivos gerados
+          {tr("Arquivos gerados")}
         </h2>
         {!files?.length ? (
           <p className="small dim" style={{ margin: 0 }}>
-            Nenhum arquivo guardado ainda.
+            {tr("Nenhum arquivo guardado ainda.")}
           </p>
         ) : (
           files.map((f) => (
@@ -261,17 +260,17 @@ export function FilesTab({ doc, flush, replace }: Props) {
                 {f.filename}
                 <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>
                   {FORMAT_SHORT[f.format]}
-                  {f.edition ? ` · ${f.edition}` : ''} · versão {f.version} · {formatBytes(f.size)}
-                  {f.pages ? ` · ${f.pages} pág.` : ''} · {when(f.createdAt)}
+                  {f.edition ? ` · ${f.edition}` : ''} {tr("· versão")} {f.version} · {formatBytes(f.size)}
+                  {f.pages ? ` · ${f.pages} ${tr('pág.')}` : ''} · {when(f.createdAt)}
                 </span>
               </span>
               <button className="btn btn-sm" onClick={() => download(f.blob, f.filename)}>
-                Baixar
+                {tr("Baixar")}
               </button>
               <button className="btn btn-sm" onClick={() => share(f.blob, f.filename)}>
-                Compartilhar
+                {tr("Compartilhar")}
               </button>
-              <button className="icon-btn" onClick={() => setRemoving(f)} aria-label={`Excluir o arquivo ${f.filename}`}>
+              <button className="icon-btn" onClick={() => setRemoving(f)} aria-label={tr('Excluir o arquivo {nome}', { nome: f.filename })}>
                 <Icon name="trash" size={16} />
               </button>
             </div>
@@ -282,24 +281,24 @@ export function FilesTab({ doc, flush, replace }: Props) {
       {/* ------------------------------- versões ------------------------------- */}
       <section className="card stack" aria-labelledby="xp-versions">
         <h2 id="xp-versions" className="card-title" style={{ margin: 0 }}>
-          Versões aprovadas
+          {tr("Versões aprovadas")}
         </h2>
         {!versions?.length ? (
           <p className="small dim" style={{ margin: 0 }}>
-            Nenhuma versão aprovada ainda.
+            {tr("Nenhuma versão aprovada ainda.")}
           </p>
         ) : (
           versions.map((v) => (
             <div key={v.id} className="xp-file">
               <span className="xp-file-name">
-                Versão {v.version}
+                {tr("Versão")} {v.version}
                 {v.version === doc.approvedVersion ? ' (atual)' : ''}
                 <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>
-                  {v.title} · aprovada em {when(v.createdAt)} · {files?.filter((f) => f.versionId === v.id).length ?? 0} arquivo(s)
+                  {v.title} {tr("· aprovada em")} {when(v.createdAt)} · {files?.filter((f) => f.versionId === v.id).length ?? 0} {tr("arquivo(s)")}
                 </span>
               </span>
               <button className="btn btn-sm" onClick={() => setRestoring(v)}>
-                Restaurar na revisão
+                {tr("Restaurar na revisão")}
               </button>
             </div>
           ))
@@ -308,9 +307,9 @@ export function FilesTab({ doc, flush, replace }: Props) {
 
       <ConfirmDialog
         open={!!restoring}
-        title={`Restaurar a versão ${restoring?.version ?? ''}`}
-        message="O título, o conteúdo e a formatação da revisão voltam a ser os desta versão. As versões e os arquivos guardados não mudam; para gerar arquivos dela de novo, aprove em seguida."
-        confirmLabel="Restaurar"
+        title={tr('Restaurar a versão {n}', { n: restoring?.version ?? '' })}
+        message={tr("O título, o conteúdo e a formatação da revisão voltam a ser os desta versão. As versões e os arquivos guardados não mudam; para gerar arquivos dela de novo, aprove em seguida.")}
+        confirmLabel={tr("Restaurar")}
         onCancel={() => setRestoring(null)}
         onConfirm={async () => {
           if (!restoring) return;
@@ -319,7 +318,7 @@ export function FilesTab({ doc, flush, replace }: Props) {
           try {
             await flush();
             replace(await restoreVersion(doc.id, v.id));
-            notify(`Versão ${v.version} trazida para a revisão.`);
+            notify(tr('Versão {n} trazida para a revisão.', { n: v.version }));
           } catch (err) {
             notify((err as Error).message, 'error');
           }
@@ -328,14 +327,14 @@ export function FilesTab({ doc, flush, replace }: Props) {
 
       <ConfirmDialog
         open={!!removing}
-        title="Excluir arquivo"
-        message={`"${removing?.filename}" será removido deste aparelho. A versão aprovada continua guardada e pode gerar o arquivo de novo.`}
+        title={tr("Excluir arquivo")}
+        message={tr('"{nome}" será removido deste aparelho. A versão aprovada continua guardada e pode gerar o arquivo de novo.', { nome: removing?.filename ?? '' })}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (!removing) return;
           await removeFile(removing.id);
           setRemoving(null);
-          notify('Arquivo excluído.');
+          notify(tr("Arquivo excluído."));
         }}
       />
     </div>

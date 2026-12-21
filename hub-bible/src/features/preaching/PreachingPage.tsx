@@ -17,6 +17,7 @@ import { getDoc, listDocs } from '../../core/data/documents';
 import { groupBlocks, htmlToPlain } from '../../core/data/sermonContent';
 import { sanitizeHtml } from '../../core/sanitizeHtml';
 import type { Sermon, SermonBlock } from '../../core/db/types';
+import { t as tr } from '../../core/i18n';
 
 interface Step {
   label: string;
@@ -98,8 +99,8 @@ export default function PreachingPage() {
       const doc = sermon.data;
       const list: Step[] = [];
       list.push({
-        label: 'Título',
-        title: doc.title || 'Sermão',
+        label: tr("Título"),
+        title: doc.title || tr("Sermão"),
         paragraphs: [doc.theme, doc.mainText].filter(Boolean) as string[],
         scripture: doc.mainTextContent
           ? { text: doc.mainTextContent, reference: doc.mainText }
@@ -119,7 +120,7 @@ export default function PreachingPage() {
         });
       });
 
-      if (doc.introduction) list.push({ label: 'Introdução', title: 'Introdução', paragraphs: [doc.introduction] });
+      if (doc.introduction) list.push({ label: tr("Introdução"), title: tr("Introdução"), paragraphs: [doc.introduction] });
 
       // o desenvolvimento é um texto só: quebra em parágrafos vira um passo cada,
       // para o pregador avançar no ritmo da fala
@@ -148,8 +149,8 @@ export default function PreachingPage() {
         });
       });
 
-      if (doc.conclusion) list.push({ label: 'Conclusão', title: 'Conclusão', paragraphs: [doc.conclusion] });
-      if (doc.application) list.push({ label: 'Aplicação', title: 'Aplicação', paragraphs: [doc.application] });
+      if (doc.conclusion) list.push({ label: tr("Conclusão"), title: tr("Conclusão"), paragraphs: [doc.conclusion] });
+      if (doc.application) list.push({ label: tr("Aplicação"), title: tr("Aplicação"), paragraphs: [doc.application] });
       if (doc.appeal) list.push({ label: 'Apelo', title: 'Apelo', paragraphs: [doc.appeal] });
       return list;
     }
@@ -210,18 +211,18 @@ export default function PreachingPage() {
       <div className="preach">
         <div className="preach-stage" style={{ justifyContent: 'flex-start' }}>
           <div className="page" style={{ maxWidth: 760 }}>
-            <h1 className="page-title">Modo Pregação</h1>
-            <p className="page-lead">Escolha um sermão preparado ou abra uma passagem para projetar.</p>
+            <h1 className="page-title">{tr("Modo Pregação")}</h1>
+            <p className="page-lead">{tr("Escolha um sermão preparado ou abra uma passagem para projetar.")}</p>
 
             <div className="stack" style={{ marginTop: 'var(--sp-5)' }}>
               {(sermons ?? []).length === 0 && (
                 <EmptyState
                   icon="sermon"
-                  title="Nenhum sermão preparado"
-                  description="Crie um sermão e ele aparecerá aqui pronto para pregar."
+                  title={tr("Nenhum sermão preparado")}
+                  description={tr("Crie um sermão e ele aparecerá aqui pronto para pregar.")}
                   action={
                     <Link className="btn btn-primary btn-sm" to="/sermoes">
-                      Ir para sermões
+                      {tr("Ir para sermões")}
                     </Link>
                   }
                 />
@@ -229,7 +230,7 @@ export default function PreachingPage() {
               {(sermons ?? []).map((s) => (
                 <Link key={s.id} className="list-item" to={`/pregacao/${s.id}`}>
                   <span className="list-body">
-                    <span className="list-title">{s.title || 'Sermão sem título'}</span>
+                    <span className="list-title">{s.title || tr("Sermão sem título")}</span>
                     <span className="list-meta">{[s.theme, s.mainText].filter(Boolean).join(' · ')}</span>
                   </span>
                   <Icon name="chevron-right" size={18} className="dim" />
@@ -239,7 +240,7 @@ export default function PreachingPage() {
 
             <div className="row" style={{ marginTop: 'var(--sp-5)' }}>
               <Link className="btn btn-ghost" to="/biblia">
-                ← Voltar à Bíblia
+                {tr("← Voltar à Bíblia")}
               </Link>
             </div>
           </div>
@@ -249,7 +250,7 @@ export default function PreachingPage() {
   }
 
   if (sermon.loading || chapter.loading || attachment.loading) {
-    return <Spinner label="Preparando…" />;
+    return <Spinner label={tr("Preparando…")} />;
   }
 
   // documento importado ocupa o palco inteiro, com o cronômetro por cima
@@ -268,11 +269,11 @@ export default function PreachingPage() {
         <div className="preach-stage">
           <EmptyState
             icon="preach"
-            title="Nada para exibir"
-            description="Este sermão ainda não tem conteúdo, ou a passagem não foi encontrada."
+            title={tr("Nada para exibir")}
+            description={tr("Este sermão ainda não tem conteúdo, ou a passagem não foi encontrada.")}
             action={
               <button className="btn btn-primary btn-sm" onClick={() => navigate(-1)}>
-                Voltar
+                {tr("Voltar")}
               </button>
             }
           />
@@ -326,10 +327,10 @@ export default function PreachingPage() {
       </SplitLayout>
 
       <div className="preach-bar">
-        <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Sair do modo pregação">
+        <button className="icon-btn" onClick={() => navigate(-1)} aria-label={tr("Sair do modo pregação")}>
           <Icon name="close" />
         </button>
-        <button className="icon-btn" onClick={() => go(-1)} aria-label="Anterior" disabled={index === 0}>
+        <button className="icon-btn" onClick={() => go(-1)} aria-label={tr("Anterior")} disabled={index === 0}>
           <Icon name="chevron-left" />
         </button>
         <div className="preach-steps" role="tablist">
@@ -341,14 +342,14 @@ export default function PreachingPage() {
               className={`preach-step${i === index ? ' active' : ''}`}
               onClick={() => setIndex(i)}
             >
-              {s.label}
+              {tr(s.label)}
             </button>
           ))}
         </div>
         <button
           className="icon-btn"
           onClick={() => go(1)}
-          aria-label="Próximo"
+          aria-label={tr("Próximo")}
           disabled={index >= steps.length - 1}
         >
           <Icon name="chevron-right" />
@@ -357,7 +358,7 @@ export default function PreachingPage() {
         <button
           className={`icon-btn preach-split-toggle${split ? ' active' : ''}`}
           onClick={() => setSplit((v) => !v)}
-          aria-label={split ? 'Fechar a Bíblia ao lado' : 'Abrir a Bíblia ao lado'}
+          aria-label={split ? tr("Fechar a Bíblia ao lado") : tr("Abrir a Bíblia ao lado")}
           aria-pressed={split}
         >
           <Icon name="split" />
@@ -366,14 +367,14 @@ export default function PreachingPage() {
         <button
           className="icon-btn"
           onClick={() => update({ preachingScale: Math.max(0.6, settings.preachingScale - 0.1) })}
-          aria-label="Diminuir fonte"
+          aria-label={tr("Diminuir fonte")}
         >
           A-
         </button>
         <button
           className="icon-btn"
           onClick={() => update({ preachingScale: Math.min(2, settings.preachingScale + 0.1) })}
-          aria-label="Aumentar fonte"
+          aria-label={tr("Aumentar fonte")}
         >
           A+
         </button>

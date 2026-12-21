@@ -12,6 +12,7 @@ import { PLAN_TEMPLATES, type PlanTemplate } from '../../core/plans/templates';
 import { listPlans, nextPendingDay, planProgress, removePlan, startPlan } from '../../core/data/plans';
 import type { ReadingPlan } from '../../core/db/types';
 import { bookName } from '../../core/bible/canon';
+import { t } from '../../core/i18n';
 
 /** Planos de leitura — seção 16 da especificação. */
 export default function PlansPage() {
@@ -48,18 +49,18 @@ export default function PlansPage() {
       books: isCustom ? selectedBooks : undefined,
     });
     setCreating(null);
-    notify('Plano iniciado.');
+    notify(t("Plano iniciado."));
     navigate(`/planos/${plan.id}`);
   };
 
   return (
     <div className="page">
-      <PageHeader title="Planos de leitura" lead="Constância gera profundidade." />
+      <PageHeader title={t("Planos de leitura")} lead={t("Constância gera profundidade.")} />
 
       {(plans ?? []).length > 0 && (
         <section className="section" style={{ marginTop: 0 }}>
           <div className="section-head">
-            <h2 className="section-title">Meus planos</h2>
+            <h2 className="section-title">{t("Meus planos")}</h2>
           </div>
           <div className="stack">
             {(plans ?? []).map((plan) => (
@@ -70,29 +71,29 @@ export default function PlansPage() {
                     style={{ textAlign: 'left', flex: 1 }}
                     onClick={() => navigate(`/planos/${plan.id}`)}
                   >
-                    {plan.name}
+                    {t(plan.name)}
                   </button>
                   <span className="badge">
-                    dia {nextPendingDay(plan)}/{plan.totalDays}
+                    {t("dia")} {nextPendingDay(plan)}/{plan.totalDays}
                   </span>
                 </div>
-                <ProgressBar value={planProgress(plan)} label="Progresso" />
+                <ProgressBar value={planProgress(plan)} label={t("Progresso")} />
                 <div className="row row-wrap">
                   <button className="btn btn-sm btn-primary" onClick={() => navigate(`/planos/${plan.id}`)}>
-                    Continuar
+                    {t("Continuar")}
                   </button>
                   <button
                     className="btn btn-sm btn-ghost"
                     onClick={async () => {
                       await removePlan(plan.id);
-                      notify('Plano removido.');
+                      notify(t("Plano removido."));
                     }}
                   >
-                    Remover
+                    {t("Remover")}
                   </button>
                   <div className="spacer" />
                   <span className="small dim">
-                    {plan.completedDays.length} de {plan.totalDays} dias
+                    {plan.completedDays.length} {t("de")} {plan.totalDays} {t("dias")}
                   </span>
                 </div>
               </article>
@@ -103,16 +104,16 @@ export default function PlansPage() {
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Começar um plano</h2>
+          <h2 className="section-title">{t("Começar um plano")}</h2>
         </div>
         <div className="grid grid-cards">
           {PLAN_TEMPLATES.map((template) => (
             <article key={template.id} className="card stack">
-              <h3 className="card-title">{template.name}</h3>
-              <p className="small muted">{template.description}</p>
+              <h3 className="card-title">{t(template.name)}</h3>
+              <p className="small muted">{t(template.description)}</p>
               <div className="row">
                 <span className="badge">
-                  {template.id === 'personalizado' ? 'você escolhe' : `${template.days} dias`}
+                  {template.id === 'personalizado' ? t("você escolhe") : t('{n} dias', { n: template.days })}
                 </span>
                 <div className="spacer" />
                 <button
@@ -123,7 +124,7 @@ export default function PlansPage() {
                     setSelectedBooks([]);
                   }}
                 >
-                  Iniciar
+                  {t("Iniciar")}
                 </button>
               </div>
             </article>
@@ -134,8 +135,8 @@ export default function PlansPage() {
       {!(plans ?? []).length && (
         <EmptyState
           icon="calendar"
-          title="Nenhum plano em andamento"
-          description="Escolha um dos planos acima e acompanhe seu progresso dia a dia."
+          title={t("Nenhum plano em andamento")}
+          description={t("Escolha um dos planos acima e acompanhe seu progresso dia a dia.")}
         />
       )}
 
@@ -147,38 +148,38 @@ export default function PlansPage() {
         footer={
           <>
             <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setCreating(null)}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={confirm} disabled={!books.length}>
-              Iniciar plano
+              {t("Iniciar plano")}
             </button>
           </>
         }
       >
-        <p className="muted small">{creating?.description}</p>
+        <p className="muted small">{t(creating?.description ?? '')}</p>
 
         {isCustom && (
           <>
-            <TextInput label="Duração (dias)" value={days} onChange={setDays} inputMode="numeric" />
+            <TextInput label={t("Duração (dias)")} value={days} onChange={setDays} inputMode="numeric" />
             <div>
               <p className="section-title" style={{ marginBottom: 'var(--sp-2)' }}>
-                Livros ({selectedBooks.length || 'todos'})
+                {t("Livros (")}{selectedBooks.length || 'todos'})
               </p>
               <div className="row row-wrap" style={{ marginBottom: 'var(--sp-2)' }}>
                 <button className="btn btn-sm" onClick={() => setSelectedBooks([])}>
-                  Toda a Bíblia
+                  {t("Toda a Bíblia")}
                 </button>
                 <button
                   className="btn btn-sm"
                   onClick={() => setSelectedBooks(books.filter((b) => b.testament === 'AT').map((b) => b.osis))}
                 >
-                  Antigo Testamento
+                  {t("Antigo Testamento")}
                 </button>
                 <button
                   className="btn btn-sm"
                   onClick={() => setSelectedBooks(books.filter((b) => b.testament === 'NT').map((b) => b.osis))}
                 >
-                  Novo Testamento
+                  {t("Novo Testamento")}
                 </button>
               </div>
               <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 6 }}>
@@ -204,7 +205,7 @@ export default function PlansPage() {
           <div className="notice notice-accent">
             <Icon name="chart" size={20} style={{ flex: "none" }} />
             <span>
-              {preview.total} capítulos em {preview.dayCount} dias — cerca de {preview.perDay} capítulos por dia.
+              {preview.total} {t("capítulos em")} {preview.dayCount} {t("dias — cerca de")} {preview.perDay} {t("capítulos por dia.")}
             </span>
           </div>
         )}

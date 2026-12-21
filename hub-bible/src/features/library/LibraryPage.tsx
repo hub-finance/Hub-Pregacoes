@@ -14,6 +14,7 @@ import {
   type LibraryEntry,
 } from '../../core/data/documents';
 import { locale } from '../../core/i18n';
+import { t as tr } from '../../core/i18n';
 
 const KIND_ICON = { sermon: 'sermon', study: 'study', devotional: 'pray', doc: 'note' } as const;
 
@@ -44,11 +45,11 @@ export default function LibraryPage() {
   return (
     <div className="page page-wide">
       <PageHeader
-        title="Biblioteca Ministerial"
-        lead="Sermões, Rhema, cursos e materiais de liderança reunidos."
+        title={tr("Biblioteca Ministerial")}
+        lead={tr("Sermões, Rhema, cursos e materiais de liderança reunidos.")}
         actions={
           <button className="btn btn-primary" onClick={createMaterial}>
-            ＋ Novo material
+            {tr("＋ Novo material")}
           </button>
         }
       />
@@ -74,8 +75,8 @@ export default function LibraryPage() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar em toda a biblioteca"
-          aria-label="Buscar na biblioteca"
+          placeholder={tr("Buscar em toda a biblioteca")}
+          aria-label={tr("Buscar na biblioteca")}
         />
       </div>
 
@@ -90,11 +91,11 @@ export default function LibraryPage() {
       {!filtered.length ? (
         <EmptyState
           icon="library"
-          title="Sua biblioteca está vazia"
-          description="Tudo o que você criar em sermões, Rhema, cursos e materiais aparece aqui, com busca e filtros."
+          title={tr("Sua biblioteca está vazia")}
+          description={tr("Tudo o que você criar em sermões, Rhema, cursos e materiais aparece aqui, com busca e filtros.")}
           action={
             <button className="btn btn-primary btn-sm" onClick={createMaterial}>
-              Criar material
+              {tr("Criar material")}
             </button>
           }
         />

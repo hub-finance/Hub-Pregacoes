@@ -6,6 +6,7 @@ import { htmlToPlain } from '../../core/data/sermonContent';
 import type { ExportDoc, ExportStructure, SermonBlock } from '../../core/db/types';
 import { SOURCE_LABEL, sourceRoute } from '../../core/export/sources';
 import { SermonBlocksEditor } from '../sermons/SermonBlocksEditor';
+import { t } from '../../core/i18n';
 
 interface Props {
   doc: ExportDoc;
@@ -94,18 +95,17 @@ export function ContentTab({ doc, set, onRestoreOriginal }: Props) {
 
   return (
     <div className="stack">
-      <TextInput label="Título do documento" value={doc.title} onChange={(title) => set({ title })} />
+      <TextInput label={t("Título do documento")} value={doc.title} onChange={(title) => set({ title })} />
 
       <div className="notice">
         <Icon name="info" size={18} />
         <span>
-          Origem: <strong>{SOURCE_LABEL[doc.source.kind]}</strong>
+          {t("Origem:")} <strong>{SOURCE_LABEL[doc.source.kind]}</strong>
           {doc.source.kind !== 'blank' && doc.source.title ? ` — ${doc.source.title}` : ''}
-          {doc.source.parts?.length ? `: ${doc.source.parts.map((p) => p.title).join('; ')}` : ''}. As alterações feitas
-          aqui valem só para este documento; o conteúdo de origem não muda.{' '}
+          {doc.source.parts?.length ? `: ${doc.source.parts.map((p) => p.title).join('; ')}` : ''}{t(". As alterações feitas aqui valem só para este documento; o conteúdo de origem não muda.")}{' '}
           {route && (
             <button className="btn btn-ghost btn-sm" onClick={() => navigate(route)}>
-              Abrir origem
+              {t("Abrir origem")}
             </button>
           )}
         </span>
@@ -114,15 +114,14 @@ export function ContentTab({ doc, set, onRestoreOriginal }: Props) {
       <section className="card stack" aria-labelledby="xp-structure">
         <div className="row">
           <h2 id="xp-structure" className="card-title" style={{ margin: 0 }}>
-            Estrutura
+            {t("Estrutura")}
           </h2>
           <span className="spacer" />
-          <span className="small dim">{sections.length} seç{sections.length === 1 ? 'ão' : 'ões'}</span>
+          <span className="small dim">{t(sections.length === 1 ? '1 seção' : '{n} seções', { n: sections.length })}</span>
         </div>
         {!sections.length ? (
           <p className="small dim" style={{ margin: 0 }}>
-            Sem seções ainda. Use o “+” do editor abaixo para incluir títulos (Introdução, Desenvolvimento…); eles
-            formam o sumário e a estrutura do arquivo.
+            {t("Sem seções ainda. Use o “+” do editor abaixo para incluir títulos (Introdução, Desenvolvimento…); eles formam o sumário e a estrutura do arquivo.")}
           </p>
         ) : (
           <div className="xp-outline">
@@ -130,7 +129,7 @@ export function ContentTab({ doc, set, onRestoreOriginal }: Props) {
               const sub = s.level === 2;
               const onlyInstructor = instructorOnly.includes(s.block.id);
               const brk = structure.pageBreaks.includes(s.block.id);
-              const title = htmlToPlain(s.block.html) || 'Seção sem título';
+              const title = htmlToPlain(s.block.html) || t("Seção sem título");
               return (
                 <div key={s.block.id} className={`xp-outline-row${sub ? ' sub' : ''}`}>
                   <span className="xp-outline-title" title={title}>
@@ -140,34 +139,34 @@ export function ContentTab({ doc, set, onRestoreOriginal }: Props) {
                     className={`chip${sub ? ' active' : ''}`}
                     aria-pressed={sub}
                     onClick={() => setStructure({ subheadings: toggle(structure.subheadings, s.block.id) })}
-                    title="Alternar entre título e subtítulo"
+                    title={t("Alternar entre título e subtítulo")}
                   >
-                    {sub ? 'Subtítulo' : 'Título'}
+                    {sub ? t("Subtítulo") : t("Título")}
                   </button>
                   <button
                     className={`chip${brk ? ' active' : ''}`}
                     aria-pressed={brk}
                     onClick={() => setStructure({ pageBreaks: toggle(structure.pageBreaks, s.block.id) })}
-                    title="Começar esta seção em página nova"
+                    title={t("Começar esta seção em página nova")}
                   >
-                    Nova página
+                    {t("Nova página")}
                   </button>
                   <button
                     className={`chip${onlyInstructor ? ' active' : ''}`}
                     aria-pressed={onlyInstructor}
                     onClick={() => setStructure({ instructorOnly: toggle(instructorOnly, s.block.id) })}
-                    title="Esta parte sai só no material do instrutor"
+                    title={t("Esta parte sai só no material do instrutor")}
                   >
-                    Só instrutor
+                    {t("Só instrutor")}
                   </button>
-                  <button className="icon-btn" onClick={() => moveSection(i, -1)} disabled={neighbor(i, -1) === null} aria-label={`Subir a seção ${title}`}>
+                  <button className="icon-btn" onClick={() => moveSection(i, -1)} disabled={neighbor(i, -1) === null} aria-label={t('Subir a seção {titulo}', { titulo: title })}>
                     ↑
                   </button>
                   <button
                     className="icon-btn"
                     onClick={() => moveSection(i, 1)}
                     disabled={neighbor(i, 1) === null}
-                    aria-label={`Descer a seção ${title}`}
+                    aria-label={t('Descer a seção {titulo}', { titulo: title })}
                   >
                     ↓
                   </button>
@@ -178,28 +177,28 @@ export function ContentTab({ doc, set, onRestoreOriginal }: Props) {
         )}
       </section>
 
-      <section className="stack" aria-label="Conteúdo">
+      <section className="stack" aria-label={t("Conteúdo")}>
         <div className="row row-wrap">
           <h2 className="card-title" style={{ margin: 0 }}>
-            Conteúdo
+            {t("Conteúdo")}
           </h2>
           <span className="spacer" />
           <button className="btn btn-sm btn-ghost" onClick={() => setConfirmRestore(true)} disabled={!doc.original.length}>
-            Restaurar texto original
+            {t("Restaurar texto original")}
           </button>
         </div>
         <p className="small dim" style={{ margin: 0 }}>
-          Tabela: num parágrafo, escreva uma linha por linha da tabela, com as colunas separadas por “|” — por exemplo{' '}
-          <code>| Data | Atividade |</code>.
+          {t("Tabela: num parágrafo, escreva uma linha por linha da tabela, com as colunas separadas por “|” — por exemplo")}{' '}
+          <code>{t("| Data | Atividade |")}</code>.
         </p>
         <SermonBlocksEditor blocks={doc.content} onChange={(content) => set({ content })} />
       </section>
 
       <ConfirmDialog
         open={confirmRestore}
-        title="Restaurar texto original"
-        message="O conteúdo volta a ser exatamente o que veio da origem, e os ajustes de estrutura são desfeitos. As versões aprovadas e os arquivos gerados continuam guardados."
-        confirmLabel="Restaurar"
+        title={t("Restaurar texto original")}
+        message={t("O conteúdo volta a ser exatamente o que veio da origem, e os ajustes de estrutura são desfeitos. As versões aprovadas e os arquivos gerados continuam guardados.")}
+        confirmLabel={t("Restaurar")}
         onCancel={() => setConfirmRestore(false)}
         onConfirm={() => {
           setConfirmRestore(false);

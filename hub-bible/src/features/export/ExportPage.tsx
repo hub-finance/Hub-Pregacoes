@@ -21,6 +21,7 @@ import { NewExportSheet, type ExportPreset } from './NewExportSheet';
 import type { ExportSourceKind } from '../../core/db/types';
 import { STATUS_LABEL } from './status';
 import { locale } from '../../core/i18n';
+import { t as tr } from '../../core/i18n';
 import '../../styles/export.css';
 
 const dateOf = (t?: number) => (t ? new Date(t).toLocaleDateString(locale()) : '—');
@@ -56,7 +57,7 @@ export default function ExportPage() {
   const duplicate = async (row: LibraryRow) => {
     try {
       const copy = await duplicateExportDoc(row.doc.id);
-      notify('Cópia criada como novo documento.');
+      notify(tr("Cópia criada como novo documento."));
       navigate(`/exportar/${copy.id}`);
     } catch (err) {
       notify((err as Error).message, 'error');
@@ -66,8 +67,8 @@ export default function ExportPage() {
   return (
     <div className="page page-wide">
       <PageHeader
-        title="Gerar e Exportar Arquivos"
-        lead="Transforme mensagens, estudos, devocionais e materiais em Word, PDF ou Markdown — revisados e aprovados por você."
+        title={tr("Gerar e Exportar Arquivos")}
+        lead={tr("Transforme mensagens, estudos, devocionais e materiais em Word, PDF ou Markdown — revisados e aprovados por você.")}
         actions={
           <button
             className="btn btn-primary"
@@ -76,7 +77,7 @@ export default function ExportPage() {
               setCreating(true);
             }}
           >
-            ＋ Novo documento
+            {tr("＋ Novo documento")}
           </button>
         }
       />
@@ -84,8 +85,7 @@ export default function ExportPage() {
       <div className="notice" style={{ marginBottom: 'var(--sp-4)' }}>
         <Icon name="info" size={18} />
         <span>
-          O caminho é: escolher o conteúdo → revisar → aprovar → gerar o arquivo. O arquivo traz somente o seu texto;
-          nada é acrescentado, resumido ou reescrito.
+          {tr("O caminho é: escolher o conteúdo → revisar → aprovar → gerar o arquivo. O arquivo traz somente o seu texto; nada é acrescentado, resumido ou reescrito.")}
         </span>
       </div>
 
@@ -94,20 +94,20 @@ export default function ExportPage() {
         <input
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}
-          placeholder="Pesquisar pelo título"
-          aria-label="Pesquisar documentos"
+          placeholder={tr("Pesquisar pelo título")}
+          aria-label={tr("Pesquisar documentos")}
         />
       </div>
 
       <div className="grid grid-2" style={{ marginBottom: 'var(--sp-4)', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))' }}>
         <SelectInput
-          label="Categoria"
+          label={tr("Categoria")}
           value={filter.category}
           onChange={(category) => setFilter({ ...filter, category: category as LibraryFilter['category'] })}
           options={[{ value: 'todas', label: 'Todas' }, ...EXPORT_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))]}
         />
         <SelectInput
-          label="Situação"
+          label={tr("Situação")}
           value={filter.status}
           onChange={(status) => setFilter({ ...filter, status: status as LibraryFilter['status'] })}
           options={[
@@ -118,15 +118,15 @@ export default function ExportPage() {
           ]}
         />
         <SelectInput
-          label="Período"
+          label={tr("Período")}
           value={String(filter.days)}
           onChange={(days) => setFilter({ ...filter, days: Number(days) })}
           options={[
-            { value: '0', label: 'Qualquer data' },
-            { value: '7', label: 'Últimos 7 dias' },
-            { value: '30', label: 'Últimos 30 dias' },
-            { value: '90', label: 'Últimos 3 meses' },
-            { value: '365', label: 'Último ano' },
+            { value: '0', label: tr("Qualquer data") },
+            { value: '7', label: tr("Últimos 7 dias") },
+            { value: '30', label: tr("Últimos 30 dias") },
+            { value: '90', label: tr("Últimos 3 meses") },
+            { value: '365', label: tr("Último ano") },
           ]}
         />
       </div>
@@ -134,16 +134,16 @@ export default function ExportPage() {
       {!(rows ?? []).length ? (
         <EmptyState
           icon="download"
-          title="Nenhum documento ainda"
-          description="Escolha uma mensagem, um estudo ou um devocional que você já escreveu e gere o arquivo em Word ou PDF."
+          title={tr("Nenhum documento ainda")}
+          description={tr("Escolha uma mensagem, um estudo ou um devocional que você já escreveu e gere o arquivo em Word ou PDF.")}
           action={
             <button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}>
-              Começar
+              {tr("Começar")}
             </button>
           }
         />
       ) : !filtered.length ? (
-        <p className="muted">Nenhum documento com esses filtros.</p>
+        <p className="muted">{tr("Nenhum documento com esses filtros.")}</p>
       ) : (
         <div className="grid grid-cards">
           {filtered.map((row) => {
@@ -160,15 +160,15 @@ export default function ExportPage() {
                   {doc.title}
                 </button>
                 <span className="small dim">
-                  {categoryById(doc.category).label} · {modelById(doc.category, doc.model).label}
+                  {tr(categoryById(doc.category).label)} · {tr(modelById(doc.category, doc.model).label)}
                 </span>
                 <span className="small dim">
-                  Origem: {SOURCE_LABEL[doc.source.kind]}
+                  {tr("Origem:")} {SOURCE_LABEL[doc.source.kind]}
                   {doc.source.kind !== 'blank' && doc.source.title ? ` — ${doc.source.title}` : ''}
                 </span>
                 <span className="small dim">
-                  Modelo visual: {themeById(doc.layout.theme).label}
-                  {doc.lastExportAt ? ` · Exportado em ${dateOf(doc.lastExportAt)}` : ''}
+                  {tr("Modelo visual:")} {themeById(doc.layout.theme).label}
+                  {doc.lastExportAt ? ` · ${tr('Exportado em {data}', { data: dateOf(doc.lastExportAt) })}` : ''}
                 </span>
                 <span className="row row-wrap" style={{ gap: 4 }}>
                   {doc.formats.map((f) => (
@@ -178,19 +178,19 @@ export default function ExportPage() {
                   ))}
                   {row.files > 0 && (
                     <span className="small dim">
-                      {row.files} arquivo{row.files > 1 ? 's' : ''} · {formatBytes(row.bytes)}
+                      {row.files} {tr("arquivo")}{row.files > 1 ? 's' : ''} · {formatBytes(row.bytes)}
                     </span>
                   )}
                 </span>
                 <span className="row row-wrap" style={{ gap: 'var(--sp-2)', marginTop: 'var(--sp-1)' }}>
                   <button className="btn btn-sm btn-primary" onClick={() => navigate(`/exportar/${doc.id}`)}>
-                    Abrir
+                    {tr("Abrir")}
                   </button>
                   <button className="btn btn-sm" onClick={() => navigate(`/exportar/${doc.id}?aba=arquivos`)}>
-                    Arquivos
+                    {tr("Arquivos")}
                   </button>
                   <button className="btn btn-sm" onClick={() => duplicate(row)}>
-                    Duplicar
+                    {tr("Duplicar")}
                   </button>
                   <button className="btn btn-sm btn-ghost" onClick={() => setRemoving(row)} aria-label={`Excluir ${doc.title}`}>
                     <Icon name="trash" size={16} />
@@ -213,14 +213,14 @@ export default function ExportPage() {
 
       <ConfirmDialog
         open={!!removing}
-        title="Excluir documento"
-        message={`"${removing?.doc.title}" será removido deste aparelho, com todas as versões e arquivos gerados. O conteúdo de origem (a mensagem, o estudo) não é tocado.`}
+        title={tr("Excluir documento")}
+        message={tr('"{titulo}" será removido deste aparelho, com todas as versões e arquivos gerados. O conteúdo de origem (a mensagem, o estudo) não é tocado.', { titulo: removing?.doc.title ?? '' })}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (!removing) return;
           await deleteExportDoc(removing.doc.id);
           setRemoving(null);
-          notify('Documento excluído.');
+          notify(tr("Documento excluído."));
         }}
       />
     </div>

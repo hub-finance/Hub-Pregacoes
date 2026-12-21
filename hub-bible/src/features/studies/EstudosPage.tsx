@@ -10,6 +10,7 @@ import {
   saveAttachment,
 } from '../../core/data/attachments';
 import type { Study } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /** Um estudo novo já na prateleira de Estudos. */
 const newEstudo = (): Study => ({ ...newStudy(), shelf: 'estudos', category: 'Estudos' });
@@ -40,15 +41,15 @@ export default function EstudosPage() {
     <DocList<Study>
       kind="study"
       itemLabel="Estudo"
-      title="Centro de Estudos"
-      lead="Material de apoio para estudar e pregar: apostilas e estudos em PDF, Word ou HTML."
+      title={t("Centro de Estudos")}
+      lead={t("Material de apoio para estudar e pregar: apostilas e estudos em PDF, Word ou HTML.")}
       icon="folder"
       route="/estudos"
       create={newEstudo}
       subtitleOf={(s) =>
-        [s.attachmentId ? 'Apostila' : '', s.theme, mainTextOf(s)].filter(Boolean).join(' · ')
+        [s.attachmentId ? t('Apostila') : '', s.theme, mainTextOf(s)].filter(Boolean).join(' · ')
       }
-      emptyDescription="Importe a apostila ou o estudo em PDF, Word ou HTML e estude com a Bíblia ao lado — ou escreva um estudo."
+      emptyDescription={t("Importe a apostila ou o estudo em PDF, Word ou HTML e estude com a Bíblia ao lado — ou escreva um estudo.")}
       onImportFile={importFile}
       importAccept={`${ACCEPTED_MIME},${ACCEPTED_EXTENSIONS}`}
       filter={(s) => s.shelf === 'estudos'}

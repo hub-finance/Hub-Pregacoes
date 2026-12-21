@@ -43,6 +43,7 @@ import {
 } from '../../core/data/assistantMaterials';
 import { documentFromAnswers, GOAL_LABEL, splitTitle, type AssistantDocument, type AssistantGoal } from '../../core/ai/assistantDocument';
 import { locale } from '../../core/i18n';
+import { t } from '../../core/i18n';
 
 const MODES: { id: AssistantMode; label: string }[] = [
   { id: 'livre', label: 'Pedido livre' },
@@ -176,7 +177,7 @@ export default function AssistantPage() {
   const send = async (override?: string) => {
     const typed = (override ?? text).trim();
     // com um material escolhido, dá para pedir sem escrever: o pedido padrão vale
-    const request = typed || (selectedMaterial ? MATERIAL_REQUEST[mode === 'auditoria' ? 'auditoria' : goal] : '');
+    const request = typed || (selectedMaterial ? t(MATERIAL_REQUEST[mode === 'auditoria' ? 'auditoria' : goal]) : '');
     if (!request || loading || passageInvalid) return;
     setLoading(true);
     setError('');
@@ -193,9 +194,9 @@ export default function AssistantPage() {
     setText('');
     try {
       const material = materialId ? await getMaterial(materialId) : null;
-      if (materialId && !material) throw new Error('O material escolhido não está mais no aparelho.');
+      if (materialId && !material) throw new Error(t("O material escolhido não está mais no aparelho."));
       const material2 = selectedMaterial2 ? await getMaterial(selectedMaterial2.id) : null;
-      if (selectedMaterial2 && !material2) throw new Error('O segundo material não está mais no aparelho.');
+      if (selectedMaterial2 && !material2) throw new Error(t("O segundo material não está mais no aparelho."));
       const answer = engine === 'ia'
         ? await runAssistant({ text: request, mode, depth, passage, translation, history: conv.messages, goal, material, material2, onStage: setStage })
         : await buildStudyWithoutAi({ text: request, mode, depth, passage, translation, goal, material, material2 });
@@ -214,7 +215,7 @@ export default function AssistantPage() {
     } catch (err) {
       setConv(conv);
       setText(request);
-      setError(err instanceof Error ? err.message : engine === 'ia' ? 'Não foi possível falar com a IA.' : 'Não foi possível montar o estudo.');
+      setError(err instanceof Error ? err.message : engine === 'ia' ? t("Não foi possível falar com a IA.") : t("Não foi possível montar o estudo."));
     } finally {
       setLoading(false);
       setStage(null);
@@ -240,7 +241,7 @@ export default function AssistantPage() {
       const id1 = asked.materialId ?? (titles.length === 1 ? byTitle(asked.material) : byTitle(titles[0]));
       const id2 = asked.materialId2 ?? (titles.length === 2 ? byTitle(titles[1]) : undefined);
       const material = id1 ? await getMaterial(id1) : null;
-      if (asked.material && !material) throw new Error('O material deste pedido não está mais no aparelho.');
+      if (asked.material && !material) throw new Error(t("O material deste pedido não está mais no aparelho."));
       const material2 = id2 ? await getMaterial(id2) : null;
       const fresh = await runAssistant({
         text: asked.content,
@@ -265,10 +266,10 @@ export default function AssistantPage() {
       setConv(done);
       await saveConversation(done);
       refreshHistory();
-      notify('Estudo refeito. Se preferir o anterior, toque em "Voltar à versão anterior".');
+      notify(t("Estudo refeito. Se preferir o anterior, toque em \"Voltar à versão anterior\"."));
       requestAnimationFrame(() => lastAnswer.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível refazer com a IA.');
+      setError(err instanceof Error ? err.message : t("Não foi possível refazer com a IA."));
     } finally {
       setLoading(false);
       setRedoing(false);
@@ -323,17 +324,17 @@ export default function AssistantPage() {
     const parsed = question?.passage ? parseReference(question.passage) : null;
     await createNote({
       targetType: 'free',
-      reference: parsed ? formatReference(parsed) : 'Assistente bíblico',
-      title: conversationTitle(question?.content ?? conv.title ?? 'Assistente bíblico'),
-      content: `${question ? `Pedido: ${question.content}\n\n` : ''}${markdownToPlain(answer.content)}\n\n— Gerado pelo Assistente bíblico (IA). ${AI_DISCLAIMER}`,
+      reference: parsed ? formatReference(parsed) : t("Assistente bíblico"),
+      title: conversationTitle(question?.content ?? conv.title ?? t("Assistente bíblico")),
+      content: `${question ? `${t('Pedido:')} ${question.content}\n\n` : ''}${markdownToPlain(answer.content)}\n\n— ${t('Gerado pelo Assistente bíblico (IA).')} ${t(AI_DISCLAIMER)}`,
       tags: ['assistente'],
     });
-    notify('Salvo nas anotações.');
+    notify(t("Salvo nas anotações."));
   };
 
   const copyAnswer = async (answer: AssistantMessage) => {
     const ok = await copyText(markdownToPlain(answer.content));
-    notify(ok ? 'Resposta copiada.' : 'Não foi possível copiar neste aparelho.');
+    notify(ok ? 'Resposta copiada.' : t("Não foi possível copiar neste aparelho."));
   };
 
   /** Edições do documento: na tela na hora, gravadas logo depois de parar de digitar. */
@@ -342,7 +343,7 @@ export default function AssistantPage() {
     setConv(next);
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => {
-      saveConversation(next).then(refreshHistory).catch(() => notify('Não foi possível salvar o documento.'));
+      saveConversation(next).then(refreshHistory).catch(() => notify(t("Não foi possível salvar o documento.")));
     }, 500);
   };
   useEffect(() => () => window.clearTimeout(saveTimer.current), []);
@@ -352,7 +353,7 @@ export default function AssistantPage() {
     window.clearTimeout(saveTimer.current);
     const next = { ...convRef.current, document: doc };
     setConv(next);
-    await saveConversation(next).catch(() => notify('Não foi possível salvar o documento.'));
+    await saveConversation(next).catch(() => notify(t("Não foi possível salvar o documento.")));
     refreshHistory();
   };
 
@@ -379,7 +380,7 @@ export default function AssistantPage() {
         updatedAt: Date.now(),
       });
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'A IA não conseguiu redigir o documento.');
+      notify(err instanceof Error ? err.message : t("A IA não conseguiu redigir o documento."));
     } finally {
       setDocWorking(false);
       setDocStage(null);
@@ -406,7 +407,7 @@ export default function AssistantPage() {
       });
       return true;
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'A IA não conseguiu ajustar o documento.');
+      notify(err instanceof Error ? err.message : t("A IA não conseguiu ajustar o documento."));
       return false;
     } finally {
       setDocWorking(false);
@@ -428,14 +429,14 @@ export default function AssistantPage() {
 
   const onPickFile = async (file: File | undefined) => {
     if (!file) return;
-    setMaterialBusy('Lendo o arquivo…');
+    setMaterialBusy(t("Lendo o arquivo…"));
     try {
       const m = await importMaterial(file, (msg) => setMaterialBusy(msg));
       refreshMaterials();
       setMaterialId(m.id);
-      notify(`${m.title}: ${m.parts.length} ${m.parts.length === 1 ? 'parte' : 'partes'} lidas. Fica só neste aparelho.`);
+      notify(t(m.parts.length === 1 ? '{titulo}: 1 parte lida. Fica só neste aparelho.' : '{titulo}: {n} partes lidas. Fica só neste aparelho.', { titulo: m.title, n: m.parts.length }));
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Não foi possível ler o arquivo.');
+      notify(err instanceof Error ? err.message : t("Não foi possível ler o arquivo."));
     } finally {
       setMaterialBusy('');
       if (fileInput.current) fileInput.current.value = '';
@@ -464,7 +465,7 @@ export default function AssistantPage() {
           className="card assistant-composer"
           onSubmit={(e) => { e.preventDefault(); send(); }}
         >
-          <div className="tabs" role="tablist" aria-label="Tipo de pedido">
+          <div className="tabs" role="tablist" aria-label={t("Tipo de pedido")}>
             {MODES.map((m) => (
               <button
                 key={m.id}
@@ -474,14 +475,14 @@ export default function AssistantPage() {
                 className={`tab${mode === m.id ? ' active' : ''}`}
                 onClick={() => setMode(m.id)}
               >
-                {m.label}
+                {t(m.label)}
               </button>
             ))}
           </div>
   
           <div className="field">
             <label htmlFor="assistant-text">
-              {mode === 'auditoria' ? 'Cole a interpretação ou o trecho da mensagem' : 'O que você quer estudar?'}
+              {mode === 'auditoria' ? t("Cole a interpretação ou o trecho da mensagem") : t("O que você quer estudar?")}
             </label>
             <textarea
               id="assistant-text"
@@ -489,8 +490,8 @@ export default function AssistantPage() {
               rows={mode === 'auditoria' ? 7 : 3}
               value={text}
               placeholder={mode === 'auditoria'
-                ? 'Ex.: Em Marcos 11:23 a palavra falada tem poder por si mesma, por isso…'
-                : 'Ex.: Qual a diferença entre justificação e santificação?'}
+                ? t("Ex.: Em Marcos 11:23 a palavra falada tem poder por si mesma, por isso…")
+                : t("Ex.: Qual a diferença entre justificação e santificação?")}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
@@ -499,7 +500,7 @@ export default function AssistantPage() {
           </div>
   
           <div className="field">
-            <label htmlFor="assistant-material">Material (opcional) — livro, apostila, estudo ou mensagem</label>
+            <label htmlFor="assistant-material">{t("Material (opcional) — livro, apostila, estudo ou mensagem")}</label>
             <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
               <select
                 id="assistant-material"
@@ -507,14 +508,14 @@ export default function AssistantPage() {
                 value={materialId}
                 onChange={(e) => setMaterialId(e.target.value)}
               >
-                <option value="">Nenhum</option>
+                <option value="">{t("Nenhum")}</option>
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>{m.title}</option>
                 ))}
               </select>
               <button type="button" className="btn btn-sm" disabled={!!materialBusy} onClick={() => fileInput.current?.click()}>
                 <Icon name="upload" size={16} />
-                <span>{materialBusy ? 'Lendo…' : 'Importar PDF ou Word'}</span>
+                <span>{materialBusy ? t("Lendo…") : t("Importar PDF ou Word")}</span>
               </button>
               <input
                 ref={fileInput}
@@ -527,29 +528,29 @@ export default function AssistantPage() {
             {materialBusy && <span className="small dim">{materialBusy}</span>}
             {selectedMaterial && !materialBusy && (
               <span className="small dim">
-                {selectedMaterial.parts} {selectedMaterial.parts === 1 ? 'parte' : 'partes'} · {selectedMaterial.words.toLocaleString(locale())} palavras.
-                {' '}Pode tocar em Estudar sem escrever nada, ou pedir uma parte ("estude a parte 3").
+                {selectedMaterial.parts} {selectedMaterial.parts === 1 ? 'parte' : 'partes'} · {selectedMaterial.words.toLocaleString(locale())} {t("palavras.")}
+                {' '}{t("Pode tocar em Estudar sem escrever nada, ou pedir uma parte (\"estude a parte 3\").")}
               </span>
             )}
           </div>
 
           {selectedMaterial && materials.length > 1 && (
             <div className="field">
-              <label htmlFor="assistant-material-2">Segundo material (opcional) — os dois lidos juntos</label>
+              <label htmlFor="assistant-material-2">{t("Segundo material (opcional) — os dois lidos juntos")}</label>
               <select
                 id="assistant-material-2"
                 className="select assistant-material-select"
                 value={selectedMaterial2 ? materialId2 : ''}
                 onChange={(e) => setMaterialId2(e.target.value)}
               >
-                <option value="">Nenhum</option>
+                <option value="">{t("Nenhum")}</option>
                 {materials.filter((m) => m.id !== materialId).map((m) => (
                   <option key={m.id} value={m.id}>{m.title}</option>
                 ))}
               </select>
               {selectedMaterial2 && (
                 <span className="small dim">
-                  O estudo cruza os dois: primeiro os textos que ambos citam, depois o que cada um acrescenta.
+                  {t("O estudo cruza os dois: primeiro os textos que ambos citam, depois o que cada um acrescenta.")}
                 </span>
               )}
             </div>
@@ -557,13 +558,13 @@ export default function AssistantPage() {
 
           <div className="assistant-options">
             <div className="field" style={{ flex: '1 1 220px' }}>
-              <label htmlFor="assistant-passage">Passagem em foco (opcional)</label>
+              <label htmlFor="assistant-passage">{t("Passagem em foco (opcional)")}</label>
               <div className="row" style={{ gap: 'var(--sp-2)' }}>
                 <input
                   id="assistant-passage"
                   className="input"
                   value={passage}
-                  placeholder="Ex.: Romanos 5:1-5"
+                  placeholder={t("Ex.: Romanos 5:1-5")}
                   aria-invalid={passageInvalid}
                   onChange={(e) => setPassage(e.target.value)}
                 />
@@ -575,15 +576,15 @@ export default function AssistantPage() {
                     title={`Usar ${positionLabel}`}
                   >
                     <Icon name="book" size={16} />
-                    <span>Onde parei</span>
+                    <span>{t("Onde parei")}</span>
                   </button>
                 )}
               </div>
-              {passageInvalid && <span className="small" style={{ color: 'var(--danger)' }}>Referência não reconhecida.</span>}
+              {passageInvalid && <span className="small" style={{ color: 'var(--danger)' }}>{t("Referência não reconhecida.")}</span>}
             </div>
   
             <div className="field">
-              <label id="assistant-depth">Profundidade</label>
+              <label id="assistant-depth">{t("Profundidade")}</label>
               <div className="row row-wrap" role="radiogroup" aria-labelledby="assistant-depth" style={{ gap: 'var(--sp-2)' }}>
                 {DEPTHS.map((d) => (
                   <button
@@ -594,7 +595,7 @@ export default function AssistantPage() {
                     className={`chip${depth === d.id ? ' active' : ''}`}
                     onClick={() => setDepth(d.id)}
                   >
-                    {d.label}
+                    {t(d.label)}
                   </button>
                 ))}
               </div>
@@ -602,7 +603,7 @@ export default function AssistantPage() {
           </div>
   
           <div className="field">
-            <label id="assistant-engine">Como produzir</label>
+            <label id="assistant-engine">{t("Como produzir")}</label>
             <div className="row row-wrap" role="radiogroup" aria-labelledby="assistant-engine" style={{ gap: 'var(--sp-2)' }}>
               <button
                 type="button"
@@ -612,7 +613,7 @@ export default function AssistantPage() {
                 className={`chip${engine === 'ia' ? ' active' : ''}`}
                 onClick={() => setEnginePick('ia')}
               >
-                Com IA
+                {t("Com IA")}
               </button>
               <button
                 type="button"
@@ -621,13 +622,13 @@ export default function AssistantPage() {
                 className={`chip${engine === 'aparelho' ? ' active' : ''}`}
                 onClick={() => setEnginePick('aparelho')}
               >
-                Sem IA — dados do aparelho
+                {t("Sem IA — dados do aparelho")}
               </button>
             </div>
             {!enabled && (
               <span className="small dim">
-                Sem chave de IA, o estudo é montado com a sua Bíblia, o léxico, o dicionário, a tipologia e os guias.{' '}
-                <Link to="/config">Configurar a IA</Link>
+                {t("Sem chave de IA, o estudo é montado com a sua Bíblia, o léxico, o dicionário, a tipologia e os guias.")}{' '}
+                <Link to="/config">{t("Configurar a IA")}</Link>
               </span>
             )}
           </div>
@@ -635,8 +636,8 @@ export default function AssistantPage() {
           <div className="row row-wrap" style={{ gap: 'var(--sp-2)', justifyContent: 'space-between' }}>
             <span className="small dim">
               {engine === 'ia'
-                ? 'A IA recebe o texto da Bíblia, o léxico e o dicionário do aparelho. Confira sempre com a Escritura.'
-                : 'Nada é inventado: só o que está nas fontes do aparelho. A interpretação e a aplicação ficam para você.'}
+                ? t("A IA recebe o texto da Bíblia, o léxico e o dicionário do aparelho. Confira sempre com a Escritura.")
+                : t("Nada é inventado: só o que está nas fontes do aparelho. A interpretação e a aplicação ficam para você.")}
             </span>
             <button
               type="submit"
@@ -644,7 +645,7 @@ export default function AssistantPage() {
               disabled={loading || (!text.trim() && !selectedMaterial) || passageInvalid}
             >
               <Icon name={engine === 'ia' ? 'sparkle' : 'book'} size={18} />
-              <span>{loading ? 'Estudando…' : conv.messages.length ? 'Continuar' : 'Estudar'}</span>
+              <span>{loading ? t("Estudando…") : conv.messages.length ? 'Continuar' : 'Estudar'}</span>
             </button>
           </div>
         </form>
@@ -665,65 +666,65 @@ export default function AssistantPage() {
     <LexiconPanel translation={translation} query={lexicon} onQuery={setLexicon} onRef={setPreview} />
   ) : null;
   const panelOpen = !!preview || lexicon !== null;
-  const panelTitle = preview ? previewLabel(preview) : 'Léxico grego e hebraico';
+  const panelTitle = preview ? previewLabel(preview) : t("Léxico grego e hebraico");
   const closePanel = () => { setPreview(null); setLexicon(null); };
 
   return (
     <div className={`page assistant-layout${isWide && panelOpen ? ' has-panel page-wide' : ''}`}>
       <div className="assistant-main">
       <PageHeader
-        title="Assistente bíblico"
-        lead="Pesquisa, exegese e doutrina na linha da Palavra da Fé. A Escritura primeiro; você no comando."
+        title={t("Assistente bíblico")}
+        lead={t("Pesquisa, exegese e doutrina na linha da Palavra da Fé. A Escritura primeiro; você no comando.")}
       />
       {/* os botões ficam numa linha própria: ao lado do título, no celular, espremiam o texto */}
       <div className="row row-wrap assistant-toolbar">
         <label className="assistant-font">
-          <span>Letra</span>
+          <span>{t("Letra")}</span>
           <select
             className="select"
             value={settings.assistantFont}
             onChange={(e) => update({ assistantFont: e.target.value as ReaderFont })}
-            aria-label="Letra das respostas e do documento"
+            aria-label={t("Letra das respostas e do documento")}
           >
-            {READER_FONT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {READER_FONT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
           </select>
         </label>
         <TextSizeControl />
         <button className="btn btn-sm" onClick={() => { setPreview(null); setLexicon((q) => q ?? ''); }}>
           <Icon name="dictionary" size={16} />
-          <span>Léxico</span>
+          <span>{t("Léxico")}</span>
         </button>
         <button className="btn btn-sm" onClick={() => setHistoryOpen(true)}>
           <Icon name="list" size={16} />
-          <span>Conversas{history.length ? ` (${history.length})` : ''}</span>
+          <span>{t("Conversas")}{history.length ? ` (${history.length})` : ''}</span>
         </button>
         {materials.length > 0 && (
           <button className="btn btn-sm" onClick={() => setMaterialsOpen(true)}>
             <Icon name="folder" size={16} />
-            <span>Materiais ({materials.length})</span>
+            <span>{t("Materiais (")}{materials.length})</span>
           </button>
         )}
         {conv.messages.length > 0 && (
           <button className="btn btn-sm" onClick={startNew}>
             <Icon name="plus" size={16} />
-            <span>Nova conversa</span>
+            <span>{t("Nova conversa")}</span>
           </button>
         )}
         {hasAnswer && view === 'conversa' && (
           <button className="btn btn-sm btn-primary" onClick={openDocument}>
             <Icon name="note" size={16} />
-            <span>{conv.document ? 'Abrir documento' : 'Montar documento'}</span>
+            <span>{conv.document ? t("Abrir documento") : t("Montar documento")}</span>
           </button>
         )}
       </div>
 
       {conv.document && (
-        <div className="tabs assistant-view-tabs" role="tablist" aria-label="Conversa ou documento">
+        <div className="tabs assistant-view-tabs" role="tablist" aria-label={t("Conversa ou documento")}>
           <button type="button" role="tab" aria-selected={view === 'conversa'} className={`tab${view === 'conversa' ? ' active' : ''}`} onClick={() => setView('conversa')}>
-            Conversa
+            {t("Conversa")}
           </button>
           <button type="button" role="tab" aria-selected={view === 'documento'} className={`tab${view === 'documento' ? ' active' : ''}`} onClick={openDocument}>
-            Documento · {GOAL_LABEL[conv.document.goal]}
+            {t("Documento ·")} {t(GOAL_LABEL[conv.document.goal])}
           </button>
         </div>
       )}
@@ -746,7 +747,7 @@ export default function AssistantPage() {
 
       {conv.messages.length === 0 && (
         <section className="assistant-goal-pick">
-          <div className="row row-wrap" role="radiogroup" aria-label="O que você vai construir" style={{ gap: 'var(--sp-2)' }}>
+          <div className="row row-wrap" role="radiogroup" aria-label={t("O que você vai construir")} style={{ gap: 'var(--sp-2)' }}>
             {GOALS.map((g) => (
               <button
                 key={g.id}
@@ -756,11 +757,11 @@ export default function AssistantPage() {
                 className={`chip${goal === g.id ? ' active' : ''}`}
                 onClick={() => setConv({ ...conv, goal: g.id })}
               >
-                {GOAL_LABEL[g.id]}
+                {t(GOAL_LABEL[g.id])}
               </button>
             ))}
           </div>
-          <p className="small dim" style={{ margin: 'var(--sp-2) 0 0' }}>{GOALS.find((g) => g.id === goal)?.hint}</p>
+          <p className="small dim" style={{ margin: 'var(--sp-2) 0 0' }}>{t(GOALS.find((g) => g.id === goal)?.hint ?? '')}</p>
         </section>
       )}
 
@@ -768,8 +769,7 @@ export default function AssistantPage() {
 
       {conv.messages.length > 0 && goal !== 'livre' && (
         <p className="small dim" style={{ marginTop: 0 }}>
-          Construindo: <strong>{GOAL_LABEL[goal]}</strong>. Converse e refine; quando estiver bom, toque em
-          "{conv.document ? 'Abrir documento' : 'Montar documento'}".
+          {t("Construindo:")} <strong>{t(GOAL_LABEL[goal])}</strong>{t(". Converse e refine; quando estiver bom, toque em \"")}{conv.document ? t("Abrir documento") : t("Montar documento")}".
         </p>
       )}
 
@@ -779,27 +779,27 @@ export default function AssistantPage() {
             m.role === 'user' ? (
               <div key={i} className="assistant-msg user">
                 <div className="assistant-msg-meta small dim">
-                  {m.mode === 'auditoria' ? 'Conferir interpretação' : 'Pedido'}
+                  {m.mode === 'auditoria' ? t("Conferir interpretação") : 'Pedido'}
                   {m.passage ? ` · ${m.passage}` : ''}
-                  {m.material ? ` · Material: ${m.material}` : ''}
-                  {m.depth && m.depth !== 'auto' ? ` · ${DEPTHS.find((d) => d.id === m.depth)?.label}` : ''}
+                  {m.material ? ` · ${t('Material:')} ${m.material}` : ''}
+                  {m.depth && m.depth !== 'auto' ? ` · ${t(DEPTHS.find((d) => d.id === m.depth)?.label ?? '')}` : ''}
                 </div>
                 <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{m.content}</p>
               </div>
             ) : (
               <div key={i} className="assistant-msg ai" ref={i === lastAssistantIndex ? lastAnswer : undefined}>
                 <div className="row assistant-msg-head">
-                  <span className="badge">{m.engine === 'aparelho' ? 'Montado do aparelho, sem IA' : 'Comentário da IA'}</span>
+                  <span className="badge">{m.engine === 'aparelho' ? t("Montado do aparelho, sem IA") : t("Comentário da IA")}</span>
                   {m.sources && m.sources.length > 0 && (
-                    <span className="small dim truncate">{m.engine === 'aparelho' ? 'Fontes' : 'Com dados do aparelho'}: {m.sources.join(', ')}</span>
+                    <span className="small dim truncate">{m.engine === 'aparelho' ? 'Fontes' : t("Com dados do aparelho")}: {m.sources.join(', ')}</span>
                   )}
                 </div>
                 <Markdown text={m.content} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
                 {m.revision && (
                   <details className="assistant-revision">
                     <summary className="small">
-                      Revisão doutrinária: <strong>{REVISION_LABEL[m.revision.verdict]}</strong>
-                      {m.revision.changed ? ' — o estudo acima já vem com as correções' : ''}. Ver o parecer
+                      {t("Revisão doutrinária:")} <strong>{REVISION_LABEL[m.revision.verdict]}</strong>
+                      {m.revision.changed ? t(" — o estudo acima já vem com as correções") : ''}{t(". Ver o parecer")}
                     </summary>
                     <Markdown text={m.revision.report} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
                   </details>
@@ -807,25 +807,25 @@ export default function AssistantPage() {
                 <div className="row row-wrap assistant-msg-actions">
                   <button className="btn btn-ghost btn-sm" onClick={() => copyAnswer(m)}>
                     <Icon name="copy" size={16} />
-                    <span>Copiar</span>
+                    <span>{t("Copiar")}</span>
                   </button>
                   <button
                     className="btn btn-ghost btn-sm"
                     onClick={() => saveAsNote(m, conv.messages[i - 1]?.role === 'user' ? conv.messages[i - 1] : undefined)}
                   >
                     <Icon name="note" size={16} />
-                    <span>Salvar como anotação</span>
+                    <span>{t("Salvar como anotação")}</span>
                   </button>
                   {i === conv.messages.length - 1 && m.engine !== 'aparelho' && engine === 'ia' && (
                     <button className="btn btn-ghost btn-sm" onClick={redo} disabled={loading}>
                       <Icon name="reset" size={16} />
-                      <span>Refazer</span>
+                      <span>{t("Refazer")}</span>
                     </button>
                   )}
                   {i === conv.messages.length - 1 && m.previous && (
                     <button className="btn btn-ghost btn-sm" onClick={swapVersion} disabled={loading}>
                       <Icon name="reset" size={16} />
-                      <span>Voltar à versão anterior</span>
+                      <span>{t("Voltar à versão anterior")}</span>
                     </button>
                   )}
                 </div>
@@ -836,10 +836,10 @@ export default function AssistantPage() {
             <div className="assistant-msg ai row" style={{ gap: 'var(--sp-2)' }}>
               <span className="spinner" />
               <span className="small dim">{stage === 'revisando'
-                ? 'O revisor doutrinário está conferindo o estudo antes de entregar…'
+                ? t("O revisor doutrinário está conferindo o estudo antes de entregar…")
                 : stage === 'corrigindo'
-                  ? 'Aplicando as correções do revisor…'
-                  : redoing ? 'Refazendo com a IA… a resposta atual continua acima até a nova chegar.' : engine === 'ia' ? 'Estudando o texto…' : 'Montando com os dados do aparelho…'}</span>
+                  ? t("Aplicando as correções do revisor…")
+                  : redoing ? t("Refazendo com a IA… a resposta atual continua acima até a nova chegar.") : engine === 'ia' ? t("Estudando o texto…") : t("Montando com os dados do aparelho…")}</span>
             </div>
           )}
           {conv.messages.some((m) => m.role === 'assistant' && m.engine !== 'aparelho') && (
@@ -869,9 +869,9 @@ export default function AssistantPage() {
         </Sheet>
       )}
 
-      <Sheet open={materialsOpen} title="Materiais importados" onClose={() => setMaterialsOpen(false)}>
+      <Sheet open={materialsOpen} title={t("Materiais importados")} onClose={() => setMaterialsOpen(false)}>
         <p className="small dim" style={{ margin: '0 0 var(--sp-3)' }}>
-          Ficam só neste aparelho. O nome do material não aparece no que o assistente escreve.
+          {t("Ficam só neste aparelho. O nome do material não aparece no que o assistente escreve.")}
         </p>
         <ul className="assistant-history">
           {materials.map((m) => (
@@ -880,7 +880,7 @@ export default function AssistantPage() {
                 <input
                   className="input"
                   defaultValue={m.title}
-                  aria-label={`Nome do material ${m.title}`}
+                  aria-label={t('Nome do material {titulo}', { titulo: m.title })}
                   onBlur={async (e) => {
                     if (e.target.value.trim() && e.target.value.trim() !== m.title) {
                       await renameMaterial(m.id, e.target.value);
@@ -889,10 +889,10 @@ export default function AssistantPage() {
                   }}
                 />
                 <span className="small dim">
-                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts} {m.parts === 1 ? 'parte' : 'partes'} · {m.words.toLocaleString(locale())} palavras
+                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts} {m.parts === 1 ? 'parte' : 'partes'} · {m.words.toLocaleString(locale())} {t("palavras")}
                 </span>
               </div>
-              <button className="icon-btn" aria-label={`Apagar o material ${m.title}`} onClick={() => setMaterialToRemove(m)}>
+              <button className="icon-btn" aria-label={t('Apagar o material {titulo}', { titulo: m.title })} onClick={() => setMaterialToRemove(m)}>
                 <Icon name="trash" size={18} />
               </button>
             </li>
@@ -902,16 +902,16 @@ export default function AssistantPage() {
 
       <ConfirmDialog
         open={!!materialToRemove}
-        title="Apagar material?"
-        message="O material sai deste aparelho. O seu arquivo original continua onde estava, e as conversas já feitas não mudam."
-        confirmLabel="Apagar"
+        title={t("Apagar material?")}
+        message={t("O material sai deste aparelho. O seu arquivo original continua onde estava, e as conversas já feitas não mudam.")}
+        confirmLabel={t("Apagar")}
         onConfirm={confirmRemoveMaterial}
         onCancel={() => setMaterialToRemove(null)}
       />
 
-      <Sheet open={historyOpen} title="Conversas" onClose={() => setHistoryOpen(false)}>
+      <Sheet open={historyOpen} title={t("Conversas")} onClose={() => setHistoryOpen(false)}>
         {history.length === 0 ? (
-          <p className="dim" style={{ padding: 'var(--sp-3)' }}>Nenhuma conversa salva ainda.</p>
+          <p className="dim" style={{ padding: 'var(--sp-3)' }}>{t("Nenhuma conversa salva ainda.")}</p>
         ) : (
           <ul className="assistant-history">
             {history.map((c) => (
@@ -919,10 +919,10 @@ export default function AssistantPage() {
                 <button type="button" className="assistant-history-item" onClick={() => openConversation(c)}>
                   <span className="truncate" style={{ fontWeight: 600 }}>{c.title || 'Conversa'}</span>
                   <span className="small dim">
-                    {new Date(c.updatedAt).toLocaleDateString(locale())} · {c.messages.filter((m) => m.role === 'assistant').length} respostas
+                    {new Date(c.updatedAt).toLocaleDateString(locale())} · {c.messages.filter((m) => m.role === 'assistant').length} {t("respostas")}
                   </span>
                 </button>
-                <button className="icon-btn" aria-label={`Apagar a conversa ${c.title}`} onClick={() => setToRemove(c)}>
+                <button className="icon-btn" aria-label={t('Apagar a conversa {titulo}', { titulo: c.title })} onClick={() => setToRemove(c)}>
                   <Icon name="trash" size={18} />
                 </button>
               </li>
@@ -933,9 +933,9 @@ export default function AssistantPage() {
 
       <ConfirmDialog
         open={!!toRemove}
-        title="Apagar conversa?"
-        message="A conversa sai deste aparelho. O que você salvou como anotação continua nas anotações."
-        confirmLabel="Apagar"
+        title={t("Apagar conversa?")}
+        message={t("A conversa sai deste aparelho. O que você salvou como anotação continua nas anotações.")}
+        confirmLabel={t("Apagar")}
         onConfirm={confirmRemove}
         onCancel={() => setToRemove(null)}
       />

@@ -8,6 +8,7 @@ import { getPlan, nextPendingDay, planProgress, toggleDay } from '../../core/dat
 import { dayChapterCount } from '../../core/plans/templates';
 import type { PlanDay, ReadingPlan } from '../../core/db/types';
 import { exportLink } from '../common/EditorShell';
+import { t } from '../../core/i18n';
 
 const rangeLabel = (range: [string, number, number]) =>
   range[1] === range[2]
@@ -40,13 +41,13 @@ export default function PlanDetailPage() {
     currentRef.current?.scrollIntoView({ block: 'center' });
   }, [loading]);
 
-  if (loading) return <Spinner label="Abrindo plano…" />;
+  if (loading) return <Spinner label={t("Abrindo plano…")} />;
   if (!plan) {
     return (
       <div className="page">
-        <p className="muted">Plano não encontrado.</p>
+        <p className="muted">{t("Plano não encontrado.")}</p>
         <button className="btn" onClick={() => navigate('/planos')}>
-          Voltar
+          {t("Voltar")}
         </button>
       </div>
     );
@@ -57,7 +58,7 @@ export default function PlanDetailPage() {
   const mark = async (day: number) => {
     const updated = await toggleDay(plan.id, day);
     if (updated) setPlan(updated);
-    notify(completed.has(day) ? 'Dia reaberto.' : 'Leitura concluída. Continue firme!');
+    notify(completed.has(day) ? 'Dia reaberto.' : t("Leitura concluída. Continue firme!"));
   };
 
   const openDay = (day: PlanDay) => {
@@ -69,34 +70,34 @@ export default function PlanDetailPage() {
     <div className="page">
       <div className="row" style={{ marginBottom: 'var(--sp-4)' }}>
         <button className="btn btn-ghost btn-sm" onClick={() => navigate('/planos')}>
-          ← Planos
+          {t("← Planos")}
         </button>
         <span className="spacer" />
         <button className="btn btn-sm btn-outline" onClick={() => navigate(exportLink('plan', plan.id, 'devocional', 'plano-leitura'))}>
           <Icon name="download" size={16} />
-          Gerar arquivo do plano
+          {t("Gerar arquivo do plano")}
         </button>
       </div>
 
-      <h1 className="page-title">{plan.name}</h1>
-      <p className="page-lead">{plan.description}</p>
+      <h1 className="page-title">{t(plan.name)}</h1>
+      <p className="page-lead">{t(plan.description ?? '')}</p>
 
       <div className="card stack" style={{ marginTop: 'var(--sp-4)' }}>
-        <ProgressBar value={planProgress(plan)} label={`${plan.completedDays.length} de ${plan.totalDays} dias`} />
+        <ProgressBar value={planProgress(plan)} label={t('{feitos} de {total} dias', { feitos: plan.completedDays.length, total: plan.totalDays })} />
         {today && (
           <>
             <div className="row">
-              <span className="badge">Dia {today.day}</span>
+              <span className="badge">{t("Dia")} {today.day}</span>
               <span className="spacer" />
-              <span className="small dim">{dayChapterCount(today)} capítulo(s)</span>
+              <span className="small dim">{dayChapterCount(today)} {t("capítulo(s)")}</span>
             </div>
             <p className="card-title">{dayLabel(today)}</p>
             <div className="row row-wrap">
               <button className="btn btn-primary" onClick={() => openDay(today)}>
-                Ler agora
+                {t("Ler agora")}
               </button>
               <button className="btn" onClick={() => mark(today.day)}>
-                Marcar como lido
+                {t("Marcar como lido")}
               </button>
             </div>
           </>
@@ -105,7 +106,7 @@ export default function PlanDetailPage() {
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Cronograma</h2>
+          <h2 className="section-title">{t("Cronograma")}</h2>
         </div>
         <ul className="list">
           {plan.days.map((day) => {
@@ -134,7 +135,7 @@ export default function PlanDetailPage() {
                     {dayLabel(day)}
                   </span>
                   <span className="list-meta">
-                    Dia {day.day} · {dayChapterCount(day)} capítulo(s)
+                    {t("Dia")} {day.day} · {dayChapterCount(day)} {t("capítulo(s)")}
                   </span>
                 </button>
               </li>

@@ -14,6 +14,7 @@ import {
   type VerseFormat,
   type VerseMark,
 } from '../../core/share/verseImage';
+import { t } from '../../core/i18n';
 
 interface Props {
   open: boolean;
@@ -66,7 +67,7 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
         setBlob(generated);
         setPreview(URL.createObjectURL(generated));
       })
-      .catch(() => notify('Não foi possível gerar a imagem.', 'error'))
+      .catch(() => notify(t("Não foi possível gerar a imagem."), 'error'))
       .finally(() => !cancelled && setBusy(false));
     return () => {
       cancelled = true;
@@ -92,7 +93,7 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
         </footer>
       </blockquote>
 
-      <div className="chip-row share-format" role="radiogroup" aria-label="Formato da imagem">
+      <div className="chip-row share-format" role="radiogroup" aria-label={t("Formato da imagem")}>
         {(Object.keys(VERSE_FORMATS) as VerseFormat[]).map((id) => (
           <button
             key={id}
@@ -101,17 +102,17 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
             className={`chip${format === id ? ' active' : ''}`}
             onClick={() => update({ shareFormat: id })}
           >
-            {VERSE_FORMATS[id].label}
+            {t(VERSE_FORMATS[id].label)}
           </button>
         ))}
       </div>
 
-      {busy && <p className="small dim center">Gerando imagem…</p>}
-      {preview && <img className="share-preview" src={preview} alt={`Imagem com o texto de ${reference}`} />}
+      {busy && <p className="small dim center">{t("Gerando imagem…")}</p>}
+      {preview && <img className="share-preview" src={preview} alt={t('Imagem com o texto de {ref}', { ref: reference })} />}
 
       {/* As cores vêm depois da prévia, e não antes: escolher fundo faz sentido
           olhando o resultado, não imaginando-o. */}
-      <div className="share-bg-row" role="radiogroup" aria-label="Cor do fundo da imagem">
+      <div className="share-bg-row" role="radiogroup" aria-label={t("Cor do fundo da imagem")}>
         {VERSE_BACKGROUND_IDS.map((id) => {
           const cor = VERSE_BACKGROUNDS[id];
           const escolhido = id === background;
@@ -121,7 +122,7 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
               role="radio"
               aria-checked={escolhido}
               aria-label={cor.label}
-              title={cor.label}
+              title={t(cor.label)}
               className={`share-bg${escolhido ? ' active' : ''}`}
               style={{ background: `linear-gradient(135deg, ${cor.bg[0]}, ${cor.bg[1]})` }}
               onClick={() => update({ shareBackground: id })}
@@ -134,8 +135,8 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
         })}
       </div>
 
-      <span className="small share-label">Farol em marca d'água</span>
-      <div className="chip-row share-marks" role="radiogroup" aria-label="Cor do farol em marca d'água">
+      <span className="small share-label">{t("Farol em marca d'água")}</span>
+      <div className="chip-row share-marks" role="radiogroup" aria-label={t("Cor do farol em marca d'água")}>
         {VERSE_MARK_IDS.map((id) => {
           const m = VERSE_MARKS[id];
           const dot =
@@ -153,7 +154,7 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
               onClick={() => update({ shareMark: id })}
             >
               {dot && <span className="chip-dot share-mark-dot" style={{ background: dot }} />}
-              {m.label}
+              {t(m.label)}
             </button>
           );
         })}
@@ -164,10 +165,10 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
           className="btn btn-primary"
           onClick={async () => {
             const result = await shareText({ title: reference, text: plain });
-            notify(result === 'shared' ? 'Compartilhado.' : result === 'copied' ? 'Texto copiado.' : 'Não foi possível compartilhar.', result === 'failed' ? 'error' : 'default');
+            notify(result === 'shared' ? 'Compartilhado.' : result === 'copied' ? 'Texto copiado.' : t("Não foi possível compartilhar."), result === 'failed' ? 'error' : 'default');
           }}
         >
-          Compartilhar texto
+          {t("Compartilhar texto")}
         </button>
         <button
           className="btn"
@@ -175,18 +176,18 @@ export function ShareSheet({ open, onClose, reference, text, translationLabel, t
           onClick={async () => {
             if (!blob) return;
             const result = await shareImage(blob, `${reference.replace(/[^\w]+/g, '-')}.png`, plain);
-            notify(result === 'shared' ? 'Compartilhado.' : 'Imagem salva no dispositivo.');
+            notify(result === 'shared' ? 'Compartilhado.' : t("Imagem salva no dispositivo."));
           }}
         >
-          Compartilhar imagem
+          {t("Compartilhar imagem")}
         </button>
         <button
           className="btn btn-ghost"
           onClick={async () => {
-            notify((await copyToClipboard(plain)) ? 'Copiado.' : 'Não foi possível copiar.', 'default');
+            notify((await copyToClipboard(plain)) ? 'Copiado.' : t("Não foi possível copiar."), 'default');
           }}
         >
-          Copiar
+          {t("Copiar")}
         </button>
       </div>
     </Sheet>

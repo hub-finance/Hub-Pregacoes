@@ -9,6 +9,7 @@ import { normalize } from '../../core/bible/canon';
 import { CONTENT_CATEGORIES } from '../../core/categories';
 import { DOC_LABEL, duplicateDoc, listDocs, removeDoc, saveDoc, type DocKind } from '../../core/data/documents';
 import { locale } from '../../core/i18n';
+import { t as tr } from '../../core/i18n';
 
 interface BaseDoc {
   id: string;
@@ -102,8 +103,8 @@ export function DocList<T extends BaseDoc>({
   return (
     <div className="page">
       <PageHeader
-        title={title}
-        lead={lead}
+        title={tr(title)}
+        lead={tr(lead)}
         actions={
           <>
             {onImportFile && (
@@ -112,11 +113,11 @@ export function DocList<T extends BaseDoc>({
                 disabled={importing}
                 onClick={() => fileInput.current?.click()}
               >
-                <Icon name="upload" size={17} /> {importing ? 'Importando…' : 'Importar'}
+                <Icon name="upload" size={17} /> {importing ? tr("Importando…") : 'Importar'}
               </button>
             )}
             <button className="btn btn-primary" onClick={startNew}>
-              <Icon name="plus" size={17} /> Novo
+              <Icon name="plus" size={17} /> {tr("Novo")}
             </button>
           </>
         }
@@ -150,8 +151,8 @@ export function DocList<T extends BaseDoc>({
           ref={searchRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Buscar em ${title.toLowerCase()}`}
-          aria-label={`Buscar em ${title}`}
+          placeholder={tr('Buscar em {lugar}', { lugar: tr(title).toLowerCase() })}
+          aria-label={tr('Buscar em {lugar}', { lugar: tr(title) })}
         />
       </div>
 
@@ -166,11 +167,11 @@ export function DocList<T extends BaseDoc>({
       {!filtered.length ? (
         <EmptyState
           icon={icon}
-          title={`Nenhum ${(itemLabel ?? DOC_LABEL[kind]).toLowerCase()} encontrado`}
-          description={emptyDescription}
+          title={tr('Nenhum {item} encontrado', { item: tr(itemLabel ?? DOC_LABEL[kind]).toLowerCase() })}
+          description={tr(emptyDescription)}
           action={
             <button className="btn btn-primary btn-sm" onClick={startNew}>
-              Criar {(itemLabel ?? DOC_LABEL[kind]).toLowerCase()}
+              {tr("Criar")} {tr(itemLabel ?? DOC_LABEL[kind]).toLowerCase()}
             </button>
           }
         />
@@ -187,24 +188,24 @@ export function DocList<T extends BaseDoc>({
                   <span className="badge">{doc.category}</span>
                   <span className="small dim">{new Date(doc.updatedAt).toLocaleDateString(locale())}</span>
                 </span>
-                <span className="card-title clamp-2">{doc.title || 'Sem título'}</span>
+                <span className="card-title clamp-2">{doc.title || tr("Sem título")}</span>
                 <span className="small dim clamp-2">{subtitleOf(doc)}</span>
               </button>
               <div className="row row-wrap" style={{ gap: 'var(--sp-1)' }}>
                 <button className="btn btn-sm btn-ghost" onClick={() => navigate(`${route}/${doc.id}`)}>
-                  Abrir
+                  {tr("Abrir")}
                 </button>
                 <button
                   className="btn btn-sm btn-ghost"
                   onClick={async () => {
                     await duplicateDoc(kind, doc);
-                    notify('Cópia criada.');
+                    notify(tr("Cópia criada."));
                   }}
                 >
-                  Duplicar
+                  {tr("Duplicar")}
                 </button>
                 <button className="btn btn-sm btn-ghost" onClick={() => setRemoving(doc)}>
-                  Excluir
+                  {tr("Excluir")}
                 </button>
               </div>
             </article>
@@ -214,13 +215,13 @@ export function DocList<T extends BaseDoc>({
 
       <ConfirmDialog
         open={!!removing}
-        title={`Excluir ${(itemLabel ?? DOC_LABEL[kind]).toLowerCase()}`}
-        message={`"${removing?.title || 'Sem título'}" e suas anotações vinculadas serão removidos.`}
+        title={tr('Excluir {item}', { item: tr(itemLabel ?? DOC_LABEL[kind]).toLowerCase() })}
+        message={tr('"{titulo}" e suas anotações vinculadas serão removidos.', { titulo: removing?.title || tr("Sem título") })}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing) await removeDoc(kind, removing.id);
           setRemoving(null);
-          notify('Excluído.');
+          notify(tr("Excluído."));
         }}
       />
     </div>

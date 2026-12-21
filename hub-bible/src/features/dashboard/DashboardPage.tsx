@@ -9,6 +9,7 @@ import { countHighlightsByCategory } from '../../core/data/highlights';
 import { readingStats } from '../../core/data/reading';
 import { HAS_RHEMA } from '../../core/edition';
 import { locale } from '../../core/i18n';
+import { t } from '../../core/i18n';
 
 /** Painel "Minha vida ministerial" — seção 34 da especificação. */
 export default function DashboardPage() {
@@ -37,19 +38,19 @@ export default function DashboardPage() {
 
   const cards = [
     { label: 'Mensagens criadas', value: counts?.sermons ?? 0, to: '/sermoes', icon: '🎙️' },
-    ...(HAS_RHEMA ? [{ label: 'Rhema e estudos', value: counts?.studies ?? 0, to: '/rhema', icon: '📚' }] : []),
+    ...(HAS_RHEMA ? [{ label: t("Rhema e estudos"), value: counts?.studies ?? 0, to: '/rhema', icon: '📚' }] : []),
     { label: 'Cursos', value: counts?.devotionals ?? 0, to: '/cursos', icon: '🙏' },
-    { label: 'Capítulos lidos', value: stats.data?.distinctChapters ?? 0, to: '/biblia', icon: '📖' },
+    { label: t("Capítulos lidos"), value: stats.data?.distinctChapters ?? 0, to: '/biblia', icon: '📖' },
     { label: 'Dias consecutivos', value: stats.data?.streak ?? 0, to: '/planos', icon: '🔥' },
-    { label: 'Versículos favoritos', value: counts?.favorites ?? 0, to: '/favoritos', icon: '⭐' },
-    { label: 'Anotações criadas', value: counts?.notes ?? 0, to: '/anotacoes', icon: '📝' },
+    { label: t("Versículos favoritos"), value: counts?.favorites ?? 0, to: '/favoritos', icon: '⭐' },
+    { label: t("Anotações criadas"), value: counts?.notes ?? 0, to: '/anotacoes', icon: '📝' },
   ];
 
   return (
     <div className="page page-wide">
       <PageHeader
-        title="Minha vida ministerial"
-        lead="Um retrato da sua caminhada na Palavra e no preparo."
+        title={t("Minha vida ministerial")}
+        lead={t("Um retrato da sua caminhada na Palavra e no preparo.")}
       />
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
@@ -57,7 +58,7 @@ export default function DashboardPage() {
           <Link key={card.label} className="stat card-link" to={card.to}>
             <div className="stat-value">{card.value}</div>
             <div className="stat-label">
-              <span aria-hidden="true">{card.icon}</span> {card.label}
+              <span aria-hidden="true">{card.icon}</span> {t(card.label)}
             </div>
           </Link>
         ))}
@@ -65,7 +66,7 @@ export default function DashboardPage() {
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Leitura nos últimos 7 dias</h2>
+          <h2 className="section-title">{t("Leitura nos últimos 7 dias")}</h2>
         </div>
         <div className="card">
           <div
@@ -75,7 +76,7 @@ export default function DashboardPage() {
             {last7.map((day) => (
               <div key={day.day} style={{ flex: 1, textAlign: 'center' }}>
                 <div
-                  title={`${day.count} capítulo(s)`}
+                  title={t('{n} capítulo(s)', { n: day.count })}
                   style={{
                     height: `${Math.max(6, (day.count / peak) * 116)}px`,
                     background:
@@ -93,20 +94,20 @@ export default function DashboardPage() {
             ))}
           </div>
           <p className="small dim">
-            {stats.data?.chaptersRead ?? 0} leituras registradas em {stats.data?.daysActive ?? 0} dia(s).
+            {stats.data?.chaptersRead ?? 0} {t("leituras registradas em")} {stats.data?.daysActive ?? 0} {t("dia(s).")}
           </p>
         </div>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Marcações por categoria</h2>
-          <span className="small dim">{totalHighlights} no total</span>
+          <h2 className="section-title">{t("Marcações por categoria")}</h2>
+          <span className="small dim">{totalHighlights} {t("no total")}</span>
         </div>
         <div className="card stack">
           {totalHighlights === 0 && (
             <p className="small dim">
-              Você ainda não destacou versículos. Na leitura, selecione um versículo e escolha “Destacar”.
+              {t("Você ainda não destacou versículos. Na leitura, selecione um versículo e escolha “Destacar”.")}
             </p>
           )}
           {categories
@@ -116,7 +117,7 @@ export default function DashboardPage() {
             .map((c) => (
               <div key={c.id} className="row">
                 <span className="chip-dot" style={{ background: categoryColor(c.id) }} aria-hidden="true" />
-                <span style={{ flex: 1 }}>{c.label}</span>
+                <span style={{ flex: 1 }}>{t(c.label)}</span>
                 <div className="progress" style={{ width: 140 }}>
                   <i style={{ width: `${(c.count / totalHighlights) * 100}%`, background: categoryColor(c.id) }} />
                 </div>

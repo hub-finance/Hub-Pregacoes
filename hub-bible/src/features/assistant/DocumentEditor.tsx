@@ -18,6 +18,7 @@ import { Markdown } from './Markdown';
 import { HAS_RHEMA } from '../../core/edition';
 import { SelectInput } from '../../components/ui';
 import { assistantHtmlFile, saveHtmlTo, type HtmlFormat, type HtmlPalette, type HtmlTarget } from '../../core/ai/assistantHtml';
+import { t } from '../../core/i18n';
 
 interface Props {
   doc: AssistantDocument;
@@ -62,7 +63,7 @@ export function DocumentEditor({
     try {
       await task();
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Não foi possível concluir.');
+      notify(err instanceof Error ? err.message : t("Não foi possível concluir."));
     } finally {
       setBusy('');
     }
@@ -110,7 +111,7 @@ export function DocumentEditor({
   };
 
   return (
-    <section className="assistant-doc" aria-label="Documento">
+    <section className="assistant-doc" aria-label={t("Documento")}>
       <div className="card assistant-doc-head">
         <div className="field">
           <label htmlFor="assistant-doc-title">{GOAL_TITLE_LABEL[doc.goal]}</label>
@@ -124,33 +125,33 @@ export function DocumentEditor({
         {doc.manual && (
           <p className="small dim" style={{ margin: 0 }}>
             {aiEnabled
-              ? 'O documento usa o texto da conversa, como está. Se quiser juntar várias respostas num texto só, toque em "Redigir com a IA" — dá para desfazer.'
-              : 'O documento usa o texto da conversa, como está. Edite à vontade antes de baixar.'}
+              ? t("O documento usa o texto da conversa, como está. Se quiser juntar várias respostas num texto só, toque em \"Redigir com a IA\" — dá para desfazer.")
+              : t("O documento usa o texto da conversa, como está. Edite à vontade antes de baixar.")}
           </p>
         )}
       </div>
 
       <div className="card assistant-doc-body">
         <div className="row row-wrap" style={{ gap: 'var(--sp-2)', justifyContent: 'space-between' }}>
-          <div className="tabs" role="tablist" aria-label="Ver ou editar">
+          <div className="tabs" role="tablist" aria-label={t("Ver ou editar")}>
             <button type="button" role="tab" aria-selected={tab === 'ver'} className={`tab${tab === 'ver' ? ' active' : ''}`} onClick={() => setTab('ver')}>
-              Ver como fica
+              {t("Ver como fica")}
             </button>
             <button type="button" role="tab" aria-selected={tab === 'editar'} className={`tab${tab === 'editar' ? ' active' : ''}`} onClick={() => setTab('editar')}>
-              Editar texto
+              {t("Editar texto")}
             </button>
           </div>
           <div className="row" style={{ gap: 'var(--sp-1)' }}>
             {doc.previousText !== undefined && (
               <button className="btn btn-ghost btn-sm" onClick={undo} disabled={working}>
                 <Icon name="reset" size={16} />
-                <span>Desfazer</span>
+                <span>{t("Desfazer")}</span>
               </button>
             )}
             {aiEnabled && (
               <button className="btn btn-ghost btn-sm" onClick={onRedraft} disabled={working}>
                 <Icon name="sparkle" size={16} />
-                <span>{doc.manual ? 'Redigir com a IA' : 'Redigir de novo'}</span>
+                <span>{doc.manual ? t("Redigir com a IA") : t("Redigir de novo")}</span>
               </button>
             )}
           </div>
@@ -161,17 +162,17 @@ export function DocumentEditor({
             <span className="spinner" />
             <span className="small dim">
               {stage === 'revisando'
-                ? 'O revisor doutrinário está conferindo o documento…'
+                ? t("O revisor doutrinário está conferindo o documento…")
                 : stage === 'corrigindo'
-                  ? 'Aplicando as correções do revisor…'
-                  : 'A IA está escrevendo o documento inteiro…'}
+                  ? t("Aplicando as correções do revisor…")
+                  : t("A IA está escrevendo o documento inteiro…")}
             </span>
           </div>
         ) : tab === 'editar' ? (
           <textarea
             className="textarea assistant-doc-text"
             value={doc.text}
-            aria-label="Texto do documento"
+            aria-label={t("Texto do documento")}
             onChange={(e) => update({ text: e.target.value })}
           />
         ) : (
@@ -182,61 +183,61 @@ export function DocumentEditor({
         {!working && doc.revision && (
           <details className="assistant-revision">
             <summary className="small">
-              Revisão doutrinária do documento: <strong>{REVISION_LABEL[doc.revision.verdict]}</strong>
-              {doc.revision.changed ? ' — o texto já vem com as correções' : ''}. Ver o parecer
+              {t("Revisão doutrinária do documento:")} <strong>{REVISION_LABEL[doc.revision.verdict]}</strong>
+              {doc.revision.changed ? t(" — o texto já vem com as correções") : ''}{t(". Ver o parecer")}
             </summary>
             <Markdown text={doc.revision.report} validRefs={new Set(doc.validRefs)} onRef={onRef} />
           </details>
         )}
         {tab === 'editar' && !working && (
           <p className="small dim" style={{ margin: 0 }}>
-            "## " no começo da linha abre uma parte; "- " faz lista; **negrito** entre dois asteriscos; "&gt; " destaca.
+            {t("\"## \" no começo da linha abre uma parte; \"- \" faz lista; **negrito** entre dois asteriscos; \"&gt; \" destaca.")}
           </p>
         )}
       </div>
 
       {aiEnabled && (
         <form className="card assistant-doc-revise" onSubmit={(e) => { e.preventDefault(); revise(); }}>
-          <label htmlFor="assistant-doc-request" className="small" style={{ fontWeight: 600 }}>Pedir um ajuste à IA</label>
+          <label htmlFor="assistant-doc-request" className="small" style={{ fontWeight: 600 }}>{t("Pedir um ajuste à IA")}</label>
           <div className="row" style={{ gap: 'var(--sp-2)' }}>
             <input
               id="assistant-doc-request"
               className="input"
               value={request}
-              placeholder='Ex.: "deixe a introdução mais curta" ou "acrescente o hebraico de tsedaqah"'
+              placeholder={t("Ex.: \"deixe a introdução mais curta\" ou \"acrescente o hebraico de tsedaqah\"")}
               onChange={(e) => setRequest(e.target.value)}
             />
             <button type="submit" className="btn" disabled={!request.trim() || working}>
               <Icon name="sparkle" size={16} />
-              <span>Ajustar</span>
+              <span>{t("Ajustar")}</span>
             </button>
           </div>
-          <span className="small dim">A IA devolve o documento inteiro revisto, sem desligar as partes. Dá para desfazer.</span>
+          <span className="small dim">{t("A IA devolve o documento inteiro revisto, sem desligar as partes. Dá para desfazer.")}</span>
         </form>
       )}
 
       <div className="card assistant-doc-out">
-        <h2 className="section-title" style={{ margin: 0 }}>Levar para fora</h2>
+        <h2 className="section-title" style={{ margin: 0 }}>{t("Levar para fora")}</h2>
         <label className="row assistant-doc-check">
           <input
             type="checkbox"
             checked={doc.includeVerses}
             onChange={(e) => update({ includeVerses: e.target.checked })}
           />
-          <span>Incluir no fim os versículos citados, com o texto da sua Bíblia ({translationLabel})</span>
+          <span>{t("Incluir no fim os versículos citados, com o texto da sua Bíblia (")}{translationLabel})</span>
         </label>
         <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
           <button className="btn btn-primary" disabled={!canExport} onClick={() => download('pdf')}>
             <Icon name="download" size={18} />
-            <span>{busy === 'pdf' ? 'Gerando…' : 'Baixar PDF'}</span>
+            <span>{busy === 'pdf' ? t("Gerando…") : t("Baixar PDF")}</span>
           </button>
           <button className="btn" disabled={!canExport} onClick={share}>
             <Icon name="share" size={18} />
-            <span>{busy === 'share' ? 'Gerando…' : 'Compartilhar PDF'}</span>
+            <span>{busy === 'share' ? t("Gerando…") : t("Compartilhar PDF")}</span>
           </button>
           <button className="btn" disabled={!canExport} onClick={() => download('docx')}>
             <Icon name="text" size={18} />
-            <span>{busy === 'docx' ? 'Gerando…' : 'Word'}</span>
+            <span>{busy === 'docx' ? t("Gerando…") : 'Word'}</span>
           </button>
         </div>
         <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
@@ -247,7 +248,7 @@ export function DocumentEditor({
               onClick={() => run('study', async () => navigate(`/rhema/${await sendToStudy(doc)}`))}
             >
               <Icon name="study" size={16} />
-              <span>Continuar no Rhema</span>
+              <span>{t("Continuar no Rhema")}</span>
             </button>
           )}
           <button
@@ -256,55 +257,54 @@ export function DocumentEditor({
             onClick={() => run('export', async () => navigate(`/exportar/${await sendToExport(doc, messages, translation)}`))}
           >
             <Icon name="layers" size={16} />
-            <span>Personalizar no Gerar e Exportar</span>
+            <span>{t("Personalizar no Gerar e Exportar")}</span>
           </button>
         </div>
         <p className="small dim" style={{ margin: 0 }}>
-          O arquivo sai só com o seu título e o seu texto.
+          {t("O arquivo sai só com o seu título e o seu texto.")}
         </p>
       </div>
 
       <div className="card assistant-doc-out">
-        <h2 className="section-title" style={{ margin: 0 }}>Gerar em HTML</h2>
+        <h2 className="section-title" style={{ margin: 0 }}>{t("Gerar em HTML")}</h2>
         <p className="small dim" style={{ margin: 0 }}>
-          Vira uma mensagem que abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado.
-          Os versículos marcados acima entram logo depois de onde são citados.
+          {t("Vira uma mensagem que abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados acima entram logo depois de onde são citados.")}
         </p>
         <div className="grid grid-2" style={{ gap: 'var(--sp-3)' }}>
           <SelectInput
-            label="Formato"
+            label={t("Formato")}
             value={htmlFormat}
             onChange={(v) => setHtmlFormat(v as HtmlFormat)}
             options={[
-              { value: 'topicos', label: 'Mensagem por tópicos (como no Gerador)' },
-              { value: 'aula', label: 'Aula — folha de apostila (com tópicos e cronômetro)' },
-              { value: 'a4', label: 'Apostila em página A4' },
-              { value: 'painel', label: 'Estudo no estilo do app (azul-marinho e dourado)' },
+              { value: 'topicos', label: t("Mensagem por tópicos (como no Gerador)") },
+              { value: 'aula', label: t("Aula — folha de apostila (com tópicos e cronômetro)") },
+              { value: 'a4', label: t("Apostila em página A4") },
+              { value: 'painel', label: t("Estudo no estilo do app (azul-marinho e dourado)") },
             ]}
           />
           {/* o estudo no estilo do app tem cores próprias */}
           {htmlFormat !== 'painel' && (
             <SelectInput
-              label="Cores"
+              label={t("Cores")}
               value={htmlPalette}
               onChange={(v) => setHtmlPalette(v as HtmlPalette)}
               options={[
-                { value: 'azul', label: 'Azul e dourado' },
-                { value: 'vermelho', label: 'Vermelho e preto' },
-                { value: 'vinho', label: 'Vinho e creme' },
-                { value: 'escuro', label: 'Preto e dourado (escuro)' },
+                { value: 'azul', label: t("Azul e dourado") },
+                { value: 'vermelho', label: t("Vermelho e preto") },
+                { value: 'vinho', label: t("Vinho e creme") },
+                { value: 'escuro', label: t("Preto e dourado (escuro)") },
               ]}
             />
           )}
           <SelectInput
-            label="Guardar em"
+            label={t("Guardar em")}
             value={htmlTarget}
             onChange={(v) => setHtmlTarget(v as HtmlTarget)}
             options={[
-              { value: 'estudos', label: 'Centro de Estudos' },
+              { value: 'estudos', label: t("Centro de Estudos") },
               { value: 'sermoes', label: 'Gerador' },
               ...(HAS_RHEMA
-                ? [{ value: 'rhema', label: 'Rhema' }, { value: 'escola', label: 'Escola de Ministros' }]
+                ? [{ value: 'rhema', label: 'Rhema' }, { value: 'escola', label: t("Escola de Ministros") }]
                 : []),
             ]}
           />
@@ -312,11 +312,11 @@ export function DocumentEditor({
         <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
           <button className="btn btn-primary" disabled={!canExport} onClick={generateHtml}>
             <Icon name="check" size={18} />
-            <span>{busy === 'html' ? 'Gerando…' : 'Gerar e abrir'}</span>
+            <span>{busy === 'html' ? t("Gerando…") : t("Gerar e abrir")}</span>
           </button>
           <button className="btn" disabled={!canExport} onClick={downloadHtml}>
             <Icon name="download" size={18} />
-            <span>{busy === 'html-file' ? 'Gerando…' : 'Baixar HTML'}</span>
+            <span>{busy === 'html-file' ? t("Gerando…") : t("Baixar HTML")}</span>
           </button>
         </div>
       </div>

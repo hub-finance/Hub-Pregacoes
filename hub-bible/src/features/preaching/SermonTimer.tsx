@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useSettings } from '../../core/settings/SettingsContext';
+import { t } from '../../core/i18n';
 
 /** Durações alvo mais usadas em uma mensagem. */
 export const PRESET_MINUTES = [30, 40, 45, 50] as const;
@@ -72,7 +73,7 @@ export function SermonTimer() {
       <button
         className="preach-timer-clock"
         onClick={toggle}
-        aria-label={running ? 'Pausar cronômetro' : 'Iniciar cronômetro'}
+        aria-label={running ? t("Pausar cronômetro") : t("Iniciar cronômetro")}
         title={running ? 'Pausar' : 'Iniciar'}
       >
         <Icon name={running ? "pause" : "play"} size={20} />
@@ -84,7 +85,7 @@ export function SermonTimer() {
           {over ? `+${formatClock(-remaining!)} acima` : `restam ${formatClock(remaining!)}`}
         </span>
       )}
-      {limitMs === null && <span className="preach-timer-target">tempo livre</span>}
+      {limitMs === null && <span className="preach-timer-target">{t("tempo livre")}</span>}
 
       <div className="spacer" />
 
@@ -92,11 +93,11 @@ export function SermonTimer() {
         className="preach-timer-btn"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Escolher duração"
+        aria-label={t("Escolher duração")}
       >
         {settings.preachingMinutes ? `${settings.preachingMinutes} min` : 'livre'} ▾
       </button>
-      <button className="preach-timer-btn" onClick={reset} aria-label="Zerar cronômetro">
+      <button className="preach-timer-btn" onClick={reset} aria-label={t("Zerar cronômetro")}>
         <Icon name="reset" size={19} />
       </button>
 
@@ -118,7 +119,7 @@ export function SermonTimer() {
                 setOpen(false);
               }}
             >
-              {minutes} min
+              {minutes} {t("min")}
             </button>
           ))}
           <button
@@ -129,7 +130,7 @@ export function SermonTimer() {
               setOpen(false);
             }}
           >
-            Tempo livre
+            {t("Tempo livre")}
           </button>
         </div>
       )}

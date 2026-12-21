@@ -6,6 +6,7 @@ import { useToast } from '../../components/Toast';
 import { exportAsMarkdown, exportAsPdf, exportAsText } from '../../core/backup';
 import { removeDoc, type DocKind } from '../../core/data/documents';
 import { shareText } from '../../core/share/share';
+import { t } from '../../core/i18n';
 
 interface Props {
   kind: DocKind;
@@ -69,13 +70,13 @@ export function EditorShell({
     <div className="page">
       <div className="row" style={{ marginBottom: 'var(--sp-4)' }}>
         <button className="btn btn-ghost btn-sm" onClick={() => navigate(backTo)}>
-          ← Voltar
+          {t("← Voltar")}
         </button>
         <div className="spacer" />
         <span className="small dim" aria-live="polite">
-          {saving ? 'Salvando…' : dirty ? 'Alterações pendentes' : 'Salvo'}
+          {saving ? t("Salvando…") : dirty ? t("Alterações pendentes") : 'Salvo'}
         </span>
-        <button className="icon-btn" onClick={() => setMenu((v) => !v)} aria-label="Mais ações">
+        <button className="icon-btn" onClick={() => setMenu((v) => !v)} aria-label={t("Mais ações")}>
           …
         </button>
       </div>
@@ -89,7 +90,7 @@ export function EditorShell({
               onClick={() => navigate(exportLink(kind, docId, action.categoria, action.modelo))}
             >
               <Icon name="download" size={16} />
-              {action.label}
+              {t(action.label)}
             </button>
           ))}
         </div>
@@ -103,16 +104,16 @@ export function EditorShell({
               className="btn btn-sm"
               onClick={async () => {
                 const result = await shareText({ title, text: toMarkdown() });
-                notify(result === 'shared' ? 'Compartilhado.' : 'Conteúdo copiado.');
+                notify(result === 'shared' ? 'Compartilhado.' : t("Conteúdo copiado."));
               }}
             >
-              Compartilhar
+              {t("Compartilhar")}
             </button>
             <button className="btn btn-sm" onClick={() => exportAsMarkdown(safeName, toMarkdown())}>
-              Markdown
+              {t("Markdown")}
             </button>
             <button className="btn btn-sm" onClick={() => exportAsText(safeName, toMarkdown())}>
-              TXT
+              {t("TXT")}
             </button>
             <button
               className="btn btn-sm"
@@ -124,10 +125,10 @@ export function EditorShell({
                 }
               }}
             >
-              PDF
+              {t("PDF")}
             </button>
             <button className="btn btn-sm btn-danger" onClick={() => setRemoving(true)}>
-              Excluir
+              {t("Excluir")}
             </button>
           </div>
         </div>
@@ -137,13 +138,13 @@ export function EditorShell({
 
       <ConfirmDialog
         open={removing}
-        title="Excluir"
-        message={`"${title || 'Sem título'}" será removido deste dispositivo.`}
+        title={t("Excluir")}
+        message={t('"{titulo}" será removido deste dispositivo.', { titulo: title || t("Sem título") })}
         onCancel={() => setRemoving(false)}
         onConfirm={async () => {
           await removeDoc(kind, docId);
           setRemoving(false);
-          notify('Excluído.');
+          notify(t("Excluído."));
           navigate(backTo);
         }}
       />

@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast';
 import { createNote, listNotesFor, removeNote } from '../../core/data/notes';
 import type { Note, NoteTarget } from '../../core/db/types';
 import { locale } from '../../core/i18n';
+import { t } from '../../core/i18n';
 
 /** Anotações vinculadas a um sermão, estudo ou devocional. */
 export function NotesPanel({
@@ -29,13 +30,13 @@ export function NotesPanel({
       content: draft.trim(),
     });
     setDraft('');
-    notify('Anotação adicionada.');
+    notify(t("Anotação adicionada."));
   };
 
   return (
     <section className="stack">
       <div className="section-head">
-        <h2 className="section-title">Anotações vinculadas</h2>
+        <h2 className="section-title">{t("Anotações vinculadas")}</h2>
       </div>
 
       <div className="row" style={{ alignItems: 'flex-end' }}>
@@ -45,11 +46,11 @@ export function NotesPanel({
           rows={2}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ideia, ilustração, referência…"
-          aria-label="Nova anotação"
+          placeholder={t("Ideia, ilustração, referência…")}
+          aria-label={t("Nova anotação")}
         />
         <button className="btn btn-primary" onClick={add}>
-          Adicionar
+          {t("Adicionar")}
         </button>
       </div>
 
@@ -59,7 +60,7 @@ export function NotesPanel({
             <span style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{note.content}</span>
             <span className="list-meta">{new Date(note.createdAt).toLocaleString(locale())}</span>
           </span>
-          <button className="icon-btn" aria-label="Excluir anotação" onClick={() => removeNote(note.id)}>
+          <button className="icon-btn" aria-label={t("Excluir anotação")} onClick={() => removeNote(note.id)}>
             <Icon name="trash" size={18} />
           </button>
         </div>

@@ -8,6 +8,7 @@ import { ScripturePane } from '../preaching/ScripturePane';
 import { downloadBlob } from '../../core/share/share';
 import { useSettings } from '../../core/settings/SettingsContext';
 import type { Attachment } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 interface Props {
   title: string;
@@ -139,30 +140,30 @@ export function DocumentStage({ title, attachment, timer = true, splitByDefault 
       <button
         className={`preach-bar-handle${chrome ? ' away' : ''}`}
         onClick={keepChrome}
-        aria-label="Mostrar os controles"
+        aria-label={t("Mostrar os controles")}
         aria-expanded={chrome}
       />
 
       <div className={`preach-bar${chrome ? '' : ' hidden'}`} onPointerDown={keepChrome}>
-        <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Sair">
+        <button className="icon-btn" onClick={() => navigate(-1)} aria-label={t("Sair")}>
           <Icon name="close" />
         </button>
         <span className="small dim truncate" style={{ flex: 1, padding: '0 var(--sp-2)' }}>
           {title || attachment.name}
-          {pages ? ` · ${pages} pág` : ''}
+          {pages ? ` · ${pages} ${t('pág')}` : ''}
         </span>
         {/* na mensagem HTML, A−/A+ mudam a letra dela (pela ponte do quadro) */}
         <button
           className="icon-btn"
           onClick={() => (isHtml ? letterInMessage('-') : setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2)))))}
-          aria-label={isHtml ? 'Diminuir a letra da mensagem' : 'Diminuir a página'}
+          aria-label={isHtml ? t("Diminuir a letra da mensagem") : t("Diminuir a página")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>A-</span>
         </button>
         <button
           className="icon-btn"
           onClick={() => (isHtml ? letterInMessage('+') : setZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2)))))}
-          aria-label={isHtml ? 'Aumentar a letra da mensagem' : 'Aumentar a página'}
+          aria-label={isHtml ? t("Aumentar a letra da mensagem") : t("Aumentar a página")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>A+</span>
         </button>
@@ -171,10 +172,10 @@ export function DocumentStage({ title, attachment, timer = true, splitByDefault 
           className={`icon-btn${settings.trimMargins ? ' active' : ''}`}
           onClick={() => update({ trimMargins: !settings.trimMargins })}
           aria-label={
-            settings.trimMargins ? 'Mostrar as margens da página' : 'Aparar as margens da página'
+            settings.trimMargins ? t("Mostrar as margens da página") : t("Aparar as margens da página")
           }
           aria-pressed={settings.trimMargins}
-          title="Aparar as margens brancas"
+          title={t("Aparar as margens brancas")}
         >
           <Icon name="crop" />
         </button>
@@ -182,14 +183,14 @@ export function DocumentStage({ title, attachment, timer = true, splitByDefault 
         <button
           className="icon-btn"
           onClick={() => downloadBlob(attachment.blob, attachment.name)}
-          aria-label="Baixar o arquivo original"
+          aria-label={t("Baixar o arquivo original")}
         >
           <Icon name="download" />
         </button>
         <button
           className={`icon-btn preach-split-toggle${split ? ' active' : ''}`}
           onClick={() => setSplit((v) => !v)}
-          aria-label={split ? 'Fechar a Bíblia ao lado' : 'Abrir a Bíblia ao lado'}
+          aria-label={split ? t("Fechar a Bíblia ao lado") : t("Abrir a Bíblia ao lado")}
           aria-pressed={split}
         >
           <Icon name="split" />

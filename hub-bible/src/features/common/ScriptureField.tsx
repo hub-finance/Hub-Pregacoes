@@ -5,6 +5,7 @@ import { useDebounced } from '../../hooks';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { formatReference, parseReference } from '../../core/bible/reference';
 import { getVerses } from '../../core/bible/repository';
+import { t } from '../../core/i18n';
 
 interface Props {
   label: string;
@@ -38,7 +39,7 @@ export function ScriptureField({ label, value, onChange, onResolve, placeholder 
     }
     if (!parsed) {
       setPreview(null);
-      setError('Referência não reconhecida.');
+      setError(t("Referência não reconhecida."));
       return;
     }
     getVerses({
@@ -52,7 +53,7 @@ export function ScriptureField({ label, value, onChange, onResolve, placeholder 
         if (cancelled) return;
         if (!rows.length) {
           setPreview(null);
-          setError('Versículo não encontrado nesta tradução.');
+          setError(t("Versículo não encontrado nesta tradução."));
           return;
         }
         const text = rows.map((r) => r.text).join(' ');
@@ -62,7 +63,7 @@ export function ScriptureField({ label, value, onChange, onResolve, placeholder 
         onResolve?.(text, reference);
       })
       .catch(() => {
-        if (!cancelled) setError('Não foi possível carregar o texto.');
+        if (!cancelled) setError(t("Não foi possível carregar o texto."));
       });
     return () => {
       cancelled = true;
@@ -75,12 +76,12 @@ export function ScriptureField({ label, value, onChange, onResolve, placeholder 
 
   return (
     <div className="stack" style={{ gap: 'var(--sp-2)' }}>
-      <Field label={label} hint="Ex.: João 15:1-11">
+      <Field label={label} hint={t("Ex.: João 15:1-11")}>
         <input
           className="input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder ?? 'João 15:5'}
+          placeholder={placeholder ?? t("João 15:5")}
         />
       </Field>
       {error && <p className="small" style={{ color: 'var(--danger)' }}>{error}</p>}
@@ -105,7 +106,7 @@ export function ScriptureField({ label, value, onChange, onResolve, placeholder 
                   to={`/biblia/${parsed.book}/${parsed.chapter}${parsed.verse ? `?v=${parsed.verse}` : ''}`}
                   style={{ color: 'var(--accent-strong)' }}
                 >
-                  abrir no leitor
+                  {t("abrir no leitor")}
                 </Link>
               </>
             )}

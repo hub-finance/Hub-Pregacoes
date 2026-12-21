@@ -4,6 +4,7 @@ import { Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks';
 import { lookupLexicon, passageWords, type LexiconHit } from '../../core/data/lexiconLookup';
 import type { PreviewTarget } from '../bible/VersePreview';
+import { t as tr } from '../../core/i18n';
 import '../../styles/assistant.css';
 
 interface Props {
@@ -39,10 +40,10 @@ export function LexiconPanel({ translation, query, onQuery, onRef, passage }: Pr
 
   return (
     <div className={`lexicon stack${passage ? ' lexicon-below' : ''}`} style={{ gap: 'var(--sp-3)' }}>
-      {passage && <h3 className="lexicon-title">Léxico grego e hebraico</h3>}
+      {passage && <h3 className="lexicon-title">{tr("Léxico grego e hebraico")}</h3>}
       {passage && words.data && words.data.length > 0 && (
         <div className="stack" style={{ gap: 'var(--sp-2)' }}>
-          <p className="small dim" style={{ margin: 0 }}>Palavras do original nesta passagem:</p>
+          <p className="small dim" style={{ margin: 0 }}>{tr("Palavras do original nesta passagem:")}</p>
           <div className="crossref-list">
             {words.data.map((w) => (
               <button
@@ -60,7 +61,7 @@ export function LexiconPanel({ translation, query, onQuery, onRef, passage }: Pr
       )}
       {passage && words.data && !words.data.length && !words.loading && (
         <p className="small dim" style={{ margin: 0 }}>
-          O aparelho não marca as palavras do original nesta passagem. Consulte uma palavra abaixo.
+          {tr("O aparelho não marca as palavras do original nesta passagem. Consulte uma palavra abaixo.")}
         </p>
       )}
       <form
@@ -72,29 +73,27 @@ export function LexiconPanel({ translation, query, onQuery, onRef, passage }: Pr
         <input
           type="search"
           className="search-input"
-          aria-label="Palavra, transliteração ou número de Strong"
-          placeholder="paz, shalom, H7965, ἀγάπη…"
+          aria-label={tr("Palavra, transliteração ou número de Strong")}
+          placeholder={tr("paz, shalom, H7965, ἀγάπη…")}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <button type="submit" className="btn btn-sm btn-primary" disabled={!text.trim()}>
-          Consultar
+          {tr("Consultar")}
         </button>
       </form>
 
       {!query.trim() && !passage && (
         <p className="small dim" style={{ margin: 0 }}>
-          Escreva a palavra em português ("graça"), a transliteração ("charis"), o número de Strong ("G5485") ou a
-          palavra no original ("χάρις"). Os números de Strong que aparecem nas respostas também abrem aqui.
+          {tr("Escreva a palavra em português (\"graça\"), a transliteração (\"charis\"), o número de Strong (\"G5485\") ou a palavra no original (\"χάρις\"). Os números de Strong que aparecem nas respostas também abrem aqui.")}
         </p>
       )}
 
-      {query.trim() && hits.loading && <Spinner label="Consultando o léxico…" />}
+      {query.trim() && hits.loading && <Spinner label={tr("Consultando o léxico…")} />}
 
       {query.trim() && hits.data && !hits.data.length && !hits.loading && (
         <p className="small dim" style={{ margin: 0 }}>
-          Não encontrei "{query}". Tente o número de Strong (H7965), a transliteração (shalom) ou a palavra em
-          português de uma doutrina (paz, graça, fé).
+          {tr("Não encontrei \"")}{query}{tr("\". Tente o número de Strong (H7965), a transliteração (shalom) ou a palavra em português de uma doutrina (paz, graça, fé).")}
         </p>
       )}
 
@@ -120,7 +119,7 @@ export function LexiconHitCard({ hit: h, onQuery, onRef }: { hit: LexiconHit; on
           {h.translit && <em>{h.translit}</em>}
           <span className="badge">{h.code}</span>
           <span className="small dim">{h.language === 'hebraico' ? 'Hebraico' : 'Grego'}</span>
-          {h.pron && <span className="small dim">pronúncia: {h.pron}</span>}
+          {h.pron && <span className="small dim">{tr("pronúncia:")} {h.pron}</span>}
         </span>
       </header>
 
@@ -162,7 +161,7 @@ export function LexiconHitCard({ hit: h, onQuery, onRef }: { hit: LexiconHit; on
 
       {h.occurrences.length > 0 && (
         <div className="lexicon-occ">
-          <p className="small" style={{ margin: 0, fontWeight: 600 }}>Onde aparece na sua Bíblia</p>
+          <p className="small" style={{ margin: 0, fontWeight: 600 }}>{tr("Onde aparece na sua Bíblia")}</p>
           <ul>
             {h.occurrences.map((o) => (
               <li key={`${o.book}.${o.chapter}.${o.verse}`}>
@@ -182,7 +181,7 @@ export function LexiconHitCard({ hit: h, onQuery, onRef }: { hit: LexiconHit; on
 
       {h.builtin && (
         <details className="lexicon-builtin">
-          <summary>Definição de Strong (original em inglês)</summary>
+          <summary>{tr("Definição de Strong (original em inglês)")}</summary>
           <div className="strong-definition" dangerouslySetInnerHTML={{ __html: h.builtin }} />
         </details>
       )}
