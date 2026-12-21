@@ -36,7 +36,7 @@ const ENTRIES: WhatsNewEntry[] = [
   {
     id: '2026-12-21-edicao-limitada',
     special: true,
-    title: 'Edição limitada',
+    title: 'Limited Edition',
     items: [
       {
         title: 'Um design só seu: Petróleo e ouro',
@@ -44,7 +44,7 @@ const ENTRIES: WhatsNewEntry[] = [
       },
       {
         title: 'Tudo da edição completa',
-        text: 'O aplicativo inteiro, em português e inglês, com Rhema e Escola de Ministros. O selo da edição limitada aparece no menu, no Início e em Configurações › Sobre.',
+        text: 'O aplicativo inteiro, em português e inglês, com Rhema e Escola de Ministros. O selo Limited Edition aparece no menu, no Início e em Configurações › Sobre.',
       },
     ],
     en: {

@@ -111,7 +111,7 @@ function AppShell({ children }: { children: ReactNode }) {
             <span className="rail-brand-sub">{t('da Palavra')}</span>
             {SPECIAL_EDITION && (
               <span className="rail-edition">
-                {t('Edição limitada')}
+                Limited Edition
                 {OWNER_NAME && <span className="rail-edition-owner">{OWNER_NAME}</span>}
               </span>
             )}

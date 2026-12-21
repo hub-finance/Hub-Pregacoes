@@ -1579,7 +1579,7 @@ export const EN: Record<string, string> = {
   "Importe a apostila em PDF ou Word e dê a aula com a Bíblia ao lado — ou escreva um estudo.": "Import the handout as PDF or Word and teach with the Bible alongside — or write a study.",
   "Importe o material do curso em PDF, Word ou apresentação — e ensine com a Bíblia ao lado.": "Import the course material as PDF, Word or a presentation — and teach with the Bible alongside.",
   "Edição limitada": "Limited Edition",
-  "Petróleo e ouro (edição limitada)": "Petrol and gold (limited edition)",
+  "Petróleo e ouro (Limited Edition)": "Petrol and gold (Limited Edition)",
   "Petróleo e ouro": "Petrol and gold",
   "petróleo e ouro": "petrol and gold",
   "Entrando…": "Signing in…",

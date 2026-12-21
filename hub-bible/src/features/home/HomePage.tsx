@@ -74,7 +74,7 @@ export default function HomePage() {
           <BrandCrest size={210} className="dash-hero-farol" />
         </div>
         <div className="dash-hero-body">
-          {SPECIAL_EDITION && <p className="dash-edition">{t('Edição limitada')}</p>}
+          {SPECIAL_EDITION && <p className="dash-edition">Limited Edition</p>}
           <p className="dash-hello">
             <b>{hello}</b>
             <span>{today}</span>

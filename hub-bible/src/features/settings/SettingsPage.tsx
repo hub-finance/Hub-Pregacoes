@@ -104,7 +104,7 @@ export default function SettingsPage() {
               { value: 'grafite', label: 'Grafite e menta (grafite, aço e verde menta)' },
               { value: 'preto', label: 'Preto (leitura à noite, com relevo)' },
               { value: 'amarelo', label: 'Preto e amarelo' },
-              ...(SPECIAL_EDITION ? [{ value: 'petroleo', label: 'Petróleo e ouro (edição limitada)' }] : []),
+              ...(SPECIAL_EDITION ? [{ value: 'petroleo', label: 'Petróleo e ouro (Limited Edition)' }] : []),
             ]}
           />
           <Toggle
@@ -325,7 +325,7 @@ export default function SettingsPage() {
           </div>
           {SPECIAL_EDITION && (
             <p className="small" style={{ margin: 0 }}>
-              <b>{tr('Edição limitada')}</b>{OWNER_NAME ? ` — ${OWNER_NAME}` : ''}
+              <b>Limited Edition</b>{OWNER_NAME ? ` — ${OWNER_NAME}` : ''}
             </p>
           )}
           <Link className="btn btn-sm" to="/novidades" style={{ alignSelf: 'flex-start' }}>
