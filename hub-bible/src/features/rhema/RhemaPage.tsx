@@ -10,6 +10,7 @@ import {
   saveAttachment,
 } from '../../core/data/attachments';
 import type { Study } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Rhema — estudo bíblico e as apostilas do Rhema Brasil.
@@ -40,8 +41,8 @@ export default function RhemaPage() {
   return (
     <DocList<Study>
       kind="study"
-      title="Rhema"
-      lead="Estudos e apostilas para estudar e ensinar."
+      title={t("Rhema")}
+      lead={t("Estudos e apostilas para estudar e ensinar.")}
       icon="study"
       route="/rhema"
       create={newStudy}

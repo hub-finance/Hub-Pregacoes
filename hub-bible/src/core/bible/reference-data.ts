@@ -6,6 +6,49 @@
  * cada capítulo, então carregar tudo na abertura do app seria desperdício.
  */
 
+import { getLang } from '../i18n';
+
+/* ─────────────── Versão em inglês dos textos ─────────────── */
+
+/**
+ * Com o app em inglês, os textos (títulos, definições, resumos) vêm de
+ * `public/reference/en/`, indexados pelo `id`. Referências, Strong e ids
+ * continuam os do arquivo principal. Os versículos citados ali seguem a King
+ * James (domínio público): nenhum versículo é traduzido pelo app.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type EnText = any;
+async function overlay<T extends { id: string }>(
+  name: string,
+  data: T[],
+  merge: (item: T, en: EnText) => T,
+): Promise<T[]> {
+  if (getLang() !== 'en') return data;
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}reference/en/${name}.json`);
+    if (!r.ok) return data;
+    const en = (await r.json()) as Record<string, EnText>;
+    return data.map((item) => (en[item.id] ? merge(item, en[item.id]) : item));
+  } catch {
+    return data;
+  }
+}
+
+/** Trocou o idioma? Os textos guardados em memória ficam velhos. */
+let cacheLang = getLang();
+function checkLang(): void {
+  if (getLang() === cacheLang) return;
+  cacheLang = getLang();
+  dictEntries = null;
+  dictPromise = null;
+  typologyEntries = null;
+  typologyPromise = null;
+  groups = null;
+  groupsPromise = null;
+  guides = null;
+  guidesPromise = null;
+}
+
 /* ───────────────── Referências cruzadas ───────────────── */
 
 type CrossRefMap = Record<string, string[]>;
@@ -93,6 +136,7 @@ let dictEntries: TheologicalEntry[] | null = null;
 let dictPromise: Promise<TheologicalEntry[]> | null = null;
 
 async function loadDict(): Promise<TheologicalEntry[]> {
+  checkLang();
   if (dictEntries) return dictEntries;
   if (dictPromise) return dictPromise;
   dictPromise = fetch(`${import.meta.env.BASE_URL}reference/theological-dict.json`)
@@ -100,6 +144,7 @@ async function loadDict(): Promise<TheologicalEntry[]> {
       if (!r.ok) throw new Error(`Dicionário indisponível (${r.status}).`);
       return r.json() as Promise<TheologicalEntry[]>;
     })
+    .then((data) => overlay('theological-dict', data, (e, en) => ({ ...e, termo: en.termo, definicao: en.definicao, distincao: en.distincao ?? e.distincao })))
     .then((data) => {
       dictEntries = data;
       return data;
@@ -152,6 +197,7 @@ let typologyEntries: TypologyPair[] | null = null;
 let typologyPromise: Promise<TypologyPair[]> | null = null;
 
 async function loadTypology(): Promise<TypologyPair[]> {
+  checkLang();
   if (typologyEntries) return typologyEntries;
   if (typologyPromise) return typologyPromise;
   typologyPromise = fetch(`${import.meta.env.BASE_URL}reference/typology.json`)
@@ -159,6 +205,7 @@ async function loadTypology(): Promise<TypologyPair[]> {
       if (!r.ok) throw new Error(`Tipologia indisponível (${r.status}).`);
       return r.json() as Promise<TypologyPair[]>;
     })
+    .then((data) => overlay('typology', data, (t, en) => ({ ...t, titulo: en.titulo, explicacao: en.explicacao, at: { ...t.at, nome: en.at }, nt: { ...t.nt, nome: en.nt } })))
     .then((data) => {
       typologyEntries = data;
       return data;
@@ -217,6 +264,7 @@ let groups: SemanticGroup[] | null = null;
 let groupsPromise: Promise<SemanticGroup[]> | null = null;
 
 async function loadGroups(): Promise<SemanticGroup[]> {
+  checkLang();
   if (groups) return groups;
   if (groupsPromise) return groupsPromise;
   groupsPromise = fetch(`${import.meta.env.BASE_URL}reference/semantic-groups.json`)
@@ -224,6 +272,7 @@ async function loadGroups(): Promise<SemanticGroup[]> {
       if (!r.ok) throw new Error(`Famílias semânticas indisponíveis (${r.status}).`);
       return r.json() as Promise<SemanticGroup[]>;
     })
+    .then((data) => overlay('semantic-groups', data, (g, en) => ({ ...g, nome: en.nome, descricao: en.descricao, termos: g.termos.map((term, i) => ({ ...term, sentido: en.sentidos?.[i] ?? term.sentido })) })))
     .then((data) => {
       groups = data;
       return data;
@@ -272,6 +321,7 @@ let guides: DoctrinalGuide[] | null = null;
 let guidesPromise: Promise<DoctrinalGuide[]> | null = null;
 
 async function loadGuides(): Promise<DoctrinalGuide[]> {
+  checkLang();
   if (guides) return guides;
   if (guidesPromise) return guidesPromise;
   guidesPromise = fetch(`${import.meta.env.BASE_URL}reference/doctrinal-guides.json`)
@@ -279,6 +329,7 @@ async function loadGuides(): Promise<DoctrinalGuide[]> {
       if (!r.ok) throw new Error(`Guias indisponíveis (${r.status}).`);
       return r.json() as Promise<DoctrinalGuide[]>;
     })
+    .then((data) => overlay('doctrinal-guides', data, (g, en) => ({ ...g, titulo: en.titulo, descricao: en.descricao, passos: g.passos.map((p, i) => ({ ...p, conceito: en.passos?.[i]?.conceito ?? p.conceito, resumo: en.passos?.[i]?.resumo ?? p.resumo })) })))
     .then((data) => {
       guides = data;
       return data;

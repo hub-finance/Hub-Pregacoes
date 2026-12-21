@@ -10,6 +10,7 @@ import {
   saveAttachment,
 } from '../../core/data/attachments';
 import type { Study } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /** Um estudo novo já na prateleira da Escola. */
 const newEscolaStudy = (): Study => ({ ...newStudy(), shelf: 'escola', category: 'Escola de Ministros' });
@@ -38,8 +39,8 @@ export default function EscolaPage() {
   return (
     <DocList<Study>
       kind="study"
-      title="Escola de Ministros"
-      lead="Apostilas e estudos da Escola de Ministros, para estudar e ensinar."
+      title={t("Escola de Ministros")}
+      lead={t("Apostilas e estudos da Escola de Ministros, para estudar e ensinar.")}
       icon="school"
       route="/escola"
       create={newEscolaStudy}

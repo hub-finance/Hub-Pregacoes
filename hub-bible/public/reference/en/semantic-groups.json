@@ -1,0 +1,19 @@
+{
+"dik-": {"nome": "δικ- family (righteousness)", "descricao": "Greek root linked to righteousness, righteous, justification.", "sentidos": ["righteous, upright", "righteousness, uprightness", "to justify, to declare righteous", "righteous decree, ordinance", "justly", "justification (act)"]},
+"pist-": {"nome": "πιστ- family (faith)", "descricao": "Greek root linked to faith, faithfulness, believing.", "sentidos": ["to believe, to trust", "faith, trust, faithfulness", "faithful, trustworthy", "to assure, to confirm", "unbelief", "unbelieving"]},
+"char-": {"nome": "χαρ- family (grace/joy)", "descricao": "Greek root linked to grace, gift, joy, thanksgiving.", "sentidos": ["grace, favor", "gracious gift", "to grant freely, to forgive", "to rejoice", "joy, gladness", "to bestow grace, to make accepted"]},
+"sōz-": {"nome": "σωζ- family (salvation)", "descricao": "Greek root linked to saving, salvation, wholeness.", "sentidos": ["to save, to heal, to deliver", "salvation, deliverance", "savior, deliverer", "salvation (adjective used as noun)"]},
+"hagi-": {"nome": "ἁγ- family (holy)", "descricao": "Greek root linked to holy, sanctification, separation.", "sentidos": ["holy, set apart, consecrated", "to sanctify, to consecrate", "sanctification", "holiness", "holiness (quality)"]},
+"dynam-": {"nome": "δυναμ- family (power)", "descricao": "Greek root linked to power, ability, miracle.", "sentidos": ["power, ability, miracle", "to be able, to have power", "to strengthen", "to strengthen inwardly", "mighty, possible"]},
+"lytr-": {"nome": "λυτρ- family (redemption)", "descricao": "Greek root linked to ransom, redemption, price.", "sentidos": ["ransom price", "to redeem, to ransom", "redemption, ransom", "full redemption"]},
+"tsedek": {"nome": "צדק family (righteousness — Hebrew)", "descricao": "Hebrew root linked to righteousness, uprightness, righteous.", "sentidos": ["to be righteous, to be justified", "righteousness, uprightness", "righteousness, uprightness (abstract)", "righteous, upright"]},
+"rapha": {"nome": "רפא family (healing — Hebrew)", "descricao": "Hebrew root linked to healing, curing, restoring.", "sentidos": ["to heal, to cure", "healing, remedy", "healing, health"]},
+"emun": {"nome": "אמן family (faith/faithfulness — Hebrew)", "descricao": "Hebrew root linked to faith, faithfulness, firmness, amen.", "sentidos": ["to be firm, to believe, to trust", "faithfulness, firmness, faith", "truth, faithfulness", "amen, so be it, firm"]},
+"agap-": {"nome": "ἀγαπ- family (love)", "descricao": "Greek root linked to unconditional love.", "sentidos": ["unconditional love", "to love unconditionally", "beloved"]},
+"katall-": {"nome": "καταλλ- family (reconciliation)", "descricao": "Greek root linked to reconciliation, exchange, restored relationship.", "sentidos": ["reconciliation", "to reconcile", "to reconcile fully"]},
+"hilas-": {"nome": "ἱλασ- family (propitiation/atonement)", "descricao": "Greek root linked to propitiation, atonement, covering sin.", "sentidos": ["propitiation", "mercy seat, place of atonement", "to be merciful, to atone"]},
+"klēr-": {"nome": "κληρ- family (inheritance)", "descricao": "Greek root linked to inheritance, lot, portion.", "sentidos": ["inheritance", "heir", "to inherit", "joint-heir"]},
+"basil-": {"nome": "βασιλ- family (kingdom)", "descricao": "Greek root linked to king, reign, kingdom.", "sentidos": ["kingdom, reign", "king", "to reign", "royal, kingly"]},
+"chesed": {"nome": "חסד family (mercy — Hebrew)", "descricao": "Hebrew root linked to loyal love, mercy, kindness.", "sentidos": ["loyal love, mercy, kindness", "to be merciful, to be gracious", "grace, favor", "to have compassion", "mercies, compassion"]},
+"berit": {"nome": "ברית family (covenant — Hebrew)", "descricao": "Hebrew root linked to pact, covenant, agreement.", "sentidos": ["covenant, pact", "to cut (make a covenant)", "covenant, testament"]}
+}

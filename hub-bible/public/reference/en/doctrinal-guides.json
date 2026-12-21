@@ -1,0 +1,57 @@
+{
+"justificacao-pela-fe": {"titulo": "Justification by faith", "descricao": "The path of redemption: from condemned sinner to righteous before God — not by effort, but by faith in Christ.", "passos": [
+ {"conceito": "Sin", "resumo": "All have sinned and come short of the glory of God."},
+ {"conceito": "Redemption", "resumo": "Christ paid with His own blood to buy back what sin had stolen."},
+ {"conceito": "Grace", "resumo": "Salvation is free — God's gift, not human effort."},
+ {"conceito": "Faith", "resumo": "Received by faith — believing God's Word and trusting in Christ."},
+ {"conceito": "Justification", "resumo": "God declares righteous whoever believes — as if they had never sinned."},
+ {"conceito": "Righteousness of God", "resumo": "The righteousness God gives as a gift — not earned by rules."},
+ {"conceito": "New identity", "resumo": "In Christ, a new creation — the old is left behind."},
+ {"conceito": "Sanctification", "resumo": "Set apart for God, being transformed day by day."},
+ {"conceito": "Glorification", "resumo": "The final destiny: conformed to the image of Christ, forever."}]},
+"identidade-em-cristo": {"titulo": "Identity in Christ", "descricao": "Who you are in Christ: from union with Him to the authority He delegated.", "passos": [
+ {"conceito": "Union with Christ", "resumo": "You are in Christ — you died with Him, you rose with Him."},
+ {"conceito": "New creation", "resumo": "God does not remodel the old — He creates the new."},
+ {"conceito": "Justification", "resumo": "Declared righteous before God."},
+ {"conceito": "Righteousness", "resumo": "Made the righteousness of God in Christ."},
+ {"conceito": "Sonship", "resumo": "Not a servant, but a son — with all the rights."},
+ {"conceito": "Inheritance", "resumo": "Heir of God, joint-heir with Christ."},
+ {"conceito": "Authority", "resumo": "All authority was given to Jesus — and He delegated it to those who believe."},
+ {"conceito": "Life in the Spirit", "resumo": "Walking led by the Spirit, not by the flesh."}]},
+"palavra-confissao": {"titulo": "Word and confession", "descricao": "From the Word in the heart to confession with the mouth: the cycle of faith that moves mountains.", "passos": [
+ {"conceito": "Word of God", "resumo": "Logos and Rhema — the whole of Scripture and the living Word for now."},
+ {"conceito": "Hearing", "resumo": "Faith comes by hearing the Word."},
+ {"conceito": "Faith in the heart", "resumo": "Faith is the substance of things hoped for, the evidence of things not seen."},
+ {"conceito": "Confession", "resumo": "Saying the same thing God says — agreeing with the Word."},
+ {"conceito": "Action", "resumo": "Faith without works is dead — believing is acting accordingly."}]},
+"cura-divina": {"titulo": "Divine healing", "descricao": "From Rapha in the Old Testament to the ministry of Jesus and the promise to the church today.", "passos": [
+ {"conceito": "Rapha — \"I am the LORD that healeth thee\"", "resumo": "In the Old Testament, God reveals Himself as the physician of His people."},
+ {"conceito": "Ministry of Jesus", "resumo": "Jesus healed all who came to Him — turning no one away."},
+ {"conceito": "Atonement and healing", "resumo": "\"With his stripes we are healed\" — healing is in the cross."},
+ {"conceito": "Gifts of healing", "resumo": "The Spirit distributes gifts of healing to the church."},
+ {"conceito": "Prayer of faith", "resumo": "The prayer of faith shall save the sick, and the Lord shall raise him up."}]},
+"provisao-prosperidade": {"titulo": "Provision and prosperity", "descricao": "From the blessing of the covenant to the principle of sowing: God takes care of all your needs.", "passos": [
+ {"conceito": "Covenant blessing", "resumo": "The promises of provision are part of God's covenant."},
+ {"conceito": "God's provision", "resumo": "\"My God shall supply all your need.\""},
+ {"conceito": "Sowing and reaping", "resumo": "He which soweth bountifully shall reap also bountifully."},
+ {"conceito": "Tithe and offering", "resumo": "\"Bring ye all the tithes into the storehouse… and prove me now.\""},
+ {"conceito": "Stewardship", "resumo": "Everything belongs to God; you are a faithful steward."}]},
+"autoridade-crente": {"titulo": "The believer's authority", "descricao": "From the right received to power in action: the power of attorney Christ gave and how to use it.", "passos": [
+ {"conceito": "Exousia — the right", "resumo": "Jesus received all authority and delegated it to those who believe."},
+ {"conceito": "Dynamis — the power", "resumo": "The Holy Spirit gives the explosive strength to carry it out."},
+ {"conceito": "The name of Jesus", "resumo": "The power of attorney: acting in His name, with His authority."},
+ {"conceito": "Spiritual warfare", "resumo": "The fight is not against flesh — it is in the Spirit, with divine weapons."},
+ {"conceito": "Life in the Spirit", "resumo": "Authority is exercised by walking in the Spirit, not in the flesh."}]},
+"graca": {"titulo": "Grace", "descricao": "God's unmerited favor: where it comes from, how it works and what it sustains in the Christian life.", "passos": [
+ {"conceito": "Unmerited favor", "resumo": "Grace is God doing for you what you cannot do."},
+ {"conceito": "Free gift", "resumo": "Not wages — a gift. Given, not earned."},
+ {"conceito": "Empowerment", "resumo": "Grace teaches us how to live and gives strength in weakness."},
+ {"conceito": "Foundation of salvation", "resumo": "\"For by grace are ye saved through faith.\""},
+ {"conceito": "Foundation of the Christian life", "resumo": "\"Sin shall not have dominion over you: for ye are… under grace.\""}]},
+"at-nt": {"titulo": "OT → NT", "descricao": "How the Old Testament points to the New: promise and fulfillment, type and antitype, shadow and reality.", "passos": [
+ {"conceito": "Promise → Fulfillment", "resumo": "More than 300 messianic prophecies fulfilled in Jesus."},
+ {"conceito": "Type → Antitype", "resumo": "Old Testament figures that point to greater realities in the New."},
+ {"conceito": "Shadow → Reality", "resumo": "The Old Testament ceremonies were a shadow — Christ is the body."},
+ {"conceito": "Law → Grace", "resumo": "The law was the schoolmaster that brought us to Christ; now it is grace."},
+ {"conceito": "Old covenant → New covenant", "resumo": "The blood of Jesus sealed something superior, eternal and final."}]}
+}

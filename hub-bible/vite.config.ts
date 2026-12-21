@@ -63,7 +63,7 @@ export default defineConfig({
         // pequeno (~2 MB) e sem ele essas telas ficam vazias sem internet.
         // fonts/*.ttf: as fontes embutidas nos PDFs gerados (Gerar e Exportar);
         // sem elas no aparelho, o PDF não sai sem internet.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'reference/*.json', 'fonts/*.ttf'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'reference/*.json', 'reference/en/*.json', 'fonts/*.ttf'],
         globIgnores: ['**/bible/**', '**/lexicon/**'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/lexicon\//, /\/bible\//],

@@ -10,6 +10,7 @@ import { listDictionaries, lookupTopic } from '../../core/data/dictionaries';
 import { lookupLexicon, type LexiconHit } from '../../core/data/lexiconLookup';
 import { LexiconHitCard } from '../assistant/LexiconPanel';
 import { VersePreview, previewLabel, type PreviewTarget } from '../bible/VersePreview';
+import { t } from '../../core/i18n';
 
 /** Parece código Strong? (H430, G2316, 430, etc.) */
 function looksLikeCode(s: string): boolean {
@@ -83,14 +84,14 @@ export default function DictionaryPage() {
   if (!hasDicts && !dictionaries.loading) {
     return (
       <div className="page">
-        <h1 className="page-title">Dicionário</h1>
+        <h1 className="page-title">{t("Dicionário")}</h1>
         <EmptyState
           icon="dictionary"
-          title="Nenhum dicionário importado"
-          description="Importe um dicionário (.dictionary.SQLite3 ou JSON) nas Configurações para poder consultar palavras e termos bíblicos."
+          title={t("Nenhum dicionário importado")}
+          description={t("Importe um dicionário (.dictionary.SQLite3 ou JSON) nas Configurações para poder consultar palavras e termos bíblicos.")}
           action={
             <Link className="btn btn-primary btn-sm" to="/config">
-              Importar dicionário
+              {t("Importar dicionário")}
             </Link>
           }
         />
@@ -105,7 +106,7 @@ export default function DictionaryPage() {
   return (
     <div className={`page dict-layout${isWide && preview ? ' has-panel page-wide' : ''}`}>
       <div className="dict-main">
-        <h1 className="page-title">Dicionário</h1>
+        <h1 className="page-title">{t("Dicionário")}</h1>
 
         {dictionaries.data && dictionaries.data.length > 0 && (
           <div className="dict-filters">
@@ -113,7 +114,7 @@ export default function DictionaryPage() {
               className={`dict-filter${selectedDict === null ? ' active' : ''}`}
               onClick={() => selectDict(null)}
             >
-              Todos
+              {t("Todos")}
             </button>
             {dictionaries.data.map((d) => (
               <button
@@ -121,7 +122,7 @@ export default function DictionaryPage() {
                 className={`dict-filter${selectedDict === d.id ? ' active' : ''}`}
                 onClick={() => selectDict(d.id)}
               >
-                {d.name}
+                {t(d.name)}
                 <span className="dict-filter-count">{d.entries}</span>
               </button>
             ))}
@@ -133,8 +134,8 @@ export default function DictionaryPage() {
           <input
             type="search"
             className="search-input"
-            aria-label="Palavra, transliteração ou número de Strong"
-            placeholder={selectedIsStrong ? 'Digite um código Strong (ex: G2316, H430)…' : 'paz, shalom, H7965, ἀγάπη…'}
+            aria-label={t("Palavra, transliteração ou número de Strong")}
+            placeholder={selectedIsStrong ? t('Digite um código Strong (ex: G2316, H430)…') : 'paz, shalom, H7965, ἀγάπη…'}
             value={query}
             onChange={(e) => handleInput(e.target.value)}
             autoFocus
@@ -143,17 +144,15 @@ export default function DictionaryPage() {
 
         {!searched && selectedDict === null && (
           <p className="small dim">
-            Escreva a palavra em português ("graça"), a transliteração ("charis"), o número de Strong ("G5485") ou a
-            palavra no original ("χάρις"). Primeiro vem o léxico grego e hebraico, em português; depois, o que os seus
-            dicionários importados dizem.
+            {t("Escreva a palavra em português (\"graça\"), a transliteração (\"charis\"), o número de Strong (\"G5485\") ou a palavra no original (\"χάρις\"). Primeiro vem o léxico grego e hebraico, em português; depois, o que os seus dicionários importados dizem.")}
           </p>
         )}
 
         {loading && <Spinner />}
 
         {!!lexicon.data?.length && (
-          <section className="stack" style={{ gap: 'var(--sp-3)', marginBottom: 'var(--sp-5)' }} aria-label="Léxico grego e hebraico">
-            <h2 className="section-title" style={{ margin: 0 }}>Léxico grego e hebraico</h2>
+          <section className="stack" style={{ gap: 'var(--sp-3)', marginBottom: 'var(--sp-5)' }} aria-label={t("Léxico grego e hebraico")}>
+            <h2 className="section-title" style={{ margin: 0 }}>{t("Léxico grego e hebraico")}</h2>
             {lexicon.data.map((h) => (
               <LexiconHitCard key={h.code} hit={h} onQuery={search} onRef={setPreview} />
             ))}
@@ -161,8 +160,8 @@ export default function DictionaryPage() {
         )}
 
         {searched && shown.length > 0 && (
-          <section className="stack" style={{ gap: 'var(--sp-4)' }} aria-label="Nos dicionários">
-            {!!lexicon.data?.length && <h2 className="section-title" style={{ margin: 0 }}>Nos dicionários</h2>}
+          <section className="stack" style={{ gap: 'var(--sp-4)' }} aria-label={t("Nos dicionários")}>
+            {!!lexicon.data?.length && <h2 className="section-title" style={{ margin: 0 }}>{t("Nos dicionários")}</h2>}
             {shown.map((entry, i) => (
               <div key={i} className="strong-detail-entry">
                 <span className="strong-detail-topic">{entry.topic}</span>
@@ -179,11 +178,11 @@ export default function DictionaryPage() {
         {isWordInStrong && (
           <EmptyState
             icon="search"
-            title="O Strong usa códigos"
-            description={`Para buscar "${searched}" por palavra, use "Todos" ou o Dicionário Português.`}
+            title={t("O Strong usa códigos")}
+            description={t('Para buscar "{q}" por palavra, use "Todos" ou o Dicionário Português.', { q: searched })}
             action={
               <button className="btn btn-primary btn-sm" onClick={() => selectDict(null)}>
-                Buscar em todos
+                {t("Buscar em todos")}
               </button>
             }
           />
@@ -192,8 +191,8 @@ export default function DictionaryPage() {
         {noResults && !isWordInStrong && (
           <EmptyState
             icon="search"
-            title="Nenhum resultado"
-            description={`Não encontrei "${searched}" nos dicionários${selectedDict ? ' selecionados' : ''}. Tente o número de Strong (H7965), a transliteração (shalom) ou a palavra em português de uma doutrina (paz, graça, fé).`}
+            title={t("Nenhum resultado")}
+            description={t(selectedDict ? 'Não encontrei "{q}" nos dicionários selecionados. Tente o número de Strong (H7965), a transliteração (shalom) ou a palavra em português de uma doutrina (paz, graça, fé).' : 'Não encontrei "{q}" nos dicionários. Tente o número de Strong (H7965), a transliteração (shalom) ou a palavra em português de uma doutrina (paz, graça, fé).', { q: searched })}
           />
         )}
       </div>
