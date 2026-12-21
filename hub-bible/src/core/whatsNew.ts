@@ -25,6 +25,16 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-21-versiculo-compacto',
+    title: 'Versículo do dia mais compacto',
+    items: [
+      {
+        title: 'O quadro do farol ficou menor',
+        text: 'No Início, o quadro com o farol e o versículo do dia ficou mais baixo e enxuto, no celular, no tablet e no computador. O farol continua do mesmo tamanho. Os botões Ler o capítulo, Levar para mensagem, compartilhar e favoritar continuam no mesmo lugar.',
+      },
+    ],
+  },
+  {
     id: '2026-12-16-foco-aspas',
     title: 'O assistente respeita o que vai entre aspas',
     items: [
