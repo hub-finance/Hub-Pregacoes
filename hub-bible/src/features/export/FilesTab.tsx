@@ -11,6 +11,7 @@ import { deliverFile, shareExportFile } from '../../core/export/deliver';
 import { FORMAT_LABEL, FORMAT_SHORT } from '../../core/export/files';
 import { generateFiles, type GeneratedFile } from '../../core/export/generate';
 import { STATUS_LABEL } from './status';
+import { locale } from '../../core/i18n';
 
 interface Props {
   doc: ExportDoc;
@@ -21,7 +22,7 @@ interface Props {
 
 const FORMATS: ExportFormat[] = ['docx', 'pdf', 'md'];
 const when = (t: number) =>
-  new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  new Date(t).toLocaleString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Aprovar, gerar, baixar — e o histórico de arquivos e versões do documento. */
 export function FilesTab({ doc, flush, replace }: Props) {

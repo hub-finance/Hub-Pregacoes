@@ -6,9 +6,9 @@ import { Sheet } from '../../components/Sheet';
 import { ConfirmDialog, EmptyState, PageHeader, TagInput } from '../../components/ui';
 import { useToast } from '../../components/Toast';
 import { createNote, filterNotes, listNotes, removeNote, updateNote } from '../../core/data/notes';
-import { parseReference } from '../../core/bible/reference';
+import { localizeReference, parseReference } from '../../core/bible/reference';
 import type { Note } from '../../core/db/types';
-import { t as tr } from '../../core/i18n';
+import { t as tr, locale } from '../../core/i18n';
 
 /** Anotações vinculadas ao texto bíblico ou a documentos ministeriais. */
 export default function NotesPage() {
@@ -115,10 +115,10 @@ export default function NotesPage() {
                     if (note.ref) navigate(`/biblia/${note.ref.book}/${note.ref.chapter}?v=${note.ref.verse}`);
                   }}
                 >
-                  {note.reference}
+                  {localizeReference(note.reference)}
                 </button>
                 <div className="spacer" />
-                <span className="small dim">{new Date(note.updatedAt).toLocaleDateString('pt-BR')}</span>
+                <span className="small dim">{new Date(note.updatedAt).toLocaleDateString(locale())}</span>
               </div>
 
               {note.title && <h2 className="notepad-title">{note.title}</h2>}

@@ -42,6 +42,7 @@ import {
   type MaterialSummary,
 } from '../../core/data/assistantMaterials';
 import { documentFromAnswers, GOAL_LABEL, splitTitle, type AssistantDocument, type AssistantGoal } from '../../core/ai/assistantDocument';
+import { locale } from '../../core/i18n';
 
 const MODES: { id: AssistantMode; label: string }[] = [
   { id: 'livre', label: 'Pedido livre' },
@@ -526,7 +527,7 @@ export default function AssistantPage() {
             {materialBusy && <span className="small dim">{materialBusy}</span>}
             {selectedMaterial && !materialBusy && (
               <span className="small dim">
-                {selectedMaterial.parts} {selectedMaterial.parts === 1 ? 'parte' : 'partes'} · {selectedMaterial.words.toLocaleString('pt-BR')} palavras.
+                {selectedMaterial.parts} {selectedMaterial.parts === 1 ? 'parte' : 'partes'} · {selectedMaterial.words.toLocaleString(locale())} palavras.
                 {' '}Pode tocar em Estudar sem escrever nada, ou pedir uma parte ("estude a parte 3").
               </span>
             )}
@@ -888,7 +889,7 @@ export default function AssistantPage() {
                   }}
                 />
                 <span className="small dim">
-                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts} {m.parts === 1 ? 'parte' : 'partes'} · {m.words.toLocaleString('pt-BR')} palavras
+                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts} {m.parts === 1 ? 'parte' : 'partes'} · {m.words.toLocaleString(locale())} palavras
                 </span>
               </div>
               <button className="icon-btn" aria-label={`Apagar o material ${m.title}`} onClick={() => setMaterialToRemove(m)}>
@@ -918,7 +919,7 @@ export default function AssistantPage() {
                 <button type="button" className="assistant-history-item" onClick={() => openConversation(c)}>
                   <span className="truncate" style={{ fontWeight: 600 }}>{c.title || 'Conversa'}</span>
                   <span className="small dim">
-                    {new Date(c.updatedAt).toLocaleDateString('pt-BR')} · {c.messages.filter((m) => m.role === 'assistant').length} respostas
+                    {new Date(c.updatedAt).toLocaleDateString(locale())} · {c.messages.filter((m) => m.role === 'assistant').length} respostas
                   </span>
                 </button>
                 <button className="icon-btn" aria-label={`Apagar a conversa ${c.title}`} onClick={() => setToRemove(c)}>

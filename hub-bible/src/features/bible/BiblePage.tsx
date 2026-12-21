@@ -25,7 +25,7 @@ import { useAsync, useIsWide } from '../../hooks';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { db } from '../../core/db/db';
 import { bookName } from '../../core/bible/canon';
-import { formatSelection } from '../../core/bible/reference';
+import { formatSelection, formatReference } from '../../core/bible/reference';
 import { getBook, getChapter, getChapterPericopes,
   getChapterSuperscription, getMeta, loadCatalog } from '../../core/bible/repository';
 import { getChapterCrossRefs } from '../../core/bible/reference-data';
@@ -309,7 +309,7 @@ export default function BiblePage() {
     const books = meta.data?.books;
     if (!books?.length || books.some((b) => b.osis === book)) return;
     const target = books[0];
-    notify(tr('{trad} não traz {livro}. Abrindo {alvo}.', { trad: meta.data?.shortName ?? tr('Esta tradução'), livro: bookName(book), alvo: target.name }));
+    notify(tr('{trad} não traz {livro}. Abrindo {alvo}.', { trad: meta.data?.shortName ?? tr('Esta tradução'), livro: bookName(book), alvo: bookName(target.osis) }));
     navigate(`/biblia/${target.osis}/1`, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta.data, book]);
@@ -335,7 +335,7 @@ export default function BiblePage() {
   }, [searchParams, verses.length]);
 
   const pushHistory = useCallback(() => {
-    const label = `${bookName(book)} ${chapter}`;
+    const label = formatReference({ book, chapter });
     setNavHistory((prev) => [...prev.slice(-(MAX_HISTORY - 1)), { book, chapter, label }]);
   }, [book, chapter]);
 
@@ -620,7 +620,7 @@ export default function BiblePage() {
       } else {
         await addFavorite({
           ref: { translation, book, chapter, verse },
-          reference: `${bookName(book)} ${chapter}:${verse}`,
+          reference: formatReference({ book, chapter, verse }),
           text: verses[verse - 1] ?? '',
           category: 'promessas',
         });
@@ -705,7 +705,7 @@ export default function BiblePage() {
           livro não pode exigir subir a página inteira */}
       <div className="row reader-bar">
         <button className="reader-pill" onClick={() => setBookPicker(true)}>
-          {bookName(book)} {chapter}
+          {formatReference({ book, chapter })}
           <span className="dim" style={{ fontWeight: 500 }}>
             {translationLabel}
           </span>
@@ -943,7 +943,7 @@ export default function BiblePage() {
           {tr("← Anterior")}
         </button>
         <button className="reader-pill" onClick={() => setBookPicker(true)}>
-          {bookName(book)} {chapter}
+          {formatReference({ book, chapter })}
           <span className="dim mono-num" style={{ fontWeight: 500 }}>
             {tr("de")} {totalChapters}
           </span>
@@ -1136,7 +1136,7 @@ export default function BiblePage() {
         onClose={() => setAiChapterOpen(false)}
         book={book}
         chapter={chapter}
-        reference={`${bookName(book)} ${chapter}`}
+        reference={formatReference({ book, chapter })}
         passage={verses.map((v, i) => `${i + 1} ${v}`).join(' ')}
         translation={translation}
         onNavigate={() => setAiChapterOpen(false)}

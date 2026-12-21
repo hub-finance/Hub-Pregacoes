@@ -1,5 +1,5 @@
 import { db } from '../db/db';
-import { CANON_BY_OSIS } from './canon';
+import { CANON_BY_OSIS, bookName } from './canon';
 import { installTranslation, type InstallProgress } from './repository';
 
 /**
@@ -100,7 +100,7 @@ export async function searchScripture(
   for (const record of records) {
     if (options.signal?.aborted) break;
     if (!inScope(record.book, options.scope ?? 'all')) continue;
-    const name = CANON_BY_OSIS.get(record.book)?.name ?? record.book;
+    const name = bookName(record.book);
 
     for (let c = 0; c < record.chapters.length; c++) {
       const chapter = record.chapters[c];

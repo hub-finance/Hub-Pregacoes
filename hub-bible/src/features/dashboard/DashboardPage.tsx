@@ -8,6 +8,7 @@ import { categoryColor } from '../../core/categories';
 import { countHighlightsByCategory } from '../../core/data/highlights';
 import { readingStats } from '../../core/data/reading';
 import { HAS_RHEMA } from '../../core/edition';
+import { locale } from '../../core/i18n';
 
 /** Painel "Minha vida ministerial" — seção 34 da especificação. */
 export default function DashboardPage() {
@@ -86,7 +87,7 @@ export default function DashboardPage() {
                   }}
                 />
                 <div className="small dim" style={{ marginTop: 6 }}>
-                  {new Date(`${day.day}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short' })}
+                  {new Date(`${day.day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short' })}
                 </div>
               </div>
             ))}

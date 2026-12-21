@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useToast } from '../../components/Toast';
 import { createNote, listNotesFor, removeNote } from '../../core/data/notes';
 import type { Note, NoteTarget } from '../../core/db/types';
+import { locale } from '../../core/i18n';
 
 /** Anotações vinculadas a um sermão, estudo ou devocional. */
 export function NotesPanel({
@@ -56,7 +57,7 @@ export function NotesPanel({
         <div key={note.id} className="list-item" style={{ alignItems: 'flex-start' }}>
           <span className="list-body">
             <span style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{note.content}</span>
-            <span className="list-meta">{new Date(note.createdAt).toLocaleString('pt-BR')}</span>
+            <span className="list-meta">{new Date(note.createdAt).toLocaleString(locale())}</span>
           </span>
           <button className="icon-btn" aria-label="Excluir anotação" onClick={() => removeNote(note.id)}>
             <Icon name="trash" size={18} />

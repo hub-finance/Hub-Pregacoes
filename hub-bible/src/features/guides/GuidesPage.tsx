@@ -15,13 +15,13 @@ import {
   type PackGuide,
   type PackStep,
 } from '../../core/bible/doctrinalPack';
-import { CANON_BY_OSIS } from '../../core/bible/canon';
+import { CANON_BY_OSIS, bookAbbrev } from '../../core/bible/canon';
 import type { DoctrinalGuide, GuideStep } from '../../core/bible/reference-data';
 
 function formatRef(key: string): { label: string; path: string } {
   const [b, c, v] = key.split('.');
   const canon = CANON_BY_OSIS.get(b);
-  const name = canon?.abbrev ?? b;
+  const name = canon ? bookAbbrev(b) : b;
   const first = v.split('-')[0];
   return { label: `${name} ${c}:${v}`, path: `/biblia/${b}/${c}?v=${first}` };
 }

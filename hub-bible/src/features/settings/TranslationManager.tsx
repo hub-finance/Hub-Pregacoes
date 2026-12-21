@@ -14,7 +14,7 @@ import { listDictionaries, removeDictionary } from '../../core/data/dictionaries
 import { listCommentaries, removeCommentary } from '../../core/data/commentaries';
 import { clearScriptureCache } from '../../core/db/db';
 import type { TranslationInfo } from '../../core/db/types';
-import { t as tr } from '../../core/i18n';
+import { t as tr, locale } from '../../core/i18n';
 
 /**
  * Gerenciamento de traduções.
@@ -194,7 +194,7 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{d.name}</span>
                 <span className="list-meta">
-                  {d.entries.toLocaleString('pt-BR')} {tr("verbetes")}
+                  {d.entries.toLocaleString(locale())} {tr("verbetes")}
                   {d.isStrong ? ` · ${tr('ligado aos números Strong')}` : ''}
                 </span>
               </span>
@@ -226,7 +226,7 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{c.name}</span>
                 <span className="list-meta">
-                  {c.entries.toLocaleString('pt-BR')} {tr("notas")}
+                  {c.entries.toLocaleString(locale())} {tr("notas")}
                   {c.isFootnotes ? ` · ${tr('notas de rodapé')}` : ''}
                 </span>
               </span>

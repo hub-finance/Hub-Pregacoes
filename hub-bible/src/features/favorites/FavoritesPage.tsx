@@ -10,7 +10,8 @@ import { normalize } from '../../core/bible/canon';
 import { categoryColor } from '../../core/categories';
 import { listFavorites, removeFavorite, updateFavorite } from '../../core/data/favorites';
 import type { Favorite } from '../../core/db/types';
-import { t } from '../../core/i18n';
+import { t, locale } from '../../core/i18n';
+import { localizeReference } from '../../core/bible/reference';
 
 /** Área de favoritos com filtro por categoria, busca e observação. */
 export default function FavoritesPage() {
@@ -104,7 +105,7 @@ export default function FavoritesPage() {
                     navigate(`/biblia/${favorite.ref.book}/${favorite.ref.chapter}?v=${favorite.ref.verse}`)
                   }
                 >
-                  {favorite.reference}
+                  {localizeReference(favorite.reference)}
                 </button>
                 <div className="spacer" />
                 <span className="badge">{categories.find((c) => c.id === favorite.category)?.label ?? favorite.category}</span>
@@ -130,7 +131,7 @@ export default function FavoritesPage() {
                 </button>
                 <div className="spacer" />
                 <span className="small dim">
-                  {new Date(favorite.createdAt).toLocaleDateString('pt-BR')}
+                  {new Date(favorite.createdAt).toLocaleDateString(locale())}
                 </span>
               </div>
             </article>
@@ -183,7 +184,7 @@ export default function FavoritesPage() {
       <ConfirmDialog
         open={!!removing}
         title={t("Excluir favorito")}
-        message={`Remover ${removing?.reference} dos favoritos?`}
+        message={t('Remover {ref} dos favoritos?', { ref: localizeReference(removing?.reference ?? '') })}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing) await removeFavorite(removing.id);

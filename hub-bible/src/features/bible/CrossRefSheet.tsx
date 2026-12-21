@@ -6,14 +6,13 @@ import { Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks';
 import { getCrossReferences } from '../../core/bible/reference-data';
 import { getChapter } from '../../core/bible/repository';
-import { CANON_BY_OSIS } from '../../core/bible/canon';
+import { CANON_BY_OSIS, bookAbbrev } from '../../core/bible/canon';
 import { VersePreview, usePreview } from './VersePreview';
 import { t } from '../../core/i18n';
 
 function formatRef(key: string): string {
   const [b, c, v] = key.split('.');
-  const canon = CANON_BY_OSIS.get(b);
-  const name = canon?.abbrev ?? b;
+  const name = CANON_BY_OSIS.has(b) ? bookAbbrev(b) : b;
   return `${name} ${c}:${v}`;
 }
 

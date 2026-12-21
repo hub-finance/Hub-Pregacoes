@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast';
 import { readJsonFile } from '../../core/backup';
 import { importTranslation } from '../../core/bible/repository';
 import type { BookMeta, TranslationInfo } from '../../core/db/types';
+import { locale } from '../../core/i18n';
 
 /**
  * Importação de uma tradução que o usuário já tem direito de usar.
@@ -119,7 +120,7 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importDictionaryJson } = await import('../../core/data/dictionaries');
       const dic = await importDictionaryJson(data as Record<string, unknown>);
       notify(
-        `${dic.dictionary.name}: ${dic.entries.toLocaleString('pt-BR')} verbetes` +
+        `${dic.dictionary.name}: ${dic.entries.toLocaleString(locale())} verbetes` +
           (dic.dictionary.isStrong ? ', ligados aos números Strong.' : '.'),
       );
       onImported?.(null);
@@ -129,7 +130,7 @@ export function useTranslationImport({ catalog, onImported }: Options) {
     const info = chosen ?? slotForFile(file, catalog);
     const result = await importTranslation(info, data);
     notify(
-      `${info.shortName}: ${result.books} livros e ${result.verses.toLocaleString('pt-BR')} versículos` +
+      `${info.shortName}: ${result.books} livros e ${result.verses.toLocaleString(locale())} versículos` +
         (result.translation.hasStrong ? ', com números Strong' : '') +
         ` neste aparelho. ${coverage(result.translation.books)}`,
     );
@@ -152,7 +153,7 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importDictionaryModule } = await import('../../core/data/dictionaries');
       const dic = await importDictionaryModule(buffer, file.name);
       notify(
-        `${dic.dictionary.name}: ${dic.entries.toLocaleString('pt-BR')} verbetes` +
+        `${dic.dictionary.name}: ${dic.entries.toLocaleString(locale())} verbetes` +
           (dic.dictionary.isStrong ? ', ligados aos números Strong.' : '.'),
       );
       onImported?.(null);
@@ -163,7 +164,7 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importCommentaryModule } = await import('../../core/data/commentaries');
       const com = await importCommentaryModule(buffer, file.name);
       notify(
-        `${com.commentary.name}: ${com.entries.toLocaleString('pt-BR')} notas` +
+        `${com.commentary.name}: ${com.entries.toLocaleString(locale())} notas` +
           (com.commentary.isFootnotes ? ' (notas de rodapé).' : ' de comentário.'),
       );
       onImported?.(null);
@@ -174,10 +175,10 @@ export function useTranslationImport({ catalog, onImported }: Options) {
     const name = result.translation.shortName;
     const extras = [
       result.strong ? 'números Strong' : '',
-      result.pericopes ? `${result.pericopes.toLocaleString('pt-BR')} títulos de seção` : '',
+      result.pericopes ? `${result.pericopes.toLocaleString(locale())} títulos de seção` : '',
     ].filter(Boolean);
     notify(
-      `${name}: ${result.books} livros e ${result.verses.toLocaleString('pt-BR')} versículos` +
+      `${name}: ${result.books} livros e ${result.verses.toLocaleString(locale())} versículos` +
         (extras.length ? `, com ${extras.join(' e ')}` : '') +
         `. ${coverage(result.translation.books)}`,
     );

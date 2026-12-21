@@ -13,6 +13,7 @@ import {
   saveDoc,
   type LibraryEntry,
 } from '../../core/data/documents';
+import { locale } from '../../core/i18n';
 
 const KIND_ICON = { sermon: 'sermon', study: 'study', devotional: 'pray', doc: 'note' } as const;
 
@@ -116,7 +117,7 @@ export default function LibraryPage() {
                 <Icon name={KIND_ICON[entry.kind]} size={17} className="dim" />
                 <span className="badge">{entry.category}</span>
                 <span className="spacer" />
-                <span className="small dim">{new Date(entry.updatedAt).toLocaleDateString('pt-BR')}</span>
+                <span className="small dim">{new Date(entry.updatedAt).toLocaleDateString(locale())}</span>
               </span>
               <span className="card-title clamp-2">{entry.title}</span>
               {entry.subtitle && <span className="small dim clamp-2">{entry.subtitle}</span>}

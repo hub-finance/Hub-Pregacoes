@@ -276,7 +276,7 @@ export function BackupPanel() {
           <div key={snap.id} className="list-item">
             <span className="list-body">
               <span className="list-title">
-                {new Date(snap.at).toLocaleDateString('pt-BR', {
+                {new Date(snap.at).toLocaleDateString(locale(), {
                   day: '2-digit',
                   month: 'short',
                   hour: '2-digit',
@@ -284,7 +284,7 @@ export function BackupPanel() {
                 })}
               </span>
               <span className="list-meta">
-                {snap.records.toLocaleString('pt-BR')} {t("registros ·")} {formatSize(snap.size)}
+                {snap.records.toLocaleString(locale())} {t("registros ·")} {formatSize(snap.size)}
                 {snap.reason === 'auto' ? ` · ${t('automática')}` : ''}
               </span>
             </span>
@@ -296,7 +296,7 @@ export function BackupPanel() {
                 try {
                   const result = await restoreSnapshot(snap.id, 'merge');
                   const total = Object.values(result.restored).reduce((a, b) => a + b, 0);
-                  notify(`Restaurado: ${total.toLocaleString('pt-BR')} registros.`);
+                  notify(`Restaurado: ${total.toLocaleString(locale())} registros.`);
                   await refresh();
                 } catch (err) {
                   notify((err as Error).message, 'error');
@@ -339,7 +339,7 @@ export function BackupPanel() {
             const total = Object.values(result.restored).reduce((a, b) => a + b, 0);
             // tema, letra e tamanho do outro aparelho: o notebook fica igual ao tablet
             if (result.settings && typeof result.settings === 'object') update(result.settings as Partial<typeof settings>);
-            notify(`Backup restaurado: ${total.toLocaleString('pt-BR')} registros.`);
+            notify(`Backup restaurado: ${total.toLocaleString(locale())} registros.`);
             await refresh();
           } catch (err) {
             notify((err as Error).message, 'error');

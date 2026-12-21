@@ -9,7 +9,7 @@ import {
   signUpSync,
   subscribeSync,
 } from '../../core/sync/syncAdapter';
-import { t } from '../../core/i18n';
+import { t, locale } from '../../core/i18n';
 
 /**
  * Entrar na conta para ter os mesmos dados no tablet, no notebook e no
@@ -134,7 +134,7 @@ export function SyncPanel() {
 /** "hoje às 14:32" ou "03/12 às 09:10". */
 function whenLabel(ts: number): string {
   const d = new Date(ts);
-  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const day = d.toDateString() === new Date().toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  const day = d.toDateString() === new Date().toDateString() ? 'hoje' : d.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' });
   return t('{dia} às {hora}', { dia: day, hora: time });
 }

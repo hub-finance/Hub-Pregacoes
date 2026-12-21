@@ -21,6 +21,7 @@ import { renderBlob } from '../export/generate';
 import { getMeta, getVerses } from '../bible/repository';
 import { formatReference, parseReference } from '../bible/reference';
 import type { AssistantMessage } from './assistant';
+import { locale } from '../i18n';
 
 /* ───────────────────────────── objetivos ───────────────────────────── */
 
@@ -275,7 +276,7 @@ export async function exportDocument(
     toc: false,
     subtitle: GOAL_LABEL[doc.goal],
     author: preferred?.author || author,
-    dateLabel: new Date().toLocaleDateString('pt-BR'),
+    dateLabel: new Date().toLocaleDateString(locale()),
   });
   const render = buildRenderDoc({
     title: doc.title,

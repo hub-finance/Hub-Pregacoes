@@ -20,9 +20,10 @@ import { themeById } from '../../core/export/themes';
 import { NewExportSheet, type ExportPreset } from './NewExportSheet';
 import type { ExportSourceKind } from '../../core/db/types';
 import { STATUS_LABEL } from './status';
+import { locale } from '../../core/i18n';
 import '../../styles/export.css';
 
-const dateOf = (t?: number) => (t ? new Date(t).toLocaleDateString('pt-BR') : '—');
+const dateOf = (t?: number) => (t ? new Date(t).toLocaleDateString(locale()) : '—');
 
 /** Gerar e Exportar Arquivos — começo de um documento e a biblioteca do que foi gerado. */
 export default function ExportPage() {

@@ -586,4 +586,8 @@ export const EN: Record<string, string> = {
   "Os dados ficam na área do próprio aplicativo. Limpar o navegador não os afeta. A versão do navegador tem os dados dela, separados — para levar de uma para a outra, use a cópia.": "Data stays in the app's own area. Clearing the browser does not affect it. The browser version has its own separate data — to move from one to the other, use the backup.",
   "Os dados ficam na área do navegador. Limpar os dados dele apaga tudo. Se você também usa o aplicativo (APK), ele tem os dados dele, separados.": "Data stays in the browser's area. Clearing its data erases everything. If you also use the app (APK), it has its own separate data.",
   "Instale pelo menu do navegador: além da tela cheia, os dados passam a ser tratados como de um aplicativo, e não como de um site qualquer.": "Install it from the browser menu: besides full screen, the data is treated as an app's, not as any website's.",
+
+  // ----- etapa 3 -----
+  'Escolher livro': 'Choose a book',
+  "Remover {ref} dos favoritos?": "Remove {ref} from favorites?",
 };

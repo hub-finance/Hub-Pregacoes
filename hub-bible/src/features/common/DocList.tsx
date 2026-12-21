@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast';
 import { normalize } from '../../core/bible/canon';
 import { CONTENT_CATEGORIES } from '../../core/categories';
 import { DOC_LABEL, duplicateDoc, listDocs, removeDoc, saveDoc, type DocKind } from '../../core/data/documents';
+import { locale } from '../../core/i18n';
 
 interface BaseDoc {
   id: string;
@@ -184,7 +185,7 @@ export function DocList<T extends BaseDoc>({
               >
                 <span className="row" style={{ gap: 'var(--sp-2)' }}>
                   <span className="badge">{doc.category}</span>
-                  <span className="small dim">{new Date(doc.updatedAt).toLocaleDateString('pt-BR')}</span>
+                  <span className="small dim">{new Date(doc.updatedAt).toLocaleDateString(locale())}</span>
                 </span>
                 <span className="card-title clamp-2">{doc.title || 'Sem título'}</span>
                 <span className="small dim clamp-2">{subtitleOf(doc)}</span>

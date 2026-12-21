@@ -387,7 +387,7 @@ export default function SearchPage() {
           <option value="">{t("Filtrar por livro específico…")}</option>
           {bookOptions.map((b) => (
             <option key={b.osis} value={b.osis}>
-              {b.name}
+              {bookName(b.osis)}
             </option>
           ))}
         </select>

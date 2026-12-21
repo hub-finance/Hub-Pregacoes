@@ -11,6 +11,7 @@ import { getMeta } from '../../core/bible/repository';
 import { PLAN_TEMPLATES, type PlanTemplate } from '../../core/plans/templates';
 import { listPlans, nextPendingDay, planProgress, removePlan, startPlan } from '../../core/data/plans';
 import type { ReadingPlan } from '../../core/db/types';
+import { bookName } from '../../core/bible/canon';
 
 /** Planos de leitura — seção 16 da especificação. */
 export default function PlansPage() {
@@ -191,7 +192,7 @@ export default function PlansPage() {
                       )
                     }
                   >
-                    <span className="truncate">{b.name}</span>
+                    <span className="truncate">{bookName(b.osis)}</span>
                   </button>
                 ))}
               </div>

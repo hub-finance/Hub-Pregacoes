@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
-import { bookName, normalize } from '../../core/bible/canon';
-import { parseReference } from '../../core/bible/reference';
+import { bookName, normalize, bookAbbrev } from '../../core/bible/canon';
+import { parseReference, formatReference } from '../../core/bible/reference';
 import type { BookMeta } from '../../core/db/types';
 import { t as tr } from '../../core/i18n';
 
@@ -44,7 +44,7 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
 
   const filtered = useMemo(() => {
     const q = normalize(query);
-    if (q) return books.filter((b) => normalize(b.name).includes(q) || normalize(b.abbrev).includes(q));
+    if (q) return books.filter((b) => normalize(bookName(b.osis)).includes(q) || normalize(bookAbbrev(b.osis)).includes(q) || normalize(b.name).includes(q));
     return books.filter((b) => b.testament === testament);
   }, [books, query, testament]);
 
@@ -61,10 +61,10 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
     : 0;
 
   const title = showVerses
-    ? `${pending!.name} ${pendingChapter}`
+    ? formatReference({ book: pending!.osis, chapter: pendingChapter })
     : showChapters
-      ? pending!.name
-      : 'Escolher livro';
+      ? bookName(pending!.osis)
+      : tr('Escolher livro');
 
   return (
     <Sheet
@@ -106,7 +106,7 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
               className="btn btn-primary btn-block"
               onClick={() => onSelect(reference.book, reference.chapter, reference.verse)}
             >
-              {tr("Ir para")} {bookName(reference.book)} {reference.chapter}
+              {tr("Ir para")} {formatReference({ book: reference.book, chapter: reference.chapter })}
               {reference.verse ? `:${reference.verse}` : ''}
             </button>
           )}
@@ -135,7 +135,7 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
                 style={{ justifyContent: 'space-between', minHeight: 44 }}
                 onClick={() => (query ? onSelect(b.osis, 1) : setPending(b))}
               >
-                <span className="truncate">{b.name}</span>
+                <span className="truncate">{bookName(b.osis)}</span>
                 <span className="dim small mono-num">{b.chapters}</span>
               </button>
             ))}
