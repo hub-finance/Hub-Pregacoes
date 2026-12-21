@@ -141,7 +141,7 @@ Run from `hub-bible/` (or use `npm --prefix hub-bible <script>` from the root).
 | Regenerate the app icons (PWA and Android) and the menu mark | `NODE_PATH=<dir with playwright> node scripts/generate-icons.mjs` — recolours the original lighthouse (`scripts/icon-source/farol-antigo.png`) to gold on graphite and writes `src/assets/farol-mark.png` (used by `BrandCrest.tsx`), its colour variants `farol-mark-{azul,amarelo,menta,lavanda}.png` (for the themes that do not use gold), plus every icon |
 | Regenerate the one-page manual (`public/manual.html`, also run by `build`) | `npm run manual:build` |
 | Test the Gerar e Exportar module | `npm run test:export` |
-| Build the limited edition locally (exclusive Petróleo e ouro theme, English first, owner's name) | `HUB_SPECIAL=1 HUB_OWNER="<name>" npm run build` — in CI, workflow `APK edição limitada` (`.github/workflows/android-especial.yml`) reads the name from the repository variable `HUB_OWNER` and leaves the APK only in the run's Artifacts, never in a public Release. Never commit the owner's name |
+| Build the limited edition locally (exclusive Petróleo e ouro theme, English first, owner's name) | `HUB_SPECIAL=1 HUB_OWNER="<name>" npm run build` — in CI, workflow `APK edição limitada` (`.github/workflows/android-especial.yml`) takes the name from its `nome` input (or the repository variable `HUB_OWNER`) and puts the APK in a **draft** Release (`edicao-limitada-vN`, asset `lighthouse-limited-edition.apk`) plus the run's Artifacts — never a public Release. Never commit the owner's name |
 
 There is **no general test suite and no linter configured.** The one automated
 test is `npm run test:export` (`scripts/test-export.mjs`), which generates real

@@ -2,23 +2,28 @@
 #
 # É a edição completa (português e inglês, Rhema e Escola de Ministros) com o
 # tema exclusivo Petróleo e ouro, o inglês de partida e o nome do dono já
-# preenchido. O nome não fica no código: vem da variável `HUB_OWNER` do
-# repositório (Settings › Secrets and variables › Actions › Variables).
+# preenchido. O nome não fica no código: vem do campo `nome` ao rodar (ou da
+# variável `HUB_OWNER` do repositório, se existir).
 #
-# Entregue em mãos: o APK fica só nos Artifacts desta execução (pede login no
-# GitHub), nunca nas versões públicas (Release). Identificador próprio no
+# Entregue em mãos: o APK sai numa versão em RASCUNHO (só quem tem acesso ao
+# repositório vê e baixa) e nos Artifacts da execução — nunca numa versão
+# pública, e não mexe no link de "última versão". Identificador próprio no
 # Android (`app.hubbible.leitor.especial`), então não se mistura com a
 # edição completa.
 name: APK edição limitada
 
 on:
   workflow_dispatch:
+    inputs:
+      nome:
+        description: Nome do dono, como aparece no app
+        required: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -40,9 +45,9 @@ jobs:
         env:
           HUB_BUILD: ${{ github.run_number }}
           HUB_SPECIAL: '1'
-          HUB_OWNER: ${{ vars.HUB_OWNER }}
+          HUB_OWNER: ${{ inputs.nome || vars.HUB_OWNER }}
         run: |
-          if [ -z "$HUB_OWNER" ]; then echo "Falta a variável HUB_OWNER (Settings › Secrets and variables › Actions › Variables)"; exit 1; fi
+          if [ -z "$HUB_OWNER" ]; then echo "Falta o nome: preencha o campo nome ao rodar, ou crie a variável HUB_OWNER"; exit 1; fi
           npm run build
 
       # O service worker não entra no APK. Dentro do aplicativo ele não tem
@@ -120,3 +125,16 @@ jobs:
           path: hub-bible/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Guardar o APK numa versão em rascunho
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          N: ${{ github.run_number }}
+        run: |
+          cp hub-bible/android/app/build/outputs/apk/debug/app-debug.apk lighthouse-limited-edition.apk
+          gh release create "edicao-limitada-v$N" lighthouse-limited-edition.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Limited Edition — APK $N" \
+            --notes "Edição limitada, entregue em mãos." \
+            --draft
