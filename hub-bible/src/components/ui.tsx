@@ -1,6 +1,7 @@
 import type { ChangeEvent, ReactNode } from 'react';
 import { Sheet } from './Sheet';
 import { Icon, type IconName } from './Icon';
+import { t as tr } from '../core/i18n';
 
 /* ------------------------------- cabeçalho ------------------------------- */
 
@@ -142,7 +143,7 @@ export function SelectInput({
       <select className="select" value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {tr(o.label)}
           </option>
         ))}
       </select>
@@ -252,7 +253,7 @@ export function Spinner({ label }: { label?: string }) {
       <span className="spin" aria-hidden="true" style={{ display: 'inline-block' }}>
         ◌
       </span>
-      <span>{label ?? 'Carregando…'}</span>
+      <span>{label ?? tr('Carregando…')}</span>
     </div>
   );
 }
@@ -280,7 +281,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button className="btn btn-ghost" onClick={onCancel} style={{ flex: 1 }}>
-            Cancelar
+            {tr("Cancelar")}
           </button>
           <button className="btn btn-danger" onClick={onConfirm} style={{ flex: 1 }}>
             {confirmLabel}
@@ -303,7 +304,7 @@ export function TagInput({
   onChange: (tags: string[]) => void;
 }) {
   return (
-    <Field label={label} hint="Separe por vírgula. Ex.: fé, oração, célula">
+    <Field label={label} hint={tr("Separe por vírgula. Ex.: fé, oração, célula")}>
       <input
         className="input"
         value={tags.join(', ')}
@@ -315,7 +316,7 @@ export function TagInput({
               .filter(Boolean),
           )
         }
-        placeholder="fé, oração"
+        placeholder={tr("fé, oração")}
       />
     </Field>
   );

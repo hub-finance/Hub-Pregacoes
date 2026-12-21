@@ -9,6 +9,7 @@ import { useSettings } from '../../core/settings/SettingsContext';
 import { formatReference, parseReference } from '../../core/bible/reference';
 import { getVerses } from '../../core/bible/repository';
 import type { SermonBlock, SermonBlockType } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Montagem do sermão em blocos.
@@ -159,7 +160,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
   const fetchScripture = async (block: SermonBlock) => {
     const parsed = parseReference(block.reference ?? '');
     if (!parsed) {
-      notify('Referência não reconhecida. Ex.: João 15:1-11', 'error');
+      notify(t("Referência não reconhecida. Ex.: João 15:1-11"), 'error');
       return;
     }
     const rows = await getVerses({
@@ -170,7 +171,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
       verseEnd: parsed.verseEnd,
     });
     if (!rows.length) {
-      notify('Versículo não encontrado nesta tradução.', 'error');
+      notify(t("Versículo não encontrado nesta tradução."), 'error');
       return;
     }
     update(block.id, {
@@ -186,24 +187,24 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setActiveId(null);
       }}
     >
-      <div className={`format-bar${activeId ? '' : ' idle'}`} role="toolbar" aria-label="Formatação">
+      <div className={`format-bar${activeId ? '' : ' idle'}`} role="toolbar" aria-label={t("Formatação")}>
         <button
           type="button"
           className="format-btn"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => exec('bold')}
-          aria-label="Negrito"
-          title="Negrito"
+          aria-label={t("Negrito")}
+          title={t("Negrito")}
         >
-          <strong>N</strong>
+          <strong>{t('N')}</strong>
         </button>
         <button
           type="button"
           className="format-btn"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => exec('italic')}
-          aria-label="Itálico"
-          title="Itálico"
+          aria-label={t("Itálico")}
+          title={t("Itálico")}
         >
           <em>I</em>
         </button>
@@ -212,10 +213,10 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
           className="format-btn"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => exec('underline')}
-          aria-label="Sublinhado"
-          title="Sublinhado"
+          aria-label={t("Sublinhado")}
+          title={t("Sublinhado")}
         >
-          <u>S</u>
+          <u>{t('S')}</u>
         </button>
         <span className="format-sep" aria-hidden="true" />
         {COLORS.map((color) => (
@@ -225,8 +226,8 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
             className="format-btn format-color"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => exec(color.value ? 'foreColor' : 'removeFormat', color.value || undefined)}
-            aria-label={color.value ? `Cor ${color.label}` : 'Limpar formatação'}
-            title={color.value ? color.label : 'Limpar formatação'}
+            aria-label={color.value ? t('Cor {nome}', { nome: t(color.label) }) : t("Limpar formatação")}
+            title={color.value ? t(color.label) : t("Limpar formatação")}
           >
             {color.value ? (
               <span className="color-dot" style={{ background: color.value }} />
@@ -237,7 +238,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
         ))}
         <span className="spacer" />
         <span className="small dim format-hint">
-          {activeId ? 'Formata o trecho selecionado' : 'Toque em um bloco para escrever'}
+          {activeId ? t("Formata o trecho selecionado") : t("Toque em um bloco para escrever")}
         </span>
       </div>
 
@@ -248,7 +249,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
         >
           <div className="sermon-block-bar">
             <label className="sr-only" htmlFor={`tipo-${block.id}`}>
-              Tipo do bloco
+              {t("Tipo do bloco")}
             </label>
             <select
               id={`tipo-${block.id}`}
@@ -269,7 +270,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => move(index, -1)}
               disabled={index === 0}
-              aria-label="Mover para cima"
+              aria-label={t("Mover para cima")}
             >
               <Icon name="arrow-up" size={16} />
             </button>
@@ -279,7 +280,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => move(index, 1)}
               disabled={index === blocks.length - 1}
-              aria-label="Mover para baixo"
+              aria-label={t("Mover para baixo")}
             >
               <Icon name="arrow-down" size={16} />
             </button>
@@ -288,7 +289,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
               className="icon-btn"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insertAt(index + 1, block.type === 'section' ? 'text' : block.type)}
-              aria-label="Inserir bloco abaixo"
+              aria-label={t("Inserir bloco abaixo")}
             >
               <Icon name="plus" size={16} />
             </button>
@@ -297,7 +298,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
               className="icon-btn"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => remove(index)}
-              aria-label="Excluir bloco"
+              aria-label={t("Excluir bloco")}
             >
               <Icon name="trash" size={16} />
             </button>
@@ -309,11 +310,11 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
                 className="input input-sm"
                 value={block.reference ?? ''}
                 onChange={(e) => update(block.id, { reference: e.target.value })}
-                placeholder="João 15:1-11"
-                aria-label="Referência bíblica"
+                placeholder={t("João 15:1-11")}
+                aria-label={t("Referência bíblica")}
               />
               <button type="button" className="btn btn-sm" onClick={() => void fetchScripture(block)}>
-                Trazer texto
+                {t("Trazer texto")}
               </button>
             </div>
           )}
@@ -341,40 +342,40 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
       <div className="block-add">
         {!blocks.length && (
           <p className="small dim">
-            O sermão começa em branco. Toque em "Acrescentar" e escolha por onde começar.
+            {t("O sermão começa em branco. Toque em \"Acrescentar\" e escolha por onde começar.")}
           </p>
         )}
         <button type="button" className="btn btn-outline study-add" onClick={() => setAdding(true)}>
           <Icon name="plus" size={18} />
-          Acrescentar
+          {t("Acrescentar")}
         </button>
       </div>
 
       {/* O "+" pergunta o que acrescentar antes de acrescentar: primeiro as
           partes do sermão, que é como se pensa a mensagem, e só depois os tipos
           de bloco, que é como ela se escreve. */}
-      <Sheet open={adding} title="Acrescentar" onClose={() => setAdding(false)}>
+      <Sheet open={adding} title={t("Acrescentar")} onClose={() => setAdding(false)}>
         <div className="list">
-          <p className="list-group">Partes do sermão</p>
+          <p className="list-group">{t("Partes do sermão")}</p>
           {SERMON_PARTS.map((part) => (
             <button key={part} className="list-item" onClick={() => addPart(part)}>
               <Icon name={part === 'Texto principal' ? 'book' : 'note'} size={20} />
               <span className="list-body">
                 <span className="list-title">{part}</span>
                 {part === 'Texto principal' && (
-                  <span className="list-meta">O texto bíblico vem do próprio aplicativo.</span>
+                  <span className="list-meta">{t("O texto bíblico vem do próprio aplicativo.")}</span>
                 )}
               </span>
               <Icon name="chevron-right" size={18} className="dim" />
             </button>
           ))}
-          <p className="list-group">Blocos</p>
+          <p className="list-group">{t("Blocos")}</p>
           {BLOCK_ORDER.map((type) => (
             <button key={type} className="list-item" onClick={() => addType(type)}>
               <Icon name={BLOCK_ICON[type]} size={20} />
               <span className="list-body">
                 <span className="list-title">{BLOCK_LABEL[type]}</span>
-                {type === 'section' && <span className="list-meta">Um subtítulo seu.</span>}
+                {type === 'section' && <span className="list-meta">{t("Um subtítulo seu.")}</span>}
               </span>
               <Icon name="chevron-right" size={18} className="dim" />
             </button>
@@ -427,7 +428,7 @@ function Editable({ block, autoFocus, onFocused, onInput, onEnter, onEmptyBacksp
       ref={ref}
       className="sb-input"
       data-block-id={block.id}
-      data-placeholder={PLACEHOLDER[block.type]}
+      data-placeholder={t(PLACEHOLDER[block.type])}
       data-empty={isEmpty ? 'true' : undefined}
       contentEditable
       suppressContentEditableWarning

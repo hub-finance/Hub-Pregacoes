@@ -5,6 +5,7 @@
  * Uso:
  *   node scripts/build-bible-data.mjs            (usa cache em scripts/.cache)
  *   node scripts/build-bible-data.mjs --refresh  (baixa novamente as fontes)
+ *   node scripts/build-bible-data.mjs --only=en_web,en_asv  (gera só essas)
  *
  * IMPORTANTE (licenciamento — ver docs/LICENCAS-BIBLIA.md):
  * Só entram aqui traduções em domínio público ou com licença explícita de
@@ -30,6 +31,9 @@ const CANON = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'src', 'core', 'bible', 'canon.json'), 'utf8'),
 );
 const REFRESH = process.argv.includes('--refresh');
+// --only=en_web,en_asv  -> gera só essas; as demais mantêm o meta.json já publicado
+// (útil quando a fonte de uma tradução antiga saiu do ar e não queremos mexer nela)
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) ?? '').slice(7).split(',').filter(Boolean);
 
 /** Traduções livres embutidas no aplicativo. */
 const SOURCES = [
@@ -113,6 +117,74 @@ const SOURCES = [
       'https://raw.githubusercontent.com/bibleapi/bibleapi-bibles-json/master/kjv.json',
     file: 'kjv.json',
     format: 'bibleapi',
+    default: false,
+  },
+  {
+    id: 'en_web',
+    name: 'World English Bible',
+    shortName: 'WEB',
+    abbrev: 'WEB',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 2000,
+    license: 'Domínio público',
+    licenseUrl: 'https://github.com/seven1m/open-bibles',
+    publisher: 'World English Bible — tradução moderna dedicada ao domínio público (usa "Yahweh")',
+    sourceUrl: 'https://raw.githubusercontent.com/seven1m/open-bibles/master/eng-web.usfx.xml',
+    file: 'eng-web.usfx.xml',
+    format: 'usfx',
+    // a WEB traz notas de rodapé (<f>) e referências cruzadas (<x>) dentro do versículo
+    stripNotes: true,
+    default: false,
+  },
+  {
+    id: 'en_asv',
+    name: 'American Standard Version',
+    shortName: 'ASV',
+    abbrev: 'ASV',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 1901,
+    license: 'Domínio público',
+    licenseUrl: 'https://github.com/bibleapi/bibleapi-bibles-json',
+    publisher: 'American Standard Version (1901)',
+    sourceUrl: 'https://raw.githubusercontent.com/bibleapi/bibleapi-bibles-json/master/asv.json',
+    file: 'asv.json',
+    format: 'bibleapi',
+    default: false,
+  },
+  {
+    id: 'en_ylt',
+    name: "Young's Literal Translation",
+    shortName: 'YLT',
+    abbrev: 'YLT',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 1898,
+    license: 'Domínio público',
+    licenseUrl: 'https://github.com/scrollmapper/bible_databases',
+    publisher: "Robert Young — tradução literal (1862/1898)",
+    sourceUrl: 'https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/YLT.json',
+    file: 'YLT.json',
+    format: 'scrollmapper',
+    emDashes: true,
+    default: false,
+  },
+  {
+    id: 'en_bbe',
+    name: 'Bible in Basic English',
+    shortName: 'BBE',
+    abbrev: 'BBE',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 1965,
+    license: 'Domínio público',
+    licenseUrl: 'https://github.com/seven1m/open-bibles',
+    publisher: 'Bible in Basic English (1949/1965) — vocabulário simples',
+    sourceUrl: 'https://raw.githubusercontent.com/seven1m/open-bibles/master/eng-bbe.usfx.xml',
+    file: 'eng-bbe.usfx.xml',
+    format: 'usfx',
+    bracketTitles: true,
     default: false,
   },
 ];
@@ -293,6 +365,50 @@ const LICENSED_SLOTS = [
     publisher: 'Bible League International',
     license: 'Direitos reservados da editora',
   },
+  {
+    id: 'en_niv',
+    name: 'New International Version',
+    shortName: 'NIV',
+    abbrev: 'NIV',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 2011,
+    publisher: 'Biblica',
+    license: 'Direitos reservados da editora',
+  },
+  {
+    id: 'en_nkjv',
+    name: 'New King James Version',
+    shortName: 'NKJV',
+    abbrev: 'NKJV',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 1982,
+    publisher: 'Thomas Nelson',
+    license: 'Direitos reservados da editora',
+  },
+  {
+    id: 'en_esv',
+    name: 'English Standard Version',
+    shortName: 'ESV',
+    abbrev: 'ESV',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 2016,
+    publisher: 'Crossway',
+    license: 'Direitos reservados da editora',
+  },
+  {
+    id: 'en_gnt',
+    name: 'Good News Translation',
+    shortName: 'GNT',
+    abbrev: 'GNT',
+    language: 'en',
+    languageLabel: 'Inglês',
+    year: 1992,
+    publisher: 'American Bible Society',
+    license: 'Direitos reservados da editora',
+  },
 ];
 
 const byOsis = new Map(CANON.map((b) => [b.osis, b]));
@@ -321,7 +437,8 @@ const decodeEntities = (s) =>
 const clean = (s) => decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 /** USFX (eBible.org) -> { OSIS: string[][] } */
-function parseUsfx(raw) {
+function parseUsfx(raw, source = {}) {
+  if (source.stripNotes) raw = raw.replace(/<f\b[^>]*>[\s\S]*?<\/f>|<x\b[^>]*>[\s\S]*?<\/x>/g, ' ');
   const books = {};
   const bookRe = /<book id="([A-Z0-9]{3})"[^>]*>([\s\S]*?)<\/book>/g;
   let bm;
@@ -382,7 +499,26 @@ function parseCanonArray(raw) {
   return books;
 }
 
+/** scrollmapper ({ books: [{ chapters: [{ chapter, verses: [{ verse, text }] }] }] }) na ordem canônica */
+function parseScrollmapper(raw) {
+  const data = JSON.parse(raw);
+  const books = {};
+  data.books.forEach((entry, index) => {
+    const meta = CANON[index];
+    if (!meta) return;
+    const chapters = [];
+    for (const ch of entry.chapters) {
+      const verses = [];
+      for (const v of ch.verses) verses[v.verse - 1] = String(v.text ?? '').replace(/\s+/g, ' ').trim();
+      chapters[ch.chapter - 1] = verses;
+    }
+    books[meta.osis] = chapters.map((c) => (c || []).map((v) => v || ''));
+  });
+  return books;
+}
+
 const PARSERS = {
+  scrollmapper: parseScrollmapper,
   usfx: parseUsfx,
   bibleapi: parseBibleApi,
   'canon-array': parseCanonArray,
@@ -394,7 +530,20 @@ async function buildTranslation(source) {
   const raw = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   const parser = PARSERS[source.format];
   if (!parser) throw new Error(`Formato desconhecido: ${source.format}`);
-  const parsed = parser(raw);
+  const parsed = parser(raw, source);
+  // A BBE marca o título dos salmos com <…>; na tela isso
+  // parece código quebrado, então vira [ … ]. Nenhuma palavra do texto muda.
+  // A YLT usa "--" no lugar do travessão; só a tipografia muda.
+  if (source.emDashes) {
+    for (const osis of Object.keys(parsed)) {
+      parsed[osis] = parsed[osis].map((c) => c.map((v) => v.replace(/\s*--\s*/g, '—')));
+    }
+  }
+  if (source.bracketTitles) {
+    for (const osis of Object.keys(parsed)) {
+      parsed[osis] = parsed[osis].map((c) => c.map((v) => v.replace(/<([^<>]*)>/g, '[$1]')));
+    }
+  }
 
   const dir = path.join(OUT, source.id);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -455,7 +604,10 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const catalog = [];
   for (const source of SOURCES) {
-    const meta = await buildTranslation(source);
+    const meta =
+      ONLY.length && !ONLY.includes(source.id)
+        ? JSON.parse(fs.readFileSync(path.join(OUT, source.id, 'meta.json'), 'utf8'))
+        : await buildTranslation(source);
     catalog.push({
       id: meta.id,
       name: meta.name,

@@ -3,6 +3,7 @@ import { FONT_POINTS_MAX, FONT_POINTS_MIN, pointsToScale, scaleToPoints } from '
 import { Icon, type IconName } from '../../components/Icon';
 import { RangeInput, SelectInput } from '../../components/ui';
 import { MEASURE_PRESETS, READER_FONT_OPTIONS, READER_STYLE_OPTIONS, useSettings, type ReaderFont, type ReaderStyle, type ThemeChoice } from '../../core/settings/SettingsContext';
+import { t as tr } from '../../core/i18n';
 
 /** Ajustes de leitura (seção 6): fonte, espaçamento, largura, tema e layout. */
 export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,10 +25,10 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
   ];
 
   return (
-    <Sheet open={open} title="Leitura" onClose={onClose}>
+    <Sheet open={open} title={tr("Leitura")} onClose={onClose}>
       <div>
         <p className="section-title" style={{ marginBottom: 'var(--sp-2)' }}>
-          Tema
+          {tr("Tema")}
         </p>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-2)' }}>
           {themes.map((t) => (
@@ -44,14 +45,14 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
               <span className="ico">
                 <Icon name={t.icon} size={22} />
               </span>
-              <span>{t.label}</span>
+              <span>{tr(t.label)}</span>
             </button>
           ))}
         </div>
       </div>
 
       <RangeInput
-        label="Tamanho da fonte"
+        label={tr("Tamanho da fonte")}
         value={scaleToPoints(settings.fontScale)}
         min={FONT_POINTS_MIN}
         max={FONT_POINTS_MAX}
@@ -60,7 +61,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         onChange={(v) => update({ fontScale: pointsToScale(v) })}
       />
       <RangeInput
-        label="Espaçamento entre linhas"
+        label={tr("Espaçamento entre linhas")}
         value={settings.leading}
         min={1.4}
         max={2.4}
@@ -69,7 +70,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
       />
       <div className="field">
         <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-2)' }}>
-          Largura do texto
+          {tr("Largura do texto")}
         </span>
         <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
           {MEASURE_PRESETS.map((preset) => (
@@ -78,13 +79,13 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
               className={`chip${settings.measure === preset.value ? ' active' : ''}`}
               onClick={() => update({ measure: preset.value })}
             >
-              {preset.label}
+              {tr(preset.label)}
             </button>
           ))}
         </div>
       </div>
       <RangeInput
-        label="Ajuste fino da largura"
+        label={tr("Ajuste fino da largura")}
         value={settings.measure}
         min={28}
         max={100}
@@ -94,7 +95,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
       />
 
       <SelectInput
-        label="Estilo do texto bíblico"
+        label={tr("Estilo do texto bíblico")}
         value={settings.readerStyle ?? 'tema'}
         onChange={(v) =>
           update(
@@ -107,13 +108,13 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         options={READER_STYLE_OPTIONS}
       />
       <SelectInput
-        label="Tipo de letra"
+        label={tr("Tipo de letra")}
         value={settings.readerFont}
         onChange={(v) => update({ readerFont: v as ReaderFont })}
         options={READER_FONT_OPTIONS}
       />
       <SelectInput
-        label="Disposição dos versículos"
+        label={tr("Disposição dos versículos")}
         value={settings.verseLayout}
         onChange={(v) => update({ verseLayout: v as 'paragraph' | 'lines' })}
         options={[
@@ -122,7 +123,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Alinhamento do texto"
+        label={tr("Alinhamento do texto")}
         value={settings.textAlign}
         onChange={(v) => update({ textAlign: v as 'left' | 'justify' })}
         options={[
@@ -131,7 +132,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Capitular do capítulo"
+        label={tr("Capitular do capítulo")}
         value={settings.dropCap ? 'on' : 'off'}
         onChange={(v) => update({ dropCap: v === 'on' })}
         options={[
@@ -140,7 +141,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Leitura imersiva"
+        label={tr("Leitura imersiva")}
         value={settings.immersiveReading ? 'on' : 'off'}
         onChange={(v) => update({ immersiveReading: v === 'on' })}
         options={[
@@ -149,7 +150,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Trocar de capítulo deslizando"
+        label={tr("Trocar de capítulo deslizando")}
         value={settings.swipeChapters === false ? 'off' : 'on'}
         onChange={(v) => update({ swipeChapters: v === 'on' })}
         options={[
@@ -158,7 +159,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Leitura contínua"
+        label={tr("Leitura contínua")}
         value={settings.continuousReading ? 'on' : 'off'}
         onChange={(v) => update({ continuousReading: v === 'on' })}
         options={[
@@ -167,7 +168,7 @@ export function ReaderSettingsSheet({ open, onClose }: { open: boolean; onClose:
         ]}
       />
       <SelectInput
-        label="Contraste"
+        label={tr("Contraste")}
         value={settings.contrast}
         onChange={(v) => update({ contrast: v as 'normal' | 'high' })}
         options={[

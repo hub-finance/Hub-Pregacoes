@@ -9,6 +9,7 @@ import {
   saveAttachment,
 } from '../../core/data/attachments';
 import type { Devotional } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Cursos — o material de aula que chega pronto.
@@ -39,8 +40,8 @@ export default function CoursesPage() {
   return (
     <DocList<Devotional>
       kind="devotional"
-      title="Cursos"
-      lead="O material das aulas, para estudar e ensinar."
+      title={t("Cursos")}
+      lead={t("O material das aulas, para estudar e ensinar.")}
       icon="study"
       route="/cursos"
       create={newDevotional}

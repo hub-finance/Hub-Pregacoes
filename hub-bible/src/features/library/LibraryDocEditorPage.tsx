@@ -5,6 +5,7 @@ import { SelectInput, Spinner, TagInput, TextArea, TextInput } from '../../compo
 import { LIBRARY_CATEGORIES } from '../../core/categories';
 import { escapeHtml } from '../../core/backup';
 import type { LibraryDoc } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /** Material livre da Biblioteca Ministerial (liderança, GC, discipulado…). */
 export default function LibraryDocEditorPage() {
@@ -12,13 +13,13 @@ export default function LibraryDocEditorPage() {
   const navigate = useNavigate();
   const { doc, loading, dirty, saving, set } = useDocEditor<LibraryDoc>('doc', id);
 
-  if (loading) return <Spinner label="Abrindo material…" />;
+  if (loading) return <Spinner label={t("Abrindo material…")} />;
   if (!doc) {
     return (
       <div className="page">
-        <p className="muted">Material não encontrado.</p>
+        <p className="muted">{t("Material não encontrado.")}</p>
         <button className="btn" onClick={() => navigate('/biblioteca')}>
-          Voltar
+          {t("Voltar")}
         </button>
       </div>
     );
@@ -49,16 +50,16 @@ export default function LibraryDocEditorPage() {
       toHtml={toHtml}
     >
       <div className="stack doc-editor">
-        <TextInput label="Título" value={doc.title} onChange={(title) => set({ title })} />
+        <TextInput label={t("Título")} value={doc.title} onChange={(title) => set({ title })} />
         <SelectInput
-          label="Categoria"
+          label={t("Categoria")}
           value={doc.category}
           onChange={(category) => set({ category })}
           options={LIBRARY_CATEGORIES.map((c) => ({ value: c, label: c }))}
         />
-        <TextInput label="Resumo" value={doc.summary} onChange={(summary) => set({ summary })} />
-        <TextArea label="Conteúdo" value={doc.content} onChange={(content) => set({ content })} rows={16} />
-        <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
+        <TextInput label={t("Resumo")} value={doc.summary} onChange={(summary) => set({ summary })} />
+        <TextArea label={t("Conteúdo")} value={doc.content} onChange={(content) => set({ content })} rows={16} />
+        <TagInput label={t("Etiquetas")} tags={doc.tags} onChange={(tags) => set({ tags })} />
       </div>
     </EditorShell>
   );

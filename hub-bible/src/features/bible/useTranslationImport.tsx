@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast';
 import { readJsonFile } from '../../core/backup';
 import { importTranslation } from '../../core/bible/repository';
 import type { BookMeta, TranslationInfo } from '../../core/db/types';
+import { locale, t as tr } from '../../core/i18n';
 
 /**
  * Importação de uma tradução que o usuário já tem direito de usar.
@@ -41,12 +42,12 @@ async function detectModuleKind(buffer: ArrayBuffer) {
  * e o erro só aparece depois, ao abrir um livro do Antigo que não existe ali.
  */
 function coverage(books: BookMeta[]): string {
-  if (books.length >= 66) return 'Bíblia completa.';
+  if (books.length >= 66) return tr('Bíblia completa.');
   const at = books.filter((b) => b.testament === 'AT').length;
   const nt = books.length - at;
-  if (!at) return 'Só o Novo Testamento.';
-  if (!nt) return 'Só o Antigo Testamento.';
-  return `Cânone parcial — faltam ${66 - books.length} livros.`;
+  if (!at) return tr('Só o Novo Testamento.');
+  if (!nt) return tr('Só o Antigo Testamento.');
+  return tr('Cânone parcial — faltam {n} livros.', { n: 66 - books.length });
 }
 
 /** Sem slot escolhido, o nome do arquivo decide o lugar dele. */
@@ -66,7 +67,7 @@ function slotForFile(file: File, catalog: TranslationInfo[]): TranslationInfo {
   // sigla desconhecida: vira uma tradução do próprio usuário, com o nome do arquivo
   return {
     id: `user_${(key || Date.now().toString(36)).toLowerCase()}`,
-    name: base || 'Tradução importada',
+    name: base || tr('Tradução importada'),
     shortName: (base || 'Importada').slice(0, 24),
     abbrev: (key || 'IMP').slice(0, 6),
     language: 'pt-BR',
@@ -119,8 +120,8 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importDictionaryJson } = await import('../../core/data/dictionaries');
       const dic = await importDictionaryJson(data as Record<string, unknown>);
       notify(
-        `${dic.dictionary.name}: ${dic.entries.toLocaleString('pt-BR')} verbetes` +
-          (dic.dictionary.isStrong ? ', ligados aos números Strong.' : '.'),
+        tr('{nome}: {n} verbetes', { nome: dic.dictionary.name, n: dic.entries.toLocaleString(locale()) }) +
+          (dic.dictionary.isStrong ? tr(', ligados aos números Strong.') : '.'),
       );
       onImported?.(null);
       return;
@@ -129,9 +130,9 @@ export function useTranslationImport({ catalog, onImported }: Options) {
     const info = chosen ?? slotForFile(file, catalog);
     const result = await importTranslation(info, data);
     notify(
-      `${info.shortName}: ${result.books} livros e ${result.verses.toLocaleString('pt-BR')} versículos` +
-        (result.translation.hasStrong ? ', com números Strong' : '') +
-        ` neste aparelho. ${coverage(result.translation.books)}`,
+      tr('{nome}: {livros} livros e {n} versículos', { nome: info.shortName, livros: result.books, n: result.verses.toLocaleString(locale()) }) +
+        (result.translation.hasStrong ? tr(', com números Strong') : '') +
+        tr(' neste aparelho.') + ` ${coverage(result.translation.books)}`,
     );
     onImported?.(result.translation);
   };
@@ -152,8 +153,8 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importDictionaryModule } = await import('../../core/data/dictionaries');
       const dic = await importDictionaryModule(buffer, file.name);
       notify(
-        `${dic.dictionary.name}: ${dic.entries.toLocaleString('pt-BR')} verbetes` +
-          (dic.dictionary.isStrong ? ', ligados aos números Strong.' : '.'),
+        tr('{nome}: {n} verbetes', { nome: dic.dictionary.name, n: dic.entries.toLocaleString(locale()) }) +
+          (dic.dictionary.isStrong ? tr(', ligados aos números Strong.') : '.'),
       );
       onImported?.(null);
       return;
@@ -163,8 +164,8 @@ export function useTranslationImport({ catalog, onImported }: Options) {
       const { importCommentaryModule } = await import('../../core/data/commentaries');
       const com = await importCommentaryModule(buffer, file.name);
       notify(
-        `${com.commentary.name}: ${com.entries.toLocaleString('pt-BR')} notas` +
-          (com.commentary.isFootnotes ? ' (notas de rodapé).' : ' de comentário.'),
+        tr('{nome}: {n} notas', { nome: com.commentary.name, n: com.entries.toLocaleString(locale()) }) +
+          (com.commentary.isFootnotes ? tr(' (notas de rodapé).') : tr(' de comentário.')),
       );
       onImported?.(null);
       return;
@@ -173,12 +174,12 @@ export function useTranslationImport({ catalog, onImported }: Options) {
     const result = await importMyBibleBible(buffer, chosen, file.name);
     const name = result.translation.shortName;
     const extras = [
-      result.strong ? 'números Strong' : '',
-      result.pericopes ? `${result.pericopes.toLocaleString('pt-BR')} títulos de seção` : '',
+      result.strong ? tr('números Strong') : '',
+      result.pericopes ? tr('{n} títulos de seção', { n: result.pericopes.toLocaleString(locale()) }) : '',
     ].filter(Boolean);
     notify(
-      `${name}: ${result.books} livros e ${result.verses.toLocaleString('pt-BR')} versículos` +
-        (extras.length ? `, com ${extras.join(' e ')}` : '') +
+      tr('{nome}: {livros} livros e {n} versículos', { nome: name, livros: result.books, n: result.verses.toLocaleString(locale()) }) +
+        (extras.length ? tr(', com {itens}', { itens: extras.join(tr(' e ')) }) : '') +
         `. ${coverage(result.translation.books)}`,
     );
     onImported?.(result.translation);

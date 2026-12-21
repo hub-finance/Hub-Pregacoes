@@ -26,6 +26,7 @@ import {
 } from '../bible/reference-data';
 import { buildDoctrinalSection, findGuidesForRequest, getDoctrinalPack } from '../bible/doctrinalPack';
 import { GOAL_HINT, GOAL_LABEL, documentGoal, type AssistantGoal } from './assistantDocument';
+import { t } from '../i18n';
 import { materialForAi, type AssistantMaterial } from '../data/assistantMaterials';
 
 /**
@@ -579,7 +580,7 @@ export async function runAssistant(input: {
 
   const maxTokens = input.depth === 'profundo' || input.mode === 'auditoria' ? 12288 : 8192;
   const draft = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();
-  if (!draft) throw new Error('A IA não devolveu resposta. Tente de novo.');
+  if (!draft) throw new Error(t('A IA não devolveu resposta. Tente de novo.'));
 
   // estudo, folha e resumo passam pelo revisor doutrinário antes de chegar ao pregador
   let content = draft;
@@ -660,7 +661,7 @@ async function reviewDraft(input: {
       input.ctxBlock,
     ].filter(Boolean).join('\n\n'),
   }], 8192)).trim();
-  if (!report) throw new Error('revisor sem resposta');
+  if (!report) throw new Error(t('revisor sem resposta'));
   const verdict = readVerdict(report);
   if (verdict === 'aprovado' || verdict === 'sem-parecer') return { verdict, report };
 
@@ -726,7 +727,7 @@ export async function draftDocumentText(input: {
 
   const maxTokens = goal === 'resumo' ? 4096 : 12288;
   const raw = (await chatComplete(`${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`, turns, maxTokens)).trim();
-  if (!raw) throw new Error('A IA não devolveu o documento. Tente de novo.');
+  if (!raw) throw new Error(t('A IA não devolveu o documento. Tente de novo.'));
 
   // o documento que vai para fora também passa pelo revisor doutrinário
   input.onStage?.('revisando');

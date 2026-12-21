@@ -25,7 +25,7 @@ import { useAsync, useIsWide } from '../../hooks';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { db } from '../../core/db/db';
 import { bookName } from '../../core/bible/canon';
-import { formatSelection } from '../../core/bible/reference';
+import { formatSelection, formatReference } from '../../core/bible/reference';
 import { getBook, getChapter, getChapterPericopes,
   getChapterSuperscription, getMeta, loadCatalog } from '../../core/bible/repository';
 import { getChapterCrossRefs } from '../../core/bible/reference-data';
@@ -39,6 +39,7 @@ import { registerReading } from '../../core/data/reading';
 import { newSermon, newStudy, saveDoc } from '../../core/data/documents';
 import { copyToClipboard } from '../../core/share/share';
 import { HAS_RHEMA } from '../../core/edition';
+import { t as tr } from '../../core/i18n';
 
 const WORD_DOUBLE_TAP_MS = 400;
 const wordTapState = { verse: 0, index: -1, time: 0 };
@@ -308,7 +309,7 @@ export default function BiblePage() {
     const books = meta.data?.books;
     if (!books?.length || books.some((b) => b.osis === book)) return;
     const target = books[0];
-    notify(`${meta.data?.shortName ?? 'Esta tradução'} não traz ${bookName(book)}. Abrindo ${target.name}.`);
+    notify(tr('{trad} não traz {livro}. Abrindo {alvo}.', { trad: meta.data?.shortName ?? tr('Esta tradução'), livro: bookName(book), alvo: bookName(target.osis) }));
     navigate(`/biblia/${target.osis}/1`, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta.data, book]);
@@ -334,7 +335,7 @@ export default function BiblePage() {
   }, [searchParams, verses.length]);
 
   const pushHistory = useCallback(() => {
-    const label = `${bookName(book)} ${chapter}`;
+    const label = formatReference({ book, chapter });
     setNavHistory((prev) => [...prev.slice(-(MAX_HISTORY - 1)), { book, chapter, label }]);
   }, [book, chapter]);
 
@@ -605,7 +606,7 @@ export default function BiblePage() {
       await setHighlight(translation, book, chapter, verse, categoryId);
     }
     setSelection([]);
-    notify(categoryId ? 'Marcação aplicada.' : 'Marcação removida.');
+    notify(categoryId ? tr('Marcação aplicada.') : tr('Marcação removida.'));
   };
 
   const toggleFavorites = async () => {
@@ -619,14 +620,14 @@ export default function BiblePage() {
       } else {
         await addFavorite({
           ref: { translation, book, chapter, verse },
-          reference: `${bookName(book)} ${chapter}:${verse}`,
+          reference: formatReference({ book, chapter, verse }),
           text: verses[verse - 1] ?? '',
           category: 'promessas',
         });
         added += 1;
       }
     }
-    notify(added ? `${added} versículo(s) nos favoritos.` : `${removed} removido(s) dos favoritos.`);
+    notify(added ? tr('{n} versículo(s) nos favoritos.', { n: added }) : tr('{n} removido(s) dos favoritos.', { n: removed }));
   };
 
   const saveNote = async () => {
@@ -645,7 +646,7 @@ export default function BiblePage() {
     });
     setNoteText('');
     setNoteOpen(false);
-    notify('Anotação salva.');
+    notify(tr("Anotação salva."));
   };
 
   const createFromSelection = async (kind: 'study' | 'sermon') => {
@@ -672,7 +673,7 @@ export default function BiblePage() {
 
   /* ------------------------------- render -------------------------------- */
 
-  if (catalog.loading || meta.loading) return <Spinner label="Abrindo a Bíblia…" />;
+  if (catalog.loading || meta.loading) return <Spinner label={tr("Abrindo a Bíblia…")} />;
 
   if (chapterText.error) {
     return (
@@ -680,12 +681,12 @@ export default function BiblePage() {
         <div className="notice" style={{ borderColor: 'var(--danger)' }}>
           <span aria-hidden="true">⚠️</span>
           <div>
-            <strong>Não foi possível abrir este capítulo.</strong>
+            <strong>{tr("Não foi possível abrir este capítulo.")}</strong>
             <p className="small" style={{ marginTop: 4 }}>
               {chapterText.error.message}
             </p>
             <button className="btn btn-sm" style={{ marginTop: 'var(--sp-3)' }} onClick={chapterText.reload}>
-              Tentar novamente
+              {tr("Tentar novamente")}
             </button>
           </div>
         </div>
@@ -704,7 +705,7 @@ export default function BiblePage() {
           livro não pode exigir subir a página inteira */}
       <div className="row reader-bar">
         <button className="reader-pill" onClick={() => setBookPicker(true)}>
-          {bookName(book)} {chapter}
+          {formatReference({ book, chapter })}
           <span className="dim" style={{ fontWeight: 500 }}>
             {translationLabel}
           </span>
@@ -716,18 +717,18 @@ export default function BiblePage() {
             style={{ width: `${Math.round(readingProgress * 100)}%` }}
           />
         </button>
-        <button className="chip icon-only" onClick={() => setTranslationPicker(true)} aria-label="Trocar tradução">
+        <button className="chip icon-only" onClick={() => setTranslationPicker(true)} aria-label={tr("Trocar tradução")}>
           <Icon name="swap" size={18} />
         </button>
         <div className="spacer" />
-        <button className="icon-btn" onClick={() => setReaderSettings(true)} aria-label="Ajustes de leitura">
-          <span style={{ fontWeight: 700, fontSize: '0.92rem', letterSpacing: '-0.02em' }}>Aa</span>
+        <button className="icon-btn" onClick={() => setReaderSettings(true)} aria-label={tr("Ajustes de leitura")}>
+          <span style={{ fontWeight: 700, fontSize: '0.92rem', letterSpacing: '-0.02em' }}>{tr("Aa")}</span>
         </button>
         {isAiEnabled() && (
           <button
             className="icon-btn"
             onClick={() => setAiChapterOpen(true)}
-            aria-label="Exegese do capítulo"
+            aria-label={tr("Exegese do capítulo")}
           >
             <Icon name="sparkle" />
           </button>
@@ -738,7 +739,7 @@ export default function BiblePage() {
         <div className="reader-back-bar">
           <button className="reader-back-btn" onClick={goBack}>
             <Icon name="chevron-left" size={16} />
-            <span>Voltar para {navHistory[navHistory.length - 1].label}</span>
+            <span>{tr("Voltar para")} {navHistory[navHistory.length - 1].label}</span>
           </button>
         </div>
       )}
@@ -761,12 +762,12 @@ export default function BiblePage() {
         <header className="reader-head">
           <h1 className="reader-book">{bookName(book)}</h1>
           <p className="reader-chapter-label">
-            Capítulo {chapter} · {translationLabel}
+            {tr("Capítulo")} {chapter} · {translationLabel}
           </p>
         </header>
 
         {textLoading ? (
-          <Spinner label="Carregando capítulo…" />
+          <Spinner label={tr("Carregando capítulo…")} />
         ) : showColumns ? (
           /* ===== modo colunas ===== */
           <div
@@ -803,8 +804,8 @@ export default function BiblePage() {
                       <span
                         className="verse-crossref-btn"
                         onClick={(e) => { e.stopPropagation(); openCrossRefForVerse(verse); }}
-                        title="Referências cruzadas"
-                        aria-label="Referências cruzadas"
+                        title={tr("Referências cruzadas")}
+                        aria-label={tr("Referências cruzadas")}
                         role="button"
                         tabIndex={0}
                       >
@@ -873,7 +874,7 @@ export default function BiblePage() {
                       handleVerseTap(verse);
                     }
                   }}
-                  aria-label={`Versículo ${verse}`}
+                  aria-label={tr('Versículo {n}', { n: verse })}
                 >
                   <span className="verse-num">{verse}</span>
                   {verseTags && verseTags.length > 0
@@ -883,8 +884,8 @@ export default function BiblePage() {
                     <span
                       className="verse-crossref-btn"
                       onClick={(e) => { e.stopPropagation(); openCrossRefForVerse(verse); }}
-                      title="Referências cruzadas"
-                      aria-label="Referências cruzadas"
+                      title={tr("Referências cruzadas")}
+                      aria-label={tr("Referências cruzadas")}
                       role="button"
                       tabIndex={0}
                     >
@@ -892,12 +893,12 @@ export default function BiblePage() {
                     </span>
                   )}
                   {favoriteVerses.has(verse) && (
-                    <span className="verse-mark" title="Favorito" aria-label="Favorito">
+                    <span className="verse-mark" title={tr("Favorito")} aria-label={tr("Favorito")}>
                       <Icon name="star" size={11} filled style={{ display: 'inline', color: 'var(--accent)' }} />
                     </span>
                   )}
                   {notedVerses.has(verse) && (
-                    <span className="verse-mark" title="Com anotação" aria-label="Com anotação">
+                    <span className="verse-mark" title={tr("Com anotação")} aria-label={tr("Com anotação")}>
                       <Icon name="note" size={11} style={{ display: 'inline', color: 'var(--text-3)' }} />
                     </span>
                   )}{' '}
@@ -937,21 +938,21 @@ export default function BiblePage() {
         }) : null,
       ]}
 
-      <nav className="reader-nav" aria-label="Navegação de capítulos">
+      <nav className="reader-nav" aria-label={tr("Navegação de capítulos")}>
         <button className="btn btn-ghost" onClick={prev}>
-          ← Anterior
+          {tr("← Anterior")}
         </button>
         <button className="reader-pill" onClick={() => setBookPicker(true)}>
-          {bookName(book)} {chapter}
+          {formatReference({ book, chapter })}
           <span className="dim mono-num" style={{ fontWeight: 500 }}>
-            de {totalChapters}
+            {tr("de")} {totalChapters}
           </span>
           <span className="reader-pill-caret" aria-hidden="true">
             ▾
           </span>
         </button>
         <button className="btn btn-ghost" onClick={next}>
-          Próximo →
+          {tr("Próximo →")}
         </button>
       </nav>
       </div>{/* .bible-content */}
@@ -986,13 +987,13 @@ export default function BiblePage() {
               ? [{ id: 'strong', icon: 'search' as const, label: 'No original', onClick: () => { setInitialWord(null); if (isWide) { setVersePanelOpen(true); setPanelTab('strong'); } else setStrongOpen(true); } }]
               : []),
             ...(selection.length === 1
-              ? [{ id: 'crossref', icon: 'link' as const, label: 'Referências', onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('crossref'); } else setCrossRefOpen(true); } }]
+              ? [{ id: 'crossref', icon: 'link' as const, label: tr('Referências'), onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('crossref'); } else setCrossRefOpen(true); } }]
               : []),
             ...(selection.length === 1
-              ? [{ id: 'commentary', icon: 'book' as const, label: 'Comentários', onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('commentary'); } else setCommentaryOpen(true); } }]
+              ? [{ id: 'commentary', icon: 'book' as const, label: tr('Comentários'), onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('commentary'); } else setCommentaryOpen(true); } }]
               : []),
             ...(selection.length === 1
-              ? [{ id: 'ai', icon: 'sparkle' as const, label: 'Análise', onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('ai'); } else setAiOpen(true); } }]
+              ? [{ id: 'ai', icon: 'sparkle' as const, label: tr('Análise'), onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('ai'); } else setAiOpen(true); } }]
               : []),
             { id: 'share', icon: 'share', label: 'Compartilhar', onClick: () => setShareOpen(true) },
             {
@@ -1001,11 +1002,11 @@ export default function BiblePage() {
               label: 'Copiar',
               onClick: async () => {
                 const ok = await copyToClipboard(`${selectionText}\n— ${selectionReference} (${translationLabel})`);
-                notify(ok ? 'Copiado.' : 'Não foi possível copiar.', ok ? 'default' : 'error');
+                notify(ok ? tr('Copiado.') : tr('Não foi possível copiar.'), ok ? 'default' : 'error');
               },
             },
             ...(HAS_RHEMA ? [{ id: 'study', icon: 'study' as const, label: 'Rhema', onClick: () => createFromSelection('study') }] : []),
-            { id: 'sermon', icon: 'sermon', label: 'Sermão', onClick: () => createFromSelection('sermon') },
+            { id: 'sermon', icon: 'sermon', label: tr('Sermão'), onClick: () => createFromSelection('sermon') },
           ]}
         />
       )}
@@ -1102,10 +1103,10 @@ export default function BiblePage() {
         footer={
           <>
             <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setNoteOpen(false)}>
-              Cancelar
+              {tr("Cancelar")}
             </button>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={saveNote}>
-              Salvar anotação
+              {tr("Salvar anotação")}
             </button>
           </>
         }
@@ -1122,11 +1123,11 @@ export default function BiblePage() {
           {selectionText}
         </blockquote>
         <TextArea
-          label="Sua anotação"
+          label={tr("Sua anotação")}
           value={noteText}
           onChange={setNoteText}
           rows={6}
-          placeholder="O que Deus falou com você neste texto?"
+          placeholder={tr("O que Deus falou com você neste texto?")}
         />
       </Sheet>
 
@@ -1135,7 +1136,7 @@ export default function BiblePage() {
         onClose={() => setAiChapterOpen(false)}
         book={book}
         chapter={chapter}
-        reference={`${bookName(book)} ${chapter}`}
+        reference={formatReference({ book, chapter })}
         passage={verses.map((v, i) => `${i + 1} ${v}`).join(' ')}
         translation={translation}
         onNavigate={() => setAiChapterOpen(false)}

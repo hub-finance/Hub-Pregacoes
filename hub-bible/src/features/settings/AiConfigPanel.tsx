@@ -15,6 +15,7 @@ import {
 import { registerAiProvider } from '../../core/ai/provider';
 import { createProvider, fetchGroqModels, testAiKey } from '../../core/ai/chatProvider';
 import { loadCustomWordsText, saveCustomWordsText } from '../../core/ai/plainWords';
+import { t } from '../../core/i18n';
 
 const NAMES: Record<ProviderKey, string> = {
   openai: 'ChatGPT (OpenAI)',
@@ -101,10 +102,10 @@ export function AiConfigPanel() {
 
   return (
     <div className="stack">
-      <SelectInput label="IA em uso" value={inUse} onChange={(v) => use(v as AiProviderId)} options={options} />
+      <SelectInput label={t("IA em uso")} value={inUse} onChange={(v) => use(v as AiProviderId)} options={options} />
       {inUse !== 'none' && !hasKey(settings, inUse) && (
         <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>
-          Cole a chave do {NAMES[inUse]} abaixo para ela funcionar.
+          {t("Cole a chave do")} {NAMES[inUse]} {t("abaixo para ela funcionar.")}
         </p>
       )}
 
@@ -117,14 +118,14 @@ export function AiConfigPanel() {
               <span className="badge">{inUse === id && saved ? 'Em uso' : saved ? 'Chave salva' : 'Sem chave'}</span>
             </div>
             <TextInput
-              label={`Chave de API do ${NAMES[id]}`}
+              label={t('Chave de API do {nome}', { nome: NAMES[id] })}
               value={settings.keys[id] ?? ''}
               onChange={(v) => setKey(id, v)}
               placeholder={PLACEHOLDER[id]}
               type="password"
             />
             <SelectInput
-              label="Modelo"
+              label={t("Modelo")}
               value={settings.models[id] || DEFAULT_MODELS[id]}
               onChange={(v) => setModel(id, v)}
               options={modelOptionsFor(id)}
@@ -134,27 +135,24 @@ export function AiConfigPanel() {
                 {testing === id ? 'Testando…' : 'Testar'}
               </button>
               {saved && inUse !== id && (
-                <button className="btn btn-sm btn-primary" onClick={() => use(id)}>Usar esta</button>
+                <button className="btn btn-sm btn-primary" onClick={() => use(id)}>{t("Usar esta")}</button>
               )}
               {saved && (
-                <button className="btn btn-sm btn-ghost" onClick={() => removeKey(id)}>Apagar chave</button>
+                <button className="btn btn-sm btn-ghost" onClick={() => removeKey(id)}>{t("Apagar chave")}</button>
               )}
             </div>
-            <p className="small dim" style={{ margin: 0 }}>{WHERE[id]}</p>
+            <p className="small dim" style={{ margin: 0 }}>{t(WHERE[id])}</p>
           </section>
         );
       })}
 
-      <section className="card stack" aria-label="Palavras que a IA não deve usar">
-        <strong>Palavras que a IA não deve usar</strong>
+      <section className="card stack" aria-label={t("Palavras que a IA não deve usar")}>
+        <strong>{t("Palavras que a IA não deve usar")}</strong>
         <p className="small dim" style={{ margin: 0 }}>
-          A IA já evita mais de 30 palavras rebuscadas (como “nevrálgico”, “arquitetônico”
-          e “solidariedade representativa”) e troca por uma comum se alguma escapar.
-          Acrescente aqui as que aparecerem: uma por linha. Para escolher a troca,
-          escreva “palavra = troca”.
+          {t("A IA já evita mais de 30 palavras rebuscadas (como “nevrálgico”, “arquitetônico” e “solidariedade representativa”) e troca por uma comum se alguma escapar. Acrescente aqui as que aparecerem: uma por linha. Para escolher a troca, escreva “palavra = troca”.")}
         </p>
         <TextArea
-          label="Suas palavras"
+          label={t("Suas palavras")}
           value={words}
           onChange={(v) => {
             setWords(v);
@@ -167,23 +165,16 @@ export function AiConfigPanel() {
 
       <div className="card" style={{ background: 'var(--bg-2)', padding: 'var(--sp-3)', borderLeft: '3px solid var(--accent)' }}>
         <p className="small" style={{ margin: 0, lineHeight: 1.6 }}>
-          <strong>O que o estudo guiado faz e o que não faz</strong>
+          <strong>{t("O que o estudo guiado faz e o que não faz")}</strong>
         </p>
         <p className="small dim" style={{ margin: 'var(--sp-2) 0 0', lineHeight: 1.6 }}>
-          Ele gera comentários sobre contexto histórico, temas, referências cruzadas
-          e perguntas de estudo a partir da passagem selecionada. É uma ferramenta
-          de apoio — como um comentário bíblico consultivo.
+          {t("Ele gera comentários sobre contexto histórico, temas, referências cruzadas e perguntas de estudo a partir da passagem selecionada. É uma ferramenta de apoio — como um comentário bíblico consultivo.")}
         </p>
         <p className="small dim" style={{ margin: 'var(--sp-2) 0 0', lineHeight: 1.6 }}>
-          <strong>Não substitui</strong> a ação do Espírito Santo, o estudo pessoal
-          do leitor nem a orientação pastoral. Toda revelação vem de Deus, não de
-          um modelo de linguagem. O texto bíblico vem sempre do repositório local,
-          nunca do modelo — e todo comentário gerado é identificado como tal,
-          separado do texto sagrado.
+          <strong>{t("Não substitui")}</strong> {t("a ação do Espírito Santo, o estudo pessoal do leitor nem a orientação pastoral. Toda revelação vem de Deus, não de um modelo de linguagem. O texto bíblico vem sempre do repositório local, nunca do modelo — e todo comentário gerado é identificado como tal, separado do texto sagrado.")}
         </p>
         <p className="small dim" style={{ margin: 'var(--sp-2) 0 0', lineHeight: 1.6 }}>
-          As chaves ficam apenas neste dispositivo. Nenhum dado pessoal é
-          enviado — só o pedido vai direto ao provedor em uso para gerar o comentário.
+          {t("As chaves ficam apenas neste dispositivo. Nenhum dado pessoal é enviado — só o pedido vai direto ao provedor em uso para gerar o comentário.")}
         </p>
       </div>
     </div>

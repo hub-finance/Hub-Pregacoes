@@ -1,4 +1,4 @@
-import { parseReference } from '../bible/reference';
+import { parseReference, formatReference } from '../bible/reference';
 import { getVerses } from '../bible/repository';
 
 /**
@@ -59,7 +59,7 @@ export async function getVerseOfDay(
       });
       if (rows[0]?.text) {
         return {
-          reference: raw,
+          reference: formatReference(parsed),
           text: rows[0].text,
           book: parsed.book,
           chapter: parsed.chapter,

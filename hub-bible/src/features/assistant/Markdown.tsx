@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { parseReference } from '../../core/bible/reference';
+import { t as tr } from '../../core/i18n';
 import type { PreviewTarget } from '../bible/VersePreview';
 
 /**
@@ -85,7 +86,7 @@ function Inline({ text, validRefs, onRef, onStrong }: { text: string } & Omit<Pr
     if (/^[HG]\d{1,5}$/.test(part)) {
       if (!onStrong) return <Fragment key={i}>{part}</Fragment>;
       return (
-        <button key={i} type="button" className="ref-link" onClick={() => onStrong(part)} aria-label={`Abrir ${part} no léxico`}>
+        <button key={i} type="button" className="ref-link" onClick={() => onStrong(part)} aria-label={tr('Abrir {n} no léxico', { n: part })}>
           {part}
         </button>
       );

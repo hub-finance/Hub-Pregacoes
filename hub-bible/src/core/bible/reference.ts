@@ -1,4 +1,8 @@
 import { bookName, findBook } from './canon';
+import { getLang } from '../i18n';
+
+/** Em inglês, um salmo só é "Psalm 23"; a lista dos livros segue "Psalms". */
+const refName = (book: string): string => (book === 'PSA' && getLang() === 'en' ? 'Psalm' : bookName(book));
 import type { VerseRef } from '../db/types';
 
 export interface ParsedReference {
@@ -45,7 +49,7 @@ export function formatReference(ref: {
   verse?: number;
   verseEnd?: number;
 }): string {
-  const name = bookName(ref.book);
+  const name = refName(ref.book);
   if (!ref.verse) return `${name} ${ref.chapter}`;
   const range = ref.verseEnd && ref.verseEnd > ref.verse ? `-${ref.verseEnd}` : '';
   return `${name} ${ref.chapter}:${ref.verse}${range}`;
@@ -53,7 +57,7 @@ export function formatReference(ref: {
 
 /** Referência compacta a partir de uma lista de versículos selecionados. */
 export function formatSelection(book: string, chapter: number, verses: number[]): string {
-  if (!verses.length) return `${bookName(book)} ${chapter}`;
+  if (!verses.length) return `${refName(book)} ${chapter}`;
   const sorted = [...verses].sort((a, b) => a - b);
   const groups: string[] = [];
   let start = sorted[0];
@@ -66,7 +70,7 @@ export function formatSelection(book: string, chapter: number, verses: number[])
     }
     prev = v;
   }
-  return `${bookName(book)} ${chapter}:${groups.join(',')}`;
+  return `${refName(book)} ${chapter}:${groups.join(',')}`;
 }
 
 export const toVerseRef = (
@@ -101,4 +105,18 @@ export function findInlineReferences(text: string): InlineMatch[] {
     }
   }
   return out;
+}
+
+/**
+ * Mostra no idioma do app uma referência guardada como texto ("João 3:16"
+ * vira "John 3:16" com a bandeira dos EUA). Só o nome do livro muda; o que
+ * não for reconhecido volta como veio.
+ */
+export function localizeReference(text: string): string {
+  const m = text.match(/^([1-3]?\s?[\p{L}][\p{L}\s.]*?)\s+(\d[\d:.,\-–\s]*)$/u);
+  if (!m) return text;
+  const book = findBook(m[1]);
+  if (!book) return text;
+  const single = /^\d+(?:[:.]|$)/.test(m[2]) && !/^\d+\s*[-–]/.test(m[2]);
+  return `${single ? refName(book.osis) : bookName(book.osis)} ${m[2]}`;
 }

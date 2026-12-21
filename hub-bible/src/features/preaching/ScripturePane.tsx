@@ -14,6 +14,7 @@ import { getChapter, getMeta, loadCatalog } from '../../core/bible/repository';
 import { listChapterHighlights, setHighlight } from '../../core/data/highlights';
 import { addFavorite, findFavoriteFor, removeFavorite } from '../../core/data/favorites';
 import { copyToClipboard } from '../../core/share/share';
+import { t } from '../../core/i18n';
 
 const DEFAULT_BOOK = 'JHN';
 
@@ -118,7 +119,7 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
     setSelection([]);
     setPickingHighlight(false);
     setSelection([]);
-    notify(categoryId ? 'Marcado.' : 'Marcação removida.');
+    notify(categoryId ? 'Marcado.' : t("Marcação removida."));
   };
 
   const toggleFavorites = async () => {
@@ -140,20 +141,20 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
       }
     }
     setSelection([]);
-    notify(added ? `${added} versículo(s) nos favoritos.` : `${removed} removido(s) dos favoritos.`);
+    notify(added ? t('{n} versículo(s) nos favoritos.', { n: added }) : t('{n} removido(s) dos favoritos.', { n: removed }));
   };
 
   return (
     <aside
       className="preach-pane"
-      aria-label="Bíblia"
+      aria-label={t("Bíblia")}
       style={{ '--pane-scale': settings.panelScale } as React.CSSProperties}
     >
       <header className="preach-pane-head">
         <button
           className="icon-btn"
           onClick={() => move(-1)}
-          aria-label="Capítulo anterior"
+          aria-label={t("Capítulo anterior")}
           disabled={chapter <= 1}
         >
           <Icon name="chevron-left" size={18} />
@@ -162,7 +163,7 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
         <button
           className="preach-pane-ref truncate"
           onClick={() => setPicker(true)}
-          aria-label="Trocar de livro ou capítulo"
+          aria-label={t("Trocar de livro ou capítulo")}
         >
           {bookName(book)} {chapter}
           <Icon name="chevron-down" size={15} className="dim" />
@@ -170,7 +171,7 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
         <button
           className="icon-btn"
           onClick={() => move(1)}
-          aria-label="Próximo capítulo"
+          aria-label={t("Próximo capítulo")}
           disabled={chapter >= totalChapters}
         >
           <Icon name="chevron-right" size={18} />
@@ -179,7 +180,7 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
           className="chip"
           style={{ minHeight: 34, fontSize: '0.72rem' }}
           onClick={() => setTranslationPicker(true)}
-          aria-label="Trocar de tradução"
+          aria-label={t("Trocar de tradução")}
         >
           {meta.data?.abbrev ?? translation}
         </button>
@@ -188,14 +189,14 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
         <button
           className="icon-btn"
           onClick={() => update({ panelScale: Math.max(0.6, Number((settings.panelScale - 0.1).toFixed(2))) })}
-          aria-label="Diminuir a letra da Bíblia"
+          aria-label={t("Diminuir a letra da Bíblia")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>A-</span>
         </button>
         <button
           className="icon-btn"
           onClick={() => update({ panelScale: Math.min(2, Number((settings.panelScale + 0.1).toFixed(2))) })}
-          aria-label="Aumentar a letra da Bíblia"
+          aria-label={t("Aumentar a letra da Bíblia")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>A+</span>
         </button>
@@ -211,12 +212,12 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
           setSelection([]);
           setManual(false);
         }}>
-          ← Voltar ao texto do sermão
+          {t("← Voltar ao texto do sermão")}
         </button>
       )}
 
       <div className="preach-pane-body" ref={paneRef}>
-        {verses.loading && <p className="small dim center">Carregando…</p>}
+        {verses.loading && <p className="small dim center">{t("Carregando…")}</p>}
         {rows.map((text, index) => {
           const verse = index + 1;
           const category = highlightByVerse.get(verse);
@@ -259,16 +260,16 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
             setPickingHighlight(false);
           }}
           actions={[
-            { id: 'fav', icon: 'star', label: 'Favoritar', onClick: toggleFavorites },
+            { id: 'fav', icon: 'star', label: t('Favoritar'), onClick: toggleFavorites },
             {
               id: 'copy',
               icon: 'copy',
-              label: 'Copiar',
+              label: t('Copiar'),
               onClick: async () => {
                 const ok = await copyToClipboard(
                   `${selectionText}\n— ${selectionReference} (${meta.data?.abbrev ?? translation})`,
                 );
-                notify(ok ? 'Copiado.' : 'Não foi possível copiar.', ok ? 'default' : 'error');
+                notify(ok ? 'Copiado.' : t("Não foi possível copiar."), ok ? 'default' : 'error');
                 setSelection([]);
               },
             },

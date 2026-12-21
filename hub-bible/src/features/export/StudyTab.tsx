@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Sheet } from '../../components/Sheet';
+import { t as tr } from '../../core/i18n';
 import { TextSizeControl } from '../../components/TextSizeControl';
 import { SidePanel } from '../../components/SidePanel';
 import { useAsync, useIsWide } from '../../hooks';
@@ -132,10 +133,10 @@ export function StudyTab({ doc }: Props) {
         </div>
         <p className="small dim" style={{ margin: '0 0 var(--sp-3)' }}>
           {valid.size
-            ? `Toque numa referência para ler o versículo na sua Bíblia. ${valid.size} ${valid.size === 1 ? 'referência encontrada' : 'referências encontradas'}.`
+            ? tr(valid.size === 1 ? 'Toque numa referência para ler o versículo na sua Bíblia. 1 referência encontrada.' : 'Toque numa referência para ler o versículo na sua Bíblia. {n} referências encontradas.', { n: valid.size })
             : checked.loading
-              ? 'Conferindo as referências…'
-              : 'Nenhuma referência bíblica encontrada no texto.'}
+              ? tr('Conferindo as referências…')
+              : tr('Nenhuma referência bíblica encontrada no texto.')}
         </p>
         <article className="card xp-study">
           <h1>{doc.title}</h1>

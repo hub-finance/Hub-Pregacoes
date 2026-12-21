@@ -1,5 +1,6 @@
 import { useSettings } from '../../core/settings/SettingsContext';
 import { Icon, type IconName } from '../../components/Icon';
+import { t } from '../../core/i18n';
 
 export interface VerseAction {
   id: string;
@@ -24,12 +25,12 @@ export function VerseActionBar({
   const { categories } = useSettings();
 
   return (
-    <div className="verse-actions" role="toolbar" aria-label={`Ações para ${reference}`}>
+    <div className="verse-actions" role="toolbar" aria-label={t('Ações para {ref}', { ref: reference })}>
       <button
         className="hl-dot hl-dot-clear"
         onClick={() => onPickHighlight(null)}
-        title="Remover marcação"
-        aria-label="Remover marcação"
+        title={t("Remover marcação")}
+        aria-label={t("Remover marcação")}
       >
         <Icon name="close" size={12} />
       </button>
@@ -38,8 +39,8 @@ export function VerseActionBar({
           key={c.id}
           className="hl-dot"
           onClick={() => onPickHighlight(c.id)}
-          title={c.label}
-          aria-label={`Marcar ${c.label}`}
+          title={t(c.label)}
+          aria-label={t('Marcar {cat}', { cat: t(c.label) })}
           style={{ background: c.color }}
         />
       ))}
@@ -52,11 +53,11 @@ export function VerseActionBar({
           <span className="action-label">{a.label}</span>
         </button>
       ))}
-      <button className="verse-action" onClick={onClear} aria-label="Fechar">
+      <button className="verse-action" onClick={onClear} aria-label={t("Fechar")}>
         <span className="ico">
           <Icon name="close" size={19} />
         </span>
-        <span className="action-label">Fechar</span>
+        <span className="action-label">{t("Fechar")}</span>
       </button>
     </div>
   );

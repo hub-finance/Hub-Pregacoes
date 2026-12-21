@@ -7,6 +7,8 @@ import { deliverFile } from '../../core/export/deliver';
 import { useToast } from '../../components/Toast';
 import { HAS_RHEMA } from '../../core/edition';
 import { TOPICS } from './topics';
+import { TOPICS_EN } from './topics-en';
+import { getLang, t as tr } from '../../core/i18n';
 
 
 export default function HelpPage() {
@@ -16,10 +18,10 @@ export default function HelpPage() {
     setPdfBusy(file);
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}${file}`);
-      if (!res.ok) throw new Error('O manual não está disponível agora. Tente com internet.');
+      if (!res.ok) throw new Error(tr('O manual não está disponível agora. Tente com internet.'));
       notify(await deliverFile(await res.blob(), name));
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Não foi possível baixar o manual.');
+      notify(err instanceof Error ? err.message : tr('Não foi possível baixar o manual.'));
     } finally {
       setPdfBusy(null);
     }
@@ -27,8 +29,8 @@ export default function HelpPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Ajuda"
-        lead="Como usar o Farol da Palavra no dia a dia e na hora de pregar."
+        title={tr("Ajuda")}
+        lead={tr("Como usar o Farol da Palavra no dia a dia e na hora de pregar.")}
       />
 
       {/* O mesmo conteúdo em uma página só, para imprimir ou enviar a quem vai
@@ -42,22 +44,22 @@ export default function HelpPage() {
       <div className="card row" style={{ marginBottom: 'var(--sp-4)', gap: 'var(--sp-3)' }}>
         <Icon name="download" size={22} style={{ flex: 'none', color: 'var(--accent-strong)' }} />
         <span className="list-body" style={{ flex: 1, minWidth: 0 }}>
-          <span className="list-title">Manual completo</span>
+          <span className="list-title">{tr("Manual completo")}</span>
           <span className="list-meta">
             {isNativeApp()
-              ? 'Para imprimir ou enviar a alguém, abra o Farol da Palavra no navegador e use a Ajuda de lá. Aqui, tudo está nos tópicos abaixo.'
-              : 'Tudo em uma página só — para imprimir, salvar em PDF ou enviar a quem for usar com você.'}
+              ? tr('Para imprimir ou enviar a alguém, abra o Farol da Palavra no navegador e use a Ajuda de lá. Aqui, tudo está nos tópicos abaixo.')
+              : tr('Tudo em uma página só — para imprimir, salvar em PDF ou enviar a quem for usar com você.')}
           </span>
         </span>
         {!isNativeApp() && (
           <a
             className="btn btn-sm"
-            href={`${import.meta.env.BASE_URL}manual.html`}
+            href={`${import.meta.env.BASE_URL}${getLang() === 'en' ? 'manual-en.html' : 'manual.html'}`}
             target="_blank"
             rel="noreferrer"
             style={{ flex: 'none' }}
           >
-            Abrir
+            {tr("Abrir")}
           </a>
         )}
       </div>
@@ -68,8 +70,8 @@ export default function HelpPage() {
       <div className="card row" style={{ marginBottom: 'var(--sp-4)', gap: 'var(--sp-3)' }}>
         <Icon name="download" size={22} style={{ flex: 'none', color: 'var(--accent-strong)' }} />
         <span className="list-body" style={{ flex: 1, minWidth: 0 }}>
-          <span className="list-title">Manual de instalação — iPhone e iPad (PDF)</span>
-          <span className="list-meta">Passo a passo com QR Code, para enviar a quem vai instalar no iPhone ou no iPad.</span>
+          <span className="list-title">{tr("Manual de instalação — iPhone e iPad (PDF)")}</span>
+          <span className="list-meta">{tr("Passo a passo com QR Code, para enviar a quem vai instalar no iPhone ou no iPad.")}</span>
         </span>
         <button
           className="btn btn-sm"
@@ -77,7 +79,7 @@ export default function HelpPage() {
           disabled={pdfBusy !== null}
           onClick={() => downloadPdf('manual-iphone-ipad.pdf', 'Farol da Palavra - instalar no iPhone e iPad.pdf')}
         >
-          {pdfBusy === 'manual-iphone-ipad.pdf' ? 'Baixando…' : 'Baixar PDF'}
+          {pdfBusy === 'manual-iphone-ipad.pdf' ? tr('Baixando…') : tr('Baixar PDF')}
         </button>
       </div>
 
@@ -86,8 +88,8 @@ export default function HelpPage() {
       <div className="card row" style={{ marginBottom: 'var(--sp-4)', gap: 'var(--sp-3)' }}>
         <Icon name="warning" size={22} style={{ flex: 'none', color: 'var(--accent-strong)' }} />
         <span className="list-body" style={{ flex: 1, minWidth: 0 }}>
-          <span className="list-title">Como atualizar sem perder nada (PDF)</span>
-          <span className="list-meta">Backup antes, instalar por cima e qual edição baixar — no Android, iPhone e iPad.</span>
+          <span className="list-title">{tr("Como atualizar sem perder nada (PDF)")}</span>
+          <span className="list-meta">{tr("Backup antes, instalar por cima e qual edição baixar — no Android, iPhone e iPad.")}</span>
         </span>
         <button
           className="btn btn-sm"
@@ -95,7 +97,7 @@ export default function HelpPage() {
           disabled={pdfBusy !== null}
           onClick={() => downloadPdf('como-atualizar.pdf', 'Farol da Palavra - como atualizar.pdf')}
         >
-          {pdfBusy === 'como-atualizar.pdf' ? 'Baixando…' : 'Baixar PDF'}
+          {pdfBusy === 'como-atualizar.pdf' ? tr('Baixando…') : tr('Baixar PDF')}
         </button>
       </div>
 
@@ -104,8 +106,8 @@ export default function HelpPage() {
       <div className="card row" style={{ marginBottom: 'var(--sp-4)', gap: 'var(--sp-3)' }}>
         <Icon name="download" size={22} style={{ flex: 'none', color: 'var(--accent-strong)' }} />
         <span className="list-body" style={{ flex: 1, minWidth: 0 }}>
-          <span className="list-title">Mensagem em HTML — passo a passo (PDF)</span>
-          <span className="list-meta">Importar, tópicos e assuntos, tamanho da letra, Modo Pregação e Bíblia ao lado, com as telas do app.</span>
+          <span className="list-title">{tr("Mensagem em HTML — passo a passo (PDF)")}</span>
+          <span className="list-meta">{tr("Importar, tópicos e assuntos, tamanho da letra, Modo Pregação e Bíblia ao lado, com as telas do app.")}</span>
         </span>
         <button
           className="btn btn-sm"
@@ -113,12 +115,14 @@ export default function HelpPage() {
           disabled={pdfBusy !== null}
           onClick={() => downloadPdf('mensagem-html.pdf', 'Farol da Palavra - mensagem em HTML.pdf')}
         >
-          {pdfBusy === 'mensagem-html.pdf' ? 'Baixando…' : 'Baixar PDF'}
+          {pdfBusy === 'mensagem-html.pdf' ? tr('Baixando…') : tr('Baixar PDF')}
         </button>
       </div>
 
       <div className="stack">
-        {TOPICS.filter((t) => HAS_RHEMA || !/^(Rhema|Escola de Ministros)/.test(t.title)).map((topic) => (
+        {TOPICS.map((t, i) => ({ pt: t, shown: getLang() === 'en' ? TOPICS_EN[i] ?? t : t }))
+          .filter(({ pt }) => HAS_RHEMA || !/^(Rhema|Escola de Ministros)/.test(pt.title))
+          .map(({ shown: topic }) => (
           <details key={topic.title} className="card help-topic">
             <summary>
               <span className="help-topic-icon">
@@ -150,9 +154,9 @@ export default function HelpPage() {
       <div className="notice notice-accent" style={{ marginTop: 'var(--sp-5)' }}>
         <Icon name="info" size={20} style={{ flex: 'none' }} />
         <span>
-          Não encontrou o que precisava? Tudo o que o aplicativo faz está descrito aqui e em{' '}
+          {tr("Não encontrou o que precisava? Tudo o que o aplicativo faz está descrito aqui e em")}{' '}
           <Link to="/config" style={{ fontWeight: 600 }}>
-            Configurações
+            {tr("Configurações")}
           </Link>
           .
         </span>

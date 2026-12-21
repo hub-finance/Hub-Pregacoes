@@ -9,6 +9,7 @@ import {
   saveAttachment,
 } from '../../core/data/attachments';
 import type { Sermon } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /** Organizador de sermões — seção 13 da especificação. */
 export default function SermonsPage() {
@@ -35,13 +36,13 @@ export default function SermonsPage() {
   return (
     <DocList<Sermon>
       kind="sermon"
-      title="Gerador"
-      lead="Construa sua mensagem passo a passo, guiado pelo Espírito."
+      title={t("Gerador")}
+      lead={t("Construa sua mensagem passo a passo, guiado pelo Espírito.")}
       icon="sermon"
       route="/sermoes"
       create={newSermon}
       subtitleOf={(s) => [s.theme, s.mainText].filter(Boolean).join(' · ')}
-      emptyDescription="Comece a construir sua mensagem com as ferramentas certas — ou importe uma que já esteja pronta em PDF ou Word."
+      emptyDescription={t("Comece a construir sua mensagem com as ferramentas certas — ou importe uma que já esteja pronta em PDF ou Word.")}
       onImportFile={importFile}
       importAccept={`${ACCEPTED_MIME},${ACCEPTED_EXTENSIONS}`}
     />

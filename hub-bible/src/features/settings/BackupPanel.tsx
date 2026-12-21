@@ -23,6 +23,7 @@ import {
   type StorageStatus,
 } from '../../core/storage';
 import type { BackupSnapshot } from '../../core/db/types';
+import { locale, t } from '../../core/i18n';
 
 type SnapshotMeta = Omit<BackupSnapshot, 'payload' | 'signature'>;
 
@@ -97,15 +98,15 @@ export function BackupPanel() {
       const { result, path, records, bytes } = await sendBackupTo(targetId, settings, {
         parts,
       });
-      const resumo = `${records.toLocaleString('pt-BR')} registros, ${formatBytes(bytes)}`;
+      const resumo = t('{n} registros, {tam}', { n: records.toLocaleString(locale()), tam: formatBytes(bytes) });
       notify(
         result === 'sent'
-          ? `Cópia enviada — ${resumo}.`
+          ? t('Cópia enviada — {resumo}.', { resumo })
           : path
             // dizer a pasta importa: no aplicativo não há aba de downloads para
             // conferir se o arquivo saiu mesmo
-            ? `Arquivo salvo em ${path} — ${resumo}. Leve-o para fora do aparelho.`
-            : `Arquivo baixado — ${resumo}. Guarde-o fora do aparelho.`,
+            ? t('Arquivo salvo em {pasta} — {resumo}. Leve-o para fora do aparelho.', { pasta: path, resumo })
+            : t('Arquivo baixado — {resumo}. Guarde-o fora do aparelho.', { resumo }),
       );
       await refresh();
     } catch (err) {
@@ -123,13 +124,12 @@ export function BackupPanel() {
         <span>
           {exportedAt ? (
             <>
-              Última cópia guardada fora do aparelho: <strong>{relativeDay(exportedAt)}</strong>.
-              {overdue && ' Já passou do tempo — vale fazer outra.'}
+              {t("Última cópia guardada fora do aparelho:")} <strong>{relativeDay(exportedAt)}</strong>.
+              {overdue && ` ${t('Já passou do tempo — vale fazer outra.')}`}
             </>
           ) : (
             <>
-              <strong>Você ainda não guardou nenhuma cópia fora do aparelho.</strong> Se este tablet
-              se perder ou os dados do navegador forem limpos, seus sermões e anotações vão junto.
+              <strong>{t("Você ainda não guardou nenhuma cópia fora do aparelho.")}</strong> {t("Se este tablet se perder ou os dados do navegador forem limpos, seus sermões e anotações vão junto.")}
             </>
           )}
         </span>
@@ -139,8 +139,8 @@ export function BackupPanel() {
       <div className="card row" style={{ gap: 'var(--sp-3)' }}>
         <Icon name="info" size={20} style={{ flex: 'none', color: 'var(--text-3)' }} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="list-title">{WHERE[installKind()].title}</span>
-          <span className="list-meta">{WHERE[installKind()].detail}</span>
+          <span className="list-title">{t(WHERE[installKind()].title)}</span>
+          <span className="list-meta">{t(WHERE[installKind()].detail)}</span>
         </span>
       </div>
 
@@ -160,8 +160,8 @@ export function BackupPanel() {
             </span>
             <span className="list-meta">
               {storage.persisted
-                ? 'O navegador não vai descartar seus dados para liberar espaço.'
-                : 'Sem a marca de permanente, o Android pode limpar o app quando faltar espaço.'}
+                ? t('O navegador não vai descartar seus dados para liberar espaço.')
+                : t('Sem a marca de permanente, o Android pode limpar o app quando faltar espaço.')}
               {storage.usage !== undefined && ` · ${formatBytes(storage.usage)} em uso`}
             </span>
           </span>
@@ -173,13 +173,13 @@ export function BackupPanel() {
                 notify(
                   ok
                     ? 'Armazenamento protegido.'
-                    : 'O navegador não concedeu. A cópia fora do aparelho continua sendo a garantia.',
+                    : t('O navegador não concedeu. A cópia fora do aparelho continua sendo a garantia.'),
                   ok ? undefined : 'error',
                 );
                 await refresh();
               }}
             >
-              Proteger
+              {t("Proteger")}
             </button>
           )}
         </div>
@@ -198,27 +198,25 @@ export function BackupPanel() {
           </button>
         ))}
         <button className="btn btn-ghost" disabled={!!busy} onClick={() => restoreInput.current?.click()}>
-          Restaurar de um arquivo
+          {t("Restaurar de um arquivo")}
         </button>
       </div>
 
       <div className="notice">
         <Icon name="info" size={20} style={{ flex: 'none' }} />
         <span>
-          <strong>Nada protege de você limpar os dados do navegador</strong> — nem a marca de
-          permanente, nem as cópias guardadas aqui. Se isso acontecer, o que traz tudo de volta é
-          o arquivo que você guardou fora do aparelho. É por isso que ele é o botão em destaque.
+          <strong>{t("Nada protege de você limpar os dados do navegador")}</strong> {t("— nem a marca de permanente, nem as cópias guardadas aqui. Se isso acontecer, o que traz tudo de volta é o arquivo que você guardou fora do aparelho. É por isso que ele é o botão em destaque.")}
         </span>
       </div>
 
       <fieldset className="card stack backup-parts">
-        <legend className="list-title">O que levar na cópia</legend>
+        <legend className="list-title">{t("O que levar na cópia")}</legend>
         <label className="row backup-part">
           <input type="checkbox" checked disabled />
           <span className="backup-part-text">
-            <span className="list-title">Meus textos — sempre vão</span>
+            <span className="list-title">{t("Meus textos — sempre vão")}</span>
             <span className="list-meta">
-              Rhema, anotações, marcações, favoritos, planos, histórico e os documentos do Gerar e Exportar.
+              {t("Rhema, anotações, marcações, favoritos, planos, histórico e os documentos do Gerar e Exportar.")}
             </span>
           </span>
         </label>
@@ -234,15 +232,14 @@ export function BackupPanel() {
               <span className="list-meta">
                 {part.hint}
                 {sizes && (
-                  <> <strong>{sizes[part.id].detail}{sizes[part.id].bytes > 0 && part.id !== 'appearance' ? ` · ${sizes[part.id].bytes < 1024 ? 'menos de 1 KB' : formatBytes(sizes[part.id].bytes)}` : ''}</strong></>
+                  <> <strong>{sizes[part.id].detail}{sizes[part.id].bytes > 0 && part.id !== 'appearance' ? ` · ${sizes[part.id].bytes < 1024 ? t('menos de 1 KB') : formatBytes(sizes[part.id].bytes)}` : ''}</strong></>
                 )}
               </span>
             </span>
           </label>
         ))}
         <p className="small muted" style={{ margin: 0 }}>
-          Sermões e Cursos vêm desmarcados: marque-os quando quiser levá-los. Sem eles, restaurar o arquivo em
-          outro aparelho não apaga os sermões e cursos que já estejam lá. As chaves de IA nunca vão no arquivo.
+          {t("Sermões e Cursos vêm desmarcados: marque-os quando quiser levá-los. Sem eles, restaurar o arquivo em outro aparelho não apaga os sermões e cursos que já estejam lá. As chaves de IA nunca vão no arquivo.")}
         </p>
       </fieldset>
 
@@ -250,10 +247,9 @@ export function BackupPanel() {
       <div className="card stack" style={{ gap: 'var(--sp-3)' }}>
         <div className="row">
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="list-title">Cópias neste aparelho</span>
+            <span className="list-title">{t("Cópias neste aparelho")}</span>
             <span className="list-meta">
-              O app guarda as últimas sozinho. Servem para desfazer um engano — não substituem a
-              cópia de fora.
+              {t("O app guarda as últimas sozinho. Servem para desfazer um engano — não substituem a cópia de fora.")}
             </span>
           </span>
           <button
@@ -263,24 +259,24 @@ export function BackupPanel() {
               setBusy('local');
               try {
                 const snap = await saveSnapshot('manual', settings);
-                notify(snap ? 'Cópia feita neste aparelho.' : 'Nada mudou desde a última cópia.');
+                notify(snap ? t('Cópia feita neste aparelho.') : t('Nada mudou desde a última cópia.'));
                 await refresh();
               } finally {
                 setBusy(null);
               }
             }}
           >
-            Fazer agora
+            {t("Fazer agora")}
           </button>
         </div>
 
-        {!snapshots.length && <p className="small dim">Nenhuma cópia ainda.</p>}
+        {!snapshots.length && <p className="small dim">{t("Nenhuma cópia ainda.")}</p>}
 
         {snapshots.map((snap) => (
           <div key={snap.id} className="list-item">
             <span className="list-body">
               <span className="list-title">
-                {new Date(snap.at).toLocaleDateString('pt-BR', {
+                {new Date(snap.at).toLocaleDateString(locale(), {
                   day: '2-digit',
                   month: 'short',
                   hour: '2-digit',
@@ -288,8 +284,8 @@ export function BackupPanel() {
                 })}
               </span>
               <span className="list-meta">
-                {snap.records.toLocaleString('pt-BR')} registros · {formatSize(snap.size)}
-                {snap.reason === 'auto' ? ' · automática' : ''}
+                {snap.records.toLocaleString(locale())} {t("registros ·")} {formatSize(snap.size)}
+                {snap.reason === 'auto' ? ` · ${t('automática')}` : ''}
               </span>
             </span>
             <button
@@ -300,7 +296,7 @@ export function BackupPanel() {
                 try {
                   const result = await restoreSnapshot(snap.id, 'merge');
                   const total = Object.values(result.restored).reduce((a, b) => a + b, 0);
-                  notify(`Restaurado: ${total.toLocaleString('pt-BR')} registros.`);
+                  notify(`Restaurado: ${total.toLocaleString(locale())} registros.`);
                   await refresh();
                 } catch (err) {
                   notify((err as Error).message, 'error');
@@ -309,11 +305,11 @@ export function BackupPanel() {
                 }
               }}
             >
-              Restaurar
+              {t("Restaurar")}
             </button>
             <button
               className="icon-btn"
-              aria-label="Excluir esta cópia"
+              aria-label={t("Excluir esta cópia")}
               disabled={!!busy}
               onClick={async () => {
                 await deleteSnapshot(snap.id);
@@ -343,7 +339,7 @@ export function BackupPanel() {
             const total = Object.values(result.restored).reduce((a, b) => a + b, 0);
             // tema, letra e tamanho do outro aparelho: o notebook fica igual ao tablet
             if (result.settings && typeof result.settings === 'object') update(result.settings as Partial<typeof settings>);
-            notify(`Backup restaurado: ${total.toLocaleString('pt-BR')} registros.`);
+            notify(`Backup restaurado: ${total.toLocaleString(locale())} registros.`);
             await refresh();
           } catch (err) {
             notify((err as Error).message, 'error');

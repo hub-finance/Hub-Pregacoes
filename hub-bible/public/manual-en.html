@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lighthouse of the Word — User guide</title>
+<meta name="description" content="The complete Lighthouse of the Word guide: the same content as the in-app Help, on one page." />
+<!-- Gerado por scripts/build-manual.mjs a partir de src/features/help/topics.ts. Não edite à mão. -->
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-2: #f6f3ee;
+    --border: #e5ded4;
+    --border-strong: #d5cabb;
+    --text: #1b1a17;
+    --text-2: #56514a;
+    --text-3: #8a837a;
+    --accent: #8a6a2f;
+    --accent-strong: #6f5423;
+    --accent-soft: #f3ead9;
+    --danger: #a4383a;
+    --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #14130f;
+      --surface: #1c1a16;
+      --surface-2: #232019;
+      --border: #322d24;
+      --border-strong: #453e32;
+      --text: #f0ece4;
+      --text-2: #c3bcaf;
+      --text-3: #948c7e;
+      --accent: #d9b166;
+      --accent-strong: #e8c789;
+      --accent-soft: #2a2419;
+      --danger: #e0817f;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+
+  /* ------------------------------- capa -------------------------------- */
+  header.cover {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .brand-mark {
+    width: 46px; height: 46px; flex: none;
+    border-radius: 12px;
+    background: var(--accent-strong);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; letter-spacing: 0.02em;
+  }
+  .brand-name { font-weight: 650; font-size: 1.05rem; }
+  .brand-sub { color: var(--text-3); font-size: 0.85rem; }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 6vw, 2.7rem);
+    line-height: 1.15;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+  }
+  .lead { color: var(--text-2); font-size: 1.05rem; margin: 0; }
+
+  /* ------------------------------ sumário ------------------------------ */
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  nav.toc h2 {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--text-3); margin: 0 0 0.75rem; font-weight: 650;
+  }
+  nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+  @media (max-width: 34rem) { nav.toc ol { columns: 1; } }
+  nav.toc li { margin: 0.3rem 0; break-inside: avoid; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent-strong); text-decoration: underline; }
+
+  /* ------------------------------ seções ------------------------------- */
+  section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem; font-weight: 600;
+    margin: 0 0 0.35rem;
+    padding-top: 0.5rem;
+  }
+  h2 .num {
+    display: inline-block; min-width: 1.9rem;
+    color: var(--accent); font-family: var(--font-ui);
+    font-size: 1rem; font-weight: 700;
+  }
+  h3 {
+    font-size: 1.02rem; font-weight: 650; margin: 1.75rem 0 0.5rem;
+    color: var(--text);
+  }
+  h2 + p.section-lead { color: var(--text-2); margin: 0 0 1.25rem 1.9rem; }
+  p { margin: 0 0 0.9rem; }
+  ul, ol.steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+  li { margin: 0.45rem 0; }
+  strong { font-weight: 650; }
+  code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.08em 0.35em;
+  }
+  a { color: var(--accent-strong); }
+
+  /* caixas */
+  .note, .warn {
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+  }
+  .note { background: var(--accent-soft); border: 1px solid var(--border-strong); }
+  .warn { background: var(--surface); border: 1px solid var(--danger); border-left-width: 4px; }
+  .note p:last-child, .warn p:last-child { margin-bottom: 0; }
+  .note-title, .warn-title { font-weight: 650; display: block; margin-bottom: 0.2rem; }
+  .warn-title { color: var(--danger); }
+
+  /* tabelas */
+  .table-scroll { overflow-x: auto; margin: 1.25rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 650; color: var(--text-2); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* caminho de menu */
+  .path {
+    display: inline-block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.1rem 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 550;
+    /* um caminho de menu longo não pode empurrar a página para o lado no
+       celular — ele quebra, e o "›" segura a leitura */
+    overflow-wrap: anywhere;
+  }
+
+  /* volta para o aplicativo — fixa no alto, porque quem precisa dela pode
+     estar no meio da página, e no aplicativo não há barra de navegador */
+  .back-bar {
+    position: sticky; top: 0; z-index: 10;
+    margin: -2.5rem -1.25rem 1.5rem;
+    padding: 0.6rem 1.25rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .back-bar a {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    min-height: 44px;
+    font-weight: 600; text-decoration: none;
+  }
+
+  footer {
+    margin-top: 4rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-3); font-size: 0.88rem;
+  }
+
+  /* ------------------------------ impressão ---------------------------- */
+  @media print {
+    :root { --bg: #fff; --surface: #fff; --surface-2: #f5f5f5; --text: #000; --text-2: #333; --text-3: #666; }
+    body { font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    nav.toc { break-after: page; }
+    section { break-inside: auto; }
+    h2 { break-after: avoid; }
+    .note, .warn, table { break-inside: avoid; }
+    a { color: #000; text-decoration: none; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="back-bar no-print">
+  <a href="./index.html#/ajuda">← Back to the app</a>
+</div>
+
+<header class="cover">
+  <div class="brand">
+    <div class="brand-mark">FP</div>
+    <div>
+      <div class="brand-name">Lighthouse of the Word</div>
+      <div class="brand-sub">Bible and ministry</div>
+    </div>
+  </div>
+  <h1>User guide</h1>
+  <p class="lead">
+    Everything the app does, explained step by step — the same content as the Help screen.
+    Keep it, print it or send it to whoever will use Lighthouse of the Word with you.
+  </p>
+</header>
+
+<nav class="toc">
+  <h2>In this guide</h2>
+  <ol>
+    <li><a href="#install-on-a-tablet-or-phone-android">Install on a tablet or phone (Android)</a></li>
+    <li><a href="#use-on-an-iphone-or-ipad">Use on an iPhone or iPad</a></li>
+    <li><a href="#android-app-apk-independent-of-the-browser">Android app (APK) — independent of the browser</a></li>
+    <li><a href="#update-to-the-newest-version">Update to the newest version</a></li>
+    <li><a href="#read-the-bible">Read the Bible</a></li>
+    <li><a href="#search-the-text">Search the text</a></li>
+    <li><a href="#highlights-favorites-and-notes">Highlights, favorites and notes</a></li>
+    <li><a href="#sermon-builder-preparing-a-sermon">Sermon Builder — preparing a sermon</a></li>
+    <li><a href="#import-a-sermon-that-is-already-written">Import a sermon that is already written</a></li>
+    <li><a href="#rhema-studies-and-handouts">Rhema — studies and handouts</a></li>
+    <li><a href="#school-of-ministry">School of Ministry</a></li>
+    <li><a href="#study-center-support-material">Study Center — support material</a></li>
+    <li><a href="#courses-class-material">Courses — class material</a></li>
+    <li><a href="#preaching-mode">Preaching Mode</a></li>
+    <li><a href="#translations-and-copyright">Translations and copyright</a></li>
+    <li><a href="#words-in-the-original-strong-s-numbers">Words in the original — Strong's numbers</a></li>
+    <li><a href="#guided-study-ai-as-support">Guided study — AI as support</a></li>
+    <li><a href="#bible-assistant">Bible Assistant</a></li>
+    <li><a href="#create-and-export-studying-what-you-made">Create and Export — studying what you made</a></li>
+    <li><a href="#doctrinal-guides-and-your-doctrinal-base">Doctrinal guides and your doctrinal base</a></li>
+    <li><a href="#dictionary-built-in-lexicon-and-imported-dictionaries">Dictionary — built-in lexicon and imported dictionaries</a></li>
+    <li><a href="#the-same-data-on-every-device">The same data on every device</a></li>
+    <li><a href="#backing-up-your-data">Backing up your data</a></li>
+    <li><a href="#share-the-app">Share the app</a></li>
+  </ol>
+</nav>
+
+<section id="install-on-a-tablet-or-phone-android">
+  <h2><span class="num">1</span>Install on a tablet or phone (Android)</h2>
+  <ol class="steps">
+    <li>Open the app address in Chrome.</li>
+    <li>Tap the browser menu (⋮) and choose "Install app" or "Add to Home screen".</li>
+    <li>Lighthouse of the Word then opens full screen, with its own icon, like any other app.</li>
+    <li>Once installed, go to Settings › Translations › "Download for offline use". From then on the whole Bible works without internet. Cross-references, the theological dictionary and the guides are already stored with the installation.</li>
+  </ol>
+</section>
+
+<section id="use-on-an-iphone-or-ipad">
+  <h2><span class="num">2</span>Use on an iPhone or iPad</h2>
+  <ol class="steps">
+    <li>Open the app address in Safari. On the iPhone and iPad, Safari is what installs apps on the Home Screen.</li>
+    <li>Tap the Share button (the square with the arrow pointing up) and choose "Add to Home Screen". Confirm with Add.</li>
+    <li>Open it from the new icon on the Home Screen — no longer from Safari. That is what makes the iPhone treat Lighthouse of the Word as an app: full screen, and your data protected from the cleanup Safari does on unused websites.</li>
+    <li>Right after installing, go to Settings › Translations › "Download for offline use". Without it, the Bible needs internet.</li>
+    <li>Back up now and then: Settings › Backup and privacy › "Save to Google Drive". It is your guarantee against losing your work.</li>
+    <li>To import handouts and sermons, keep the files in the Files app or in iCloud Drive; the Import button opens straight there.</li>
+    <li>If a PDF export does not open, Safari is blocking pop-ups: Settings › Safari › turn off "Block Pop-ups", or use Markdown/TXT.</li>
+    <li>On iPads with iOS older than 16.4, the screen may turn off while you preach. Settings › Display &amp; Brightness › Auto-Lock › Never, while you are preaching.</li>
+    <li>The step-by-step PDF, with a QR code, is at the top of this page: "Installation guide — iPhone and iPad" › Download PDF (in Portuguese). It is the file to send to whoever is installing.</li>
+    <li>The app has not yet been tested on Apple devices — it was built and checked on Android. If something behaves differently, please let us know.</li>
+  </ol>
+</section>
+
+<section id="android-app-apk-independent-of-the-browser">
+  <h2><span class="num">3</span>Android app (APK) — independent of the browser</h2>
+  <ol class="steps">
+    <li>Besides installing from the browser, there is the APK: the same app, but with its own storage. Clearing Chrome data does not affect anything inside it.</li>
+    <li>The APK is built on GitHub and published as a project Release, as a direct .apk file (no zip): open the latest version under "Releases" and tap the file for your edition to download and install.</li>
+    <li>Each release has two files: farol-da-palavra.apk is the complete edition (v1.0) and farol-da-palavra-2.0.apk is edition 2.0, with fewer tabs. They are two separate apps: they can be installed side by side, each with its own data, and one does not replace the other.</li>
+    <li>This is the complete edition. Check the number in Settings › About: it starts with v1.0.</li>
+    <li>Download it on the tablet and tap the file to install. Android will ask permission to install from outside the store — that is normal, since it does not come from the Play Store.</li>
+    <li>Note: the two installations do NOT share data. A sermon written in the app does not appear in the browser version, and vice versa. To move content from one to the other, export a backup on one side and restore it on the other.</li>
+    <li>Settings › Backup shows which of the two you are using.</li>
+    <li>In the APK, updates are not installed automatically: when a new version comes out, "New version available" appears at the top. Tap Update, read the warning and download the version.</li>
+    <li>Before updating, back up (Settings › Backup and privacy › Save to Google Drive). Always install over the current app: uninstalling erases everything in it.</li>
+    <li>The notice only offers the edition you have installed: the complete one (v1.0) updates to the complete one, and 2.0 to 2.0. The step by step is in the PDF "How to update without losing anything" at the top of this page (in Portuguese).</li>
+  </ol>
+</section>
+
+<section id="update-to-the-newest-version">
+  <h2><span class="num">4</span>Update to the newest version</h2>
+  <ol class="steps">
+    <li>Updates are automatic: when there is a new version, a "New version available" notice appears at the top of the screen. Tap Update.</li>
+    <li>If you ignore the notice, the update is applied the next time you open the app.</li>
+    <li>To force it: close the app completely (remove it from recent apps) and open it again.</li>
+    <li>Nothing you created is lost in an update — notes, sermons and favorites stay on the device.</li>
+    <li>After each update, the "What's new in this version" screen opens once with what changed. To see it again: Settings › About › What's new.</li>
+    <li>This applies to the browser installation. In the Android app (APK) the notice also appears, but updating means downloading and installing the new version over the current one — see the APK topic.</li>
+  </ol>
+</section>
+
+<section id="read-the-bible">
+  <h2><span class="num">5</span>Read the Bible</h2>
+  <ol class="steps">
+    <li>Tap the pill with the book name to change book or chapter. It follows you as you scroll, and the same pill is at the end of the chapter — no need to go back to the top.</li>
+    <li>Choosing has three steps: book, chapter and verse. In the third, "Open the whole chapter" is the first button — choosing a verse is optional, and starts the reading right there, free to scroll up and down.</li>
+    <li>If you already know the address, skip the steps: type the full reference in the filter field — "John 3:16", "Ps 23:1", "1 Cor 13:4" — and tap the "Go to" shortcut.</li>
+    <li>The button next to it changes the translation; that is also where you turn on side-by-side comparison with a second version.</li>
+    <li>Use "Aa" to adjust font size, spacing, column width, theme and alignment.</li>
+    <li>In "Aa" (or in Settings) there are four typefaces: Classic serif, Lora (elegant serif), Modern sans serif and Source Sans (very legible sans serif). All work offline.</li>
+    <li>Immersive reading: when you start scrolling, the side menu and the bars step aside and only the text remains. A tap on any blank space brings everything back; another tap hides it. Scrolling up also brings them back. Tapping a verse still selects the verse.</li>
+    <li>Without the side menu, the three-line button at the top opens the full menu. If you prefer the bars always visible, turn it off in "Aa" › Immersive reading.</li>
+    <li>Continuous reading: turn it on in "Aa" › Continuous reading. Then just scroll: at the end of the chapter the next one comes right below, and at the beginning the previous one appears above — from one book to the next as well. The chapter name at the top changes by itself, and tapping a verse in the chapter below or above opens that chapter with the verse marked. With translation comparison on, reading goes back to one chapter at a time.</li>
+    <li>The menu follows the preacher's path: Read (Bible, Dictionary, Favorites, Notes), Prepare (Assistant, Study Center, Sermon Builder, Guides), Teach (Courses, Rhema, School) and Preach (Reading plan, Create and Export). Search and "Continue reading" are at the top; at the bottom, your card, with the theme and settings. On the phone, the gold + button on the bottom bar creates a message, a study, a question for the assistant or a note.</li>
+    <li>On tablets and computers, the small arrow next to the "Lighthouse of the Word" logo at the top of the side menu collapses the menu to icons only — leaving more width for the text and the commentary panel. Rest your finger or mouse on an icon to see its name. The other arrow opens the menu again, and the app remembers your choice.</li>
+    <li>There are nine themes: Sepia, Institutional (light with a blue menu), Navy and gold, Wine and honey, Ministerial (navy blue), Night indigo, Graphite and mint, Black, and Black and yellow. The theme button at the top cycles through them in order — from paper to the darkest. The full choice is in Settings › Appearance and reading. Black is for reading at night: black background with blue icons, and letters and buttons in light relief.</li>
+    <li>In the Psalms, the title ("A Psalm of David, when he fled from Absalom his son") appears above the psalm, in italics, separate from verse 1 — as in printed Bibles. This also applies to translations you import: the app separates the title by itself, once, without touching the text.</li>
+    <li>Tap a verse to select it. Tap others to select several at once.</li>
+    <li>With a verse selected, the action bar appears: highlight, favorite, note, share, copy, or create a study or a sermon starting from that text.</li>
+    <li>In the Commentary and References tabs, tap a verse to read it right there, in the panel (or the sheet, on the phone): the chapter opens with the passage highlighted, as in search. "Back" returns to the list at the same spot; "Open in reader" takes you there. In the commentary, references you can tap are underlined.</li>
+  </ol>
+</section>
+
+<section id="search-the-text">
+  <h2><span class="num">6</span>Search the text</h2>
+  <ol class="steps">
+    <li>Tap a result to see the chapter: the verse found is already marked, and you can tap others to add them. Below: Copy, Send and "Take to a message or study" (a new message in the Sermon Builder, a new study in the Study Center, or add to one you already have). The text comes from your Bible.</li>
+    <li>A single word: finds every verse that contains it.</li>
+    <li>Several words: brings the verses where all of them appear.</li>
+    <li>Exact phrase: put it in quotes — "fear not" — or turn on the "Exact phrase" filter.</li>
+    <li>Reference: type "John 3:16", "1 Cor 13" or "Ps 23:1-6" and a shortcut takes you straight to the passage.</li>
+    <li>You can limit the search to the Old Testament, the New, or a specific book.</li>
+  </ol>
+</section>
+
+<section id="highlights-favorites-and-notes">
+  <h2><span class="num">7</span>Highlights, favorites and notes</h2>
+  <ol class="steps">
+    <li>Highlights are colored marks by theme: Promises, Faith, Healing, Leadership, Cream and others. You can create your own categories in Settings.</li>
+    <li>Favorites keep the verse with a category and a note of yours.</li>
+    <li>When sharing a verse as an image, choose the format above the preview: Square (WhatsApp and feed) or Story (vertical, for status and stories). Right below the preview are the background color and the color of the lighthouse watermark. Your choices are kept for next time.</li>
+    <li>Notes can start from a verse or be free, and stay linked to the text for good.</li>
+    <li>In the Bible, the round button in the bottom right corner opens the floating notepad: a small window over the text, to write while you listen to the sermon without leaving the chapter. Drag it by the top bar, pull the corner to enlarge it, and close it with the X.</li>
+    <li>The notepad saves by itself — there is no save button. The little book button writes the reference of the open chapter into the text; the "+" keeps the note and opens a blank sheet. It remembers where it was and picks up where you left off next time.</li>
+    <li>Everything you mark is gathered on its own screens. <a class="no-print" href="./index.html#/favoritos">Open favorites →</a></li>
+  </ol>
+</section>
+
+<section id="sermon-builder-preparing-a-sermon">
+  <h2><span class="num">8</span>Sermon Builder — preparing a sermon</h2>
+  <ol class="steps">
+    <li>The Sermon Builder is the space for ministry preparation. A sermon is built from blocks: Section (the subtitle with the rule), Paragraph, Highlight (the box that draws attention), Bible quotation and List.</li>
+    <li>A new sermon opens blank. Tap "Add" and choose what you will use: Main text, Introduction, Development, Applications, Conclusion, Appeal — or a single block. Nothing comes pre-filled, and a sermon without an introduction does not get an empty box.</li>
+    <li>The bar at the top formats the selected text: bold, italic, underline and color. The rotate button clears the formatting.</li>
+    <li>Each block has its own buttons: change the type, move up, move down, insert another below and delete. At the end of the page, the bar adds a new block of the type you choose.</li>
+    <li>In a Bible quotation block, type the reference and tap "Bring text": the verse comes from the app itself, with the reference below it. Scripture is never typed by the system.</li>
+    <li>Enter starts a new block; Shift+Enter breaks the line inside the same block.</li>
+    <li>The "Main text" also lives in the panel: choose it under "Add", type the reference and tap "Bring text". That first quotation appears as the sermon subtitle in the list and at the start of Preaching Mode.</li>
+    <li>The whole sermon lives in this single panel. Anything you want to comment on goes in as a block, where it makes sense.</li>
+    <li>The sermon saves itself as you write — there is no save button.</li>
+    <li>In the "…" menu you export to Markdown, TXT or PDF, share, or delete. The PDF has the same design as the screen: title, rules, highlights and quotations.</li>
+    <li>In Preaching Mode, each Section becomes a step, and highlights stay highlighted at the pulpit.</li>
+  </ol>
+</section>
+
+<section id="import-a-sermon-that-is-already-written">
+  <h2><span class="num">9</span>Import a sermon that is already written</h2>
+  <ol class="steps">
+    <li>A saved PDF or Word file can become HTML: open the file and tap "HTML" on its bar. Choose the colors and the format: message by topics, Class — handout sheet (a running sheet with clock, 40/45/50 timer, topics, mark where you stopped and A−/A+) or A4 handout. The file's headings become the topics and its subheadings the subjects of each one — the text stays yours, and the HTML comes in as a new item in the same tab; the original stays where it was. A scanned PDF (a photo of the page) has no text to convert.</li>
+    <li>In an HTML message, A− and A+ change the text, the title and the topics together. The timer starts with the Preaching Mode goal.</li>
+    <li>HTML message: the Sermon Builder, the Study Center, Rhema, Courses and the School of Ministry also accept a message built in HTML — by topics (with a menu, "Next", mark where you stopped and a timer) or as an A4 page. It opens and works inside the app, also in Class Mode.</li>
+    <li>Highlighter in the HTML message: select a passage with your finger or pen and tap a color (yellow, green, blue or pink). Tapping a highlighted passage lets you change the color or erase it. Highlights are kept separately — the file does not change —, come back when you open the message (also in Preaching Mode), go into the backup and sync to your other devices.</li>
+    <li>Read aloud: in the HTML message, "Listen" (on the top bar) reads the whole message; "Stop" interrupts it. To hear just one passage, select it and tap the speaker on the highlighter bar. The voice is the device's own.</li>
+    <li>To print or take it as a PDF: on the file bar, "PDF" builds the file in navy and gold, one topic per page (in the Android app it goes to the Documents folder). In the browser there is also "Print".</li>
+    <li>This is for the sermon you already wrote in PDF or Word and do not want to type again.</li>
+    <li>Sermons › Import button › choose the file. The title comes from the file name and can be changed.</li>
+    <li>The document is shown exactly as it was made — fonts, bold, headings, tables and page breaks. Nothing is converted to plain text.</li>
+    <li>It goes into your sermon list like any other: it gets a category, tags, and appears in the Ministry Library.</li>
+    <li>Below the document is the blank block panel: that is where you write what you want to add to the imported material.</li>
+    <li>In Preaching Mode, the document fills the screen with the timer on top, and you can still open the Bible alongside.</li>
+    <li>Accepted formats: PDF and Word .docx, up to 35 MB. The old .doc does not open — in Word, use "Save as" .docx or PDF.</li>
+    <li>The file is stored on the device and works offline. When you delete the sermon, the file goes with it.</li>
+  </ol>
+</section>
+
+<section id="rhema-studies-and-handouts">
+  <h2><span class="num">10</span>Rhema — studies and handouts</h2>
+  <ol class="steps">
+    <li>The Rhema tab keeps two things: the studies you write here and the handouts you already have ready as PDF.</li>
+    <li>A study written here is built in sections, in a single panel. Tap "Add section" and choose what you want: Main text, Introduction, Development, Applications, Conclusion or a Free section with the title you give it. Use as many as you like, in any order, and move or delete each one with the arrows and the × in its header.</li>
+    <li>Studies written before this change open with the same content, already converted into sections.</li>
+    <li>Rhema › Import › choose the file. Each handout comes in as an item in the list, with your own category and tags.</li>
+    <li>The handout is shown exactly as it was made — fonts, images, boxes and page breaks. Nothing is converted.</li>
+    <li>The "Class Mode" button opens the handout full screen with the Bible on the left and the material on the right: it is the screen for teaching. The split button closes the Bible when you only want to study.</li>
+    <li>The line between the two columns can be dragged: pull it sideways to give more room to the handout or to the Bible. The position is saved for next time.</li>
+    <li>The Bible alongside is the whole Bible, not a summary: it opens where you stopped reading, changes book by the name at the top of the panel, changes translation with the abbreviation button, shows your highlights and lets you highlight, favorite and copy verses right there.</li>
+    <li>The A- and A+ buttons on the bottom bar enlarge the handout page; the ones on the Bible side change only its text. Each side has its own, and both are saved.</li>
+    <li>The set-square button trims the white margins of the page: since the handout is A4 and almost a quarter of its width is margin, the text becomes about 25% larger without zooming. If a page looks cut off, tap it again to see the whole sheet.</li>
+    <li>The bottom bar folds away by itself after three idle seconds, and disappears as soon as you start scrolling the material. One tap on the document brings it back; another tap folds it. When folded, a small line stays at the bottom — tap it and the bar comes back.</li>
+    <li>Class Mode has a timer and the screen does not turn off by itself, just like Preaching Mode.</li>
+    <li>You can write your notes, link verses and create notes about the handout — the material stays intact, and what is yours stays separate.</li>
+    <li>Accepted formats: PDF and Word .docx, up to 35 MB each. Pages are drawn as you scroll, so 60-page handouts open without freezing.</li>
+  </ol>
+</section>
+
+<section id="school-of-ministry">
+  <h2><span class="num">11</span>School of Ministry</h2>
+  <ol class="steps">
+    <li>The School of Ministry tab works like Rhema, with the School handouts kept separately: what you import here does not appear in Rhema, and Rhema's does not appear here.</li>
+    <li>Tap Import and choose the handout as PDF or Word. It opens ready, with the title from inside the file.</li>
+    <li>Tap "Class Mode" to teach: the handout full screen, with the Bible alongside — the same screen as Rhema, with search inside the handout, notes and linked verses.</li>
+    <li>The School is in the menu, under Teach. <a class="no-print" href="./index.html#/escola">Open the School of Ministry →</a></li>
+  </ol>
+</section>
+
+<section id="study-center-support-material">
+  <h2><span class="num">12</span>Study Center — support material</h2>
+  <ol class="steps">
+    <li>The Study Center, above Courses, keeps support material for studying and preparing to preach: handouts, studies and ready messages.</li>
+    <li>Study Center › Import › choose the file. It accepts PDF, Word and HTML (by topics or A4 page). Or tap "New" and write the study in the app.</li>
+    <li>With the material open, the magnifier searches inside it, and "Class Mode" opens it full screen with the Bible alongside, as in the Sermon Builder and Courses.</li>
+    <li>What is in the Study Center stays there: it does not mix with Courses or the other tabs.</li>
+  </ol>
+</section>
+
+<section id="courses-class-material">
+  <h2><span class="num">13</span>Courses — class material</h2>
+  <ol class="steps">
+    <li>The Courses tab keeps the class material you already have: import it and teach from it, with the Bible alongside.</li>
+    <li>Courses › Import › choose the file. It accepts PDF, Word (.docx) and PowerPoint presentations (.pptx), up to 35 MB each.</li>
+    <li>With the material open, the magnifier on the file bar searches inside it. In a sixty-page handout it lists the passages with the page number — tap one and the handout jumps there. Accents do not get in the way.</li>
+    <li>The "Class Mode" button opens the material full screen with the Bible on the left — with a timer, a draggable divider and a screen that stays on.</li>
+    <li>About presentations: PDF and Word come out identical to the original. The .pptx is rebuilt by the app and comes close, but may slip on some design detail. If a slide looks different, save the presentation as PDF in PowerPoint — it comes out exactly the same.</li>
+    <li>The devotionals you already had are still here, with the same fields as always: nothing was lost, the tab only changed its name.</li>
+  </ol>
+</section>
+
+<section id="preaching-mode">
+  <h2><span class="num">14</span>Preaching Mode</h2>
+  <ol class="steps">
+    <li>It is for preaching with the tablet in hand: full screen, large text, few elements.</li>
+    <li>Open it from a prepared sermon (the complete path) or straight from a chapter, to project the reading.</li>
+    <li>The timer is at the top: choose 30, 40, 45 or 50 minutes, or free time. It is green within the time, amber in the last five minutes and red when time is up, showing how much has passed.</li>
+    <li>Split screen: the split button puts the Bible on the left and the message on the right. The panel follows the reference of the current point and highlights the verse. On tablets the two columns sit side by side; only on the phone does the Bible go on top and the message below, because they do not fit side by side.</li>
+    <li>A- and A+ adjust the text size of the sermon only, without changing the reader. With the Bible alongside, it has its own A- and A+, and the middle line can be dragged to give more room to either side.</li>
+    <li>The screen does not turn off by itself while Preaching Mode is open.</li>
+  </ol>
+</section>
+
+<section id="translations-and-copyright">
+  <h2><span class="num">15</span>Translations and copyright</h2>
+  <ol class="steps">
+    <li>Five English Bibles come with the app — King James Version, World English Bible, American Standard Version, Young's Literal Translation and Bible in Basic English — plus four Portuguese translations. All are in the public domain, free to use. The Bible you read is chosen separately from the app language.</li>
+    <li>NIV, NKJV, ESV, GNT and others are copyrighted and do not come with the app — but they are in the catalog, waiting for your own copy.</li>
+    <li>If you have the translation file, import it through Settings › Translations, or with the abbreviation button while reading. The text is stored only on this device: it is not uploaded anywhere and does not go to anyone who installs the app later.</li>
+    <li>If the file is named after the abbreviation (NIV.json, ESV.json…), the app recognizes by itself which translation it belongs to — just choose the file.</li>
+    <li>MyBible modules (.SQLite3 files) also come in, as they are. That is how a Bible with Strong's numbers arrives: the numbers are stored with the text. On Android, modules are in the MyBible folder of the internal storage.</li>
+    <li>Import accepts JSON files in three different formats. <a class="no-print" href="./index.html#/config">Open settings →</a></li>
+  </ol>
+</section>
+
+<section id="words-in-the-original-strong-s-numbers">
+  <h2><span class="num">16</span>Words in the original — Strong's numbers</h2>
+  <ol class="steps">
+    <li>Strong's numbers give a code to each Hebrew and Greek word (H430 for "elohim", G26 for "agapē"). With them you can see which original word lies behind the translation.</li>
+    <li>Strong's lexicon comes with the app: 8,674 Hebrew entries and 5,523 Greek, with the original term, transliteration, pronunciation and definition. It works without importing anything, but needs internet to load. Lexicons you import stay on the device and work offline.</li>
+    <li>What still has to come from outside is a Bible with Strong's numbers: the translations that come with the app do not include them.</li>
+    <li>It comes in either as a MyBible module (.SQLite3) or as JSON — if the JSON text has the &lt;S&gt;430&lt;/S&gt; tag after the word, the app recognizes it by itself. A JSON with no tags still comes in as always.</li>
+    <li>Bibles and dictionaries come in through the same button, in Settings › Translations: the file itself says what it is.</li>
+    <li>To look a word up: tap the verse and choose "In the original" on the action bar. The verse appears word by word; tap a word to see the definition.</li>
+    <li>The "In the original" action only appears when the open translation has Strong's numbers.</li>
+    <li>Imported dictionaries are listed together with the translations. <a class="no-print" href="./index.html#/config">Open settings →</a></li>
+  </ol>
+</section>
+
+<section id="guided-study-ai-as-support">
+  <h2><span class="num">17</span>Guided study — AI as support</h2>
+  <ol class="steps">
+    <li>AI is a support, like a Bible commentary or an encyclopedia you consult. It does not replace prayer, meditation on the Word, the leading of the Holy Spirit or your discernment. It researches and organizes; you are the one who interprets, decides and preaches.</li>
+    <li>The order of authority is always this: first Scripture, then your discernment and your responsibility as a preacher, then the context of your church. What AI writes is a suggestion, never revelation, settled doctrine or final pastoral guidance.</li>
+    <li>AI can be wrong. Check every statement against the biblical text before taking it to the pulpit, especially what it says about Hebrew and Greek words.</li>
+    <li>AI is instructed to stay within the Bible and sound doctrine: it does not use books outside the canon as a basis, does not speculate about the spiritual world beyond what the text says and does not go into numerology, hidden codes, mysticism or baseless theories. Where Scripture is silent, it should say so. If something strange still appears, discard it and tap "Generate again".</li>
+    <li>The available analyses are: verse exegesis, whole-chapter exegesis, historical context, related themes, cross-references, study questions and study outline.</li>
+    <li>Exegesis is the most complete: it compares the text across the translations you have installed, brings the key words in the original (with transliteration and Strong's number), the grammar, the literary structure, the historical and literary context, biblical theology and suggestions for pastoral application.</li>
+    <li>With original words, AI is instructed not to draw doctrine from the root of a word alone: meaning comes from use in context. In cross-references, it explains why each text connects to the other.</li>
+    <li>When scholars debate or there is uncertainty, it is instructed to say so, and it may disagree with a statement of yours when there is biblical ground for it.</li>
+    <li>The Bible text shown always comes from the local repository (the translation you are reading), never from the model. Every generated comment is identified as such and visually separated from the sacred text. With the app in English, AI answers in English and quotes verses only from your Bible — it never translates a verse by itself.</li>
+    <li>Analyses are saved on the device. When you ask for the same analysis again, it opens instantly, without using the API. The "Generate again" button redoes the analysis when you want a new version.</li>
+    <li>To turn it on: Settings › AI — API keys. Each has its own place: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Groq. Paste the key, tap "Test" and choose under "AI in use" which one applies now. You can keep all of them saved and switch without typing again. The API key is billed separately from a ChatGPT or Claude subscription; Gemini Flash and Groq have free plans.</li>
+    <li>The API key stays only on your device. No personal data is sent — only the selected passage goes to the provider to generate the comment.</li>
+    <li>To use it: select a verse and tap "Analysis" on the action bar. Choose the type of analysis and wait. In the side panel (tablet) or the bottom panel (phone), the "Analysis" tab also gives access.</li>
+    <li>After AI makes the analysis, the "Take this study" box at the end sends it to the Study Center as HTML — choose the format and colors — or downloads it as PDF. Quoted verses come in with the text of your Bible.</li>
+    <li>To go further, tap "Go deeper in the assistant" at the bottom of the Analysis tab: the Bible Assistant opens with the passage and the request already filled in, as a study in sections. There the study can use your materials and become a document — and it also works without AI. Check it and tap Study.</li>
+    <li>Without an AI key, the Analysis tab still shows the options. Saved analyses open normally; to generate a new one, the app asks for the key and takes you to Settings.</li>
+    <li>References suggested by the model are checked against the canon before they appear — if the model invents a reference that does not exist, it does not appear.</li>
+    <li>Add your keys in Settings › AI — API keys. <a class="no-print" href="./index.html#/config">Open settings →</a></li>
+  </ol>
+</section>
+
+<section id="bible-assistant">
+  <h2><span class="num">18</span>Bible Assistant</h2>
+  <ol class="steps">
+    <li>A study conversation with AI, in the line of the Word of Faith: you write what you want ("Analyze Romans 5:1", "What does pistis mean?", "Prepare a sermon on righteousness by faith") and it chooses the path — short explanation, word study, exegesis, doctrine, comparison or sermon outline.</li>
+    <li>Scripture comes first. AI follows the order text → context → original language → exegesis → biblical theology → Christ → New Covenant → doctrine → application, distinguishes justification, sanctification and glorification, and separates what the text says, what interpretation suggests, what doctrine concludes and what application proposes.</li>
+    <li>Along with the request, the app sends AI what is already on the device: the Bible text of the passages cited, Strong's lexicon (including those you imported), the theological dictionary, typology, cross-references and, if you have one, your doctrinal base. So it works on material you can check, not from memory.</li>
+    <li>"Check interpretation" does an exegetical review: paste an interpretation or a passage of your message and the answer comes in four parts — what is correct, what needs adjusting, why, and the reading best supported by the text.</li>
+    <li>Depth can be automatic or chosen: concise or in-depth. The passage in focus is optional; "Where I stopped" uses the chapter where you stopped reading.</li>
+    <li>Straight from the reader: tap the verse › Analysis › "Go deeper in the assistant". The assistant opens with the passage, the request and the systematic study already chosen; check it and tap Study.</li>
+    <li>To build a piece of work, choose at the start what you will do: systematic study, support sheet or summary. The support sheet is for following a class: base text, central idea, points with verses, Christ and the New Covenant, questions to reflect on and space for notes — no sermon structure, no appeal. Talk and refine; when it is good, tap "Build document": it uses the conversation text as it is, without calling AI again, so nothing good is lost.</li>
+    <li>In the document you see how it looks, edit the text from top to bottom in a single field and can ask AI for an adjustment ("make the introduction shorter"). To join several answers into one running text, tap "Write with AI". "Undo" goes back to the previous version.</li>
+    <li>To take it out: Download PDF, Share PDF (WhatsApp, email, Drive) or Word. In the APK the file goes to Documents. Quoted verses can be added at the end with the text of your Bible. The file comes out clean, with only your title and your text.</li>
+    <li>The document can also go to the Sermon Builder (message) or to Rhema (study), and "Customize in Create and Export" opens with cover, theme and table of contents.</li>
+    <li>Create as HTML, at the end of the document: choose the colors and the format — message by topics, Class — handout sheet, or A4 handout — and tap "Create and open". It goes to the Study Center (or the tab you choose) and opens in Preaching Mode and Class Mode, with the Bible alongside. "Download HTML" saves the file to send.</li>
+    <li>The typeface of the answers and the document is chosen under "Font", at the top of the assistant screen (or in Settings): the same four options as reading, kept separate from it.</li>
+    <li>You can continue the conversation: each new question carries the previous answers. Conversations are saved on the device, under "Conversations". To keep one for good, use "Save as note" — the note goes into the backup.</li>
+    <li>References in the answer only become tappable when they really exist in your translation; tapping opens the verse alongside (tablet) or below (phone). A reference that does not exist appears as plain text.</li>
+    <li>It works with or without AI. Under "How to produce", choose "With AI" (uses the AI chosen in Settings › AI — API keys) or "Without AI — device data". Without a key set up, the assistant starts without AI.</li>
+    <li>Without AI, nothing is invented: the study is built only from what is on the device — the text of your Bible, the surrounding context, cross-references, the lexicon, the theological dictionary, typology, the guides and your doctrinal base —, in the order: text, context, original, dictionary, Christ and the New Covenant, doctrine. Interpretation and application are left to you.</li>
+    <li>Material: import a book, a handout, a study or a message as PDF or Word ("Import PDF or Word", in the request). The app splits it into parts (chapters, lessons) and the material stays only on this device. Scanned books also work, as long as the PDF has text. With the material chosen, tap Study without writing anything, or ask for a part: "study part 3".</li>
+    <li>Without AI, the assistant reads the material and takes out, literally: the parts, the verses cited (with the text of your Bible), the doctrines that appear (crossed with the dictionary), the Hebrew and Greek words and the author's central sentences, in quotes. With AI, it receives the parts most related to your request and separates what the author wrote, the analysis and the application.</li>
+    <li>Two materials together: with one material chosen, the "Second material" field appears when you have more than one imported. The assistant crosses the two — first the verses both cite, with a sentence from each; then the doctrines in common; finally what each one adds. Where they differ, the biblical text decides.</li>
+    <li>The material's name does not appear in what the assistant writes. Under "Materials" you rename or delete. A PDF scanned as an image has no text to read; digital PDF and Word work.</li>
+    <li>With AI, the same rule as Guided study applies: it is commentary, never Scripture. Check it against the text before taking it to the pulpit.</li>
+    <li>Redo: below the last AI answer, "Redo" asks for the same study again, with the same material, depth and goal. The new answer replaces the previous one; if you prefer the earlier one, tap "Back to previous version".</li>
+    <li>Font and size: at the top of the assistant, "Font" chooses the typeface and "Size" (A− / A+) enlarges or reduces. Tapping the number goes back to 100%.</li>
+    <li>Greek and Hebrew lexicon: the "Lexicon" button looks words up by transliteration ("charis"), by Strong's number ("G5485") or by the word in the original. When you tap a verse, the lexicon appears right below, with the original words of that passage.</li>
+    <li>The assistant is in the menu, under Prepare. <a class="no-print" href="./index.html#/assistente">Open the assistant →</a></li>
+  </ol>
+</section>
+
+<section id="create-and-export-studying-what-you-made">
+  <h2><span class="num">19</span>Create and Export — studying what you made</h2>
+  <ol class="steps">
+    <li>Inside a document, the "Study" tab shows the text to read and study, in the reading typeface, without the page frame.</li>
+    <li>Every Bible reference in the text becomes a link — "Ps 23:1", "Romans 5:1", "John 10:11". One tap opens the verse in your Bible; "Open in reader" takes you to the chapter.</li>
+    <li>"Size" (A− / A+) at the top of the tab enlarges the text — the same size as the Bible Assistant.</li>
+    <li>Only references that exist in your translation become links; the rest stay as text. Nothing changes in the PDF or Word file.</li>
+  </ol>
+</section>
+
+<section id="doctrinal-guides-and-your-doctrinal-base">
+  <h2><span class="num">20</span>Doctrinal guides and your doctrinal base</h2>
+  <ol class="steps">
+    <li>The Doctrinal Guides walk through a theme step by step, with Bible texts and entries from the theological dictionary. Some come with the app.</li>
+    <li>You can import your own doctrinal base, a .json file with guides: Doctrinal Guides › Import. Its guides appear under "From your base", with explanation, original words and application.</li>
+    <li>The base grows little by little: each file imported after the first is added to the guides already on the device ("Add"). A guide that already exists is updated, without duplicating. To remove a single guide, open it and tap "Remove this guide"; "Remove all" erases the whole base from this device.</li>
+    <li>The base stays only on this device. It does not come with the app, does not go to anyone and does not go into the backup. Keep the file and import it again on another device.</li>
+    <li>With the base imported, exegesis is supported by it in the "Reading in the line of faith" section. The Bible Assistant also uses it: by the passages in the request and by the theme, even without a verse. Scripture stays above the base.</li>
+    <li>To pass the base to a pastor on your team, tap "Share base": the file is ready for WhatsApp, email or Drive, and they import it the same way.</li>
+    <li>"Replace" swaps it for the version in another file; "Remove" takes the base off this device. Your original file stays where it was.</li>
+    <li>The guides are also in the menu, under Prepare. <a class="no-print" href="./index.html#/guias">Open the guides →</a></li>
+  </ol>
+</section>
+
+<section id="dictionary-built-in-lexicon-and-imported-dictionaries">
+  <h2><span class="num">21</span>Dictionary — built-in lexicon and imported dictionaries</h2>
+  <ol class="steps">
+    <li>Search by transliteration ("shalom", "charis"), by Strong's number (H7965, G26) or by the word in the original (שלום, χάρις). The Greek and Hebrew lexicon comes first — the same one the Bible Assistant uses. Verses open alongside.</li>
+    <li>Then comes what your imported dictionaries say. If you have another lexicon (a MyBible .dictionary.SQLite3 module or JSON), import it in Settings.</li>
+    <li>The built-in Strong's Lexicon (8,674 Hebrew entries and 5,523 Greek) is public domain, from Open Scriptures, CC BY-SA.</li>
+    <li>The filters at the top of the screen let you see one dictionary at a time, or all at once.</li>
+    <li>Look up the dictionary anytime from the side menu. <a class="no-print" href="./index.html#/dicionario">Open dictionary →</a></li>
+  </ol>
+</section>
+
+<section id="the-same-data-on-every-device">
+  <h2><span class="num">22</span>The same data on every device</h2>
+  <ol class="steps">
+    <li>In Settings › Sync, on the first device (the one with your data), tap "Create account" with your email and a password of at least 6 characters.</li>
+    <li>On the other devices (laptop, phone), open Lighthouse of the Word, go to the same place and tap "Sign in" with the same email and password. In moments your messages, studies, courses, materials, notes, highlights, favorites, plans and files (PDF and Word) arrive.</li>
+    <li>From then on, what you change on one device appears on the others: when you open the app, a few seconds after each change, and every five minutes while the app is open. To fetch right away, tap "Sync now". Without internet, changes wait and go up when the connection returns.</li>
+    <li>If the same item is changed on two devices, the last change wins. Deleting on one device deletes on the others.</li>
+    <li>Your data is kept in a private area that only your account opens. Anyone using the app without signing in is not affected and sees nothing of yours.</li>
+    <li>Not uploaded: imported Bibles (for licensing reasons they stay only on the device where they were imported), AI keys and appearance settings. "Sign out" stops syncing and leaves on the device what is already there.</li>
+    <li>Sync does not replace backup: keep saving a copy to Drive now and then.</li>
+  </ol>
+</section>
+
+<section id="backing-up-your-data">
+  <h2><span class="num">23</span>Backing up your data</h2>
+  <ol class="steps">
+    <li>Everything you create is stored on your device. Without signing in under Settings › Sync, nothing is sent to any server.</li>
+    <li>In Settings › Backup and privacy the app shows how long ago you saved a copy off the device. While there is none, the notice stays red.</li>
+    <li>The app also asks the browser not to discard your data to free up space — that is the "Protected storage" line. In an installed app Chrome usually grants it by itself. This stops Android from erasing on its own, but does not stop you from clearing the browser data.</li>
+    <li>"Save to Google Drive" opens the device share sheet — choose Drive, email or whatever you prefer. It is the copy that truly protects you, because it leaves the device.</li>
+    <li>"Download the file" saves on the device itself: in the browser it goes to the Download folder; in the Android app it goes to the Documents folder, and the notice on screen says where it went.</li>
+    <li>The app also keeps the last six copies by itself, one every few days. They are for undoing a mistake — deleting a sermon by accident — and stay inside the app itself. Neither replaces the copy on Drive.</li>
+    <li>To restore: with the Restore button of a copy in the list, or with "Restore from a file". In both cases the current state is saved first, so there is a way back.</li>
+    <li>Under "What to include in the copy" you choose item by item: Sermons (Sermon Builder), Courses, imported Bibles, Rhema handouts (files), Bible Assistant, doctrinal base, imported dictionaries and commentaries, and settings. Sermons and Courses start unchecked; the rest, checked. Rhema, notes, highlights, plans and history always go. Restoring a file without sermons or courses does not erase those already on the other device. Each item shows what it has and how much space it takes, and the app remembers your choice for next time.</li>
+    <li>To move to a laptop: leave everything checked; on the tablet, "Download the file" (or "Save to Google Drive"); on the laptop, open Lighthouse of the Word in the browser, go to Settings › Backup and privacy and tap "Restore from a file". AI keys are not in the file: type them again on the laptop.</li>
+  </ol>
+</section>
+
+<section id="share-the-app">
+  <h2><span class="num">24</span>Share the app</h2>
+  <ol class="steps">
+    <li>Just send the app address to whoever you want. There is no sign-up and no store installation.</li>
+    <li>Each person installs it through Chrome and has their own content, separate from yours.</li>
+    <li>When a new version comes out, everyone gets the update notice — there is no need to resend anything.</li>
+    <li>Free translations can be shared without any problem. A licensed translation you imported is for you only: do not pass it on.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>
+    <strong>Lighthouse of the Word</strong> — Bible and ministry. An installable app, with no sign-up required:
+    your data stays on your device.
+  </p>
+  <p class="no-print">
+    To keep it as a PDF: use your browser's <strong>Print</strong> option and choose
+    “Save as PDF”.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

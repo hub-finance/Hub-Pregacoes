@@ -15,13 +15,14 @@ import {
   type PackGuide,
   type PackStep,
 } from '../../core/bible/doctrinalPack';
-import { CANON_BY_OSIS } from '../../core/bible/canon';
+import { CANON_BY_OSIS, bookAbbrev } from '../../core/bible/canon';
 import type { DoctrinalGuide, GuideStep } from '../../core/bible/reference-data';
+import { t as tr } from '../../core/i18n';
 
 function formatRef(key: string): { label: string; path: string } {
   const [b, c, v] = key.split('.');
   const canon = CANON_BY_OSIS.get(b);
-  const name = canon?.abbrev ?? b;
+  const name = canon ? bookAbbrev(b) : b;
   const first = v.split('-')[0];
   return { label: `${name} ${c}:${v}`, path: `/biblia/${b}/${c}?v=${first}` };
 }
@@ -74,7 +75,7 @@ function StepCard({ step, index }: { step: GuideStep; index: number }) {
       {entry.data && (
         <details className="small" style={{ marginTop: 'var(--sp-1)' }}>
           <summary style={{ cursor: 'pointer', color: 'var(--accent)' }}>
-            Ver verbete: {entry.data.termo}
+            {tr("Ver verbete:")} {entry.data.termo}
           </summary>
           <p className="muted" style={{ marginTop: 'var(--sp-2)' }}>
             {entry.data.definicao}
@@ -122,9 +123,9 @@ function DetailHeader({ title, lead, onBack }: { title: string; lead: string; on
   return (
     <>
       <div className="row" style={{ marginBottom: 'var(--sp-3)' }}>
-        <button className="btn btn-ghost btn-sm" onClick={onBack} aria-label="Voltar">
+        <button className="btn btn-ghost btn-sm" onClick={onBack} aria-label={tr("Voltar")}>
           <Icon name="chevron-left" size={18} />
-          Guias
+          {tr("Guias")}
         </button>
       </div>
       <h2 style={{ margin: 0, fontSize: '1.3rem' }}>{title}</h2>
@@ -161,13 +162,13 @@ function PackGuideDetail({ guide, onBack, onRemove }: { guide: PackGuide; onBack
       </div>
       <button className="btn btn-sm btn-ghost" style={{ marginTop: 'var(--sp-4)' }} onClick={() => setConfirm(true)}>
         <Icon name="trash" size={18} />
-        Remover este guia
+        {tr("Remover este guia")}
       </button>
       <ConfirmDialog
         open={confirm}
-        title="Remover este guia?"
-        message="Só este guia sai da sua base; os outros continuam. Dá para importar o arquivo de novo depois."
-        confirmLabel="Remover"
+        title={tr("Remover este guia?")}
+        message={tr("Só este guia sai da sua base; os outros continuam. Dá para importar o arquivo de novo depois.")}
+        confirmLabel={tr("Remover")}
         onCancel={() => setConfirm(false)}
         onConfirm={() => {
           setConfirm(false);
@@ -245,8 +246,8 @@ export default function GuidesPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Guias Doutrinários"
-        lead="Roteiros de estudo temático — cada guia percorre os conceitos-chave de um assunto, com textos bíblicos e verbetes do dicionário teológico."
+        title={tr("Guias Doutrinários")}
+        lead={tr("Roteiros de estudo temático — cada guia percorre os conceitos-chave de um assunto, com textos bíblicos e verbetes do dicionário teológico.")}
       />
 
       {/* Sem `accept`: no Android o arquivo recebido por aplicativo de conversa
@@ -263,11 +264,11 @@ export default function GuidesPage() {
         <div className="row" style={{ gap: 'var(--sp-3)', alignItems: 'flex-start' }}>
           <Icon name="lock" size={22} style={{ flex: 'none', color: 'var(--accent-strong)' }} />
           <span className="list-body" style={{ flex: 1, minWidth: 0 }}>
-            <span className="list-title">{pack.data ? pack.data.nome : 'Base doutrinária'}</span>
+            <span className="list-title">{pack.data ? pack.data.nome : tr('Base doutrinária')}</span>
             <span className="list-meta">
               {pack.data
-                ? `${pack.data.guias.length} guias, só neste aparelho. Também orientam a seção "Leitura na linha da fé" da exegese.`
-                : 'Importe o arquivo da sua base doutrinária. Ela fica só neste aparelho e orienta a exegese.'}
+                ? tr('{n} guias, só neste aparelho. Também orientam a seção "Leitura na linha da fé" da exegese.', { n: pack.data.guias.length })
+                : tr('Importe o arquivo da sua base doutrinária. Ela fica só neste aparelho e orienta a exegese.')}
             </span>
           </span>
         </div>
@@ -280,32 +281,32 @@ export default function GuidesPage() {
                 if (!pack.data) return;
                 const { blob, filename } = doctrinalPackFile(pack.data);
                 const result = await shareFile(blob, filename);
-                notify(result === 'shared' ? 'Arquivo pronto para enviar.' : `Arquivo ${filename} baixado.`);
+                notify(result === 'shared' ? tr('Arquivo pronto para enviar.') : tr('Arquivo {name} baixado.', { name: filename }));
               }}
             >
               <Icon name="share" size={18} />
-              Compartilhar base
+              {tr("Compartilhar base")}
             </button>
             <button className="btn btn-sm" onClick={() => fileInput.current?.click()}>
               <Icon name="upload" size={18} />
-              Acrescentar
+              {tr("Acrescentar")}
             </button>
             <button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(true)}>
               <Icon name="trash" size={18} />
-              Remover tudo
+              {tr("Remover tudo")}
             </button>
           </div>
         ) : (
           <button className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => fileInput.current?.click()}>
             <Icon name="upload" size={18} />
-            Importar
+            {tr("Importar")}
           </button>
         )}
       </div>
 
       {!!pack.data?.guias.length && (
         <>
-          <h2 className="section-title">Da sua base</h2>
+          <h2 className="section-title">{tr("Da sua base")}</h2>
           <div className="list" style={{ marginBottom: 'var(--sp-5)' }}>
             {pack.data.guias.map((g) => (
               <GuideListItem
@@ -316,12 +317,12 @@ export default function GuidesPage() {
               />
             ))}
           </div>
-          <h2 className="section-title">Que acompanham o aplicativo</h2>
+          <h2 className="section-title">{tr("Que acompanham o aplicativo")}</h2>
         </>
       )}
 
       {!data?.length ? (
-        <EmptyState icon="layers" title="Nenhum guia disponível." />
+        <EmptyState icon="layers" title={tr("Nenhum guia disponível.")} />
       ) : (
         <div className="list">
           {data.map((g) => (
@@ -337,14 +338,14 @@ export default function GuidesPage() {
 
       <ConfirmDialog
         open={confirmRemove}
-        title="Remover a base doutrinária inteira?"
-        message="Todos os guias importados saem deste aparelho e a exegese deixa de usá-los. Para tirar um só, abra o guia e toque em “Remover este guia”. O seu arquivo continua onde estava; dá para importar de novo."
-        confirmLabel="Remover"
+        title={tr("Remover a base doutrinária inteira?")}
+        message={tr("Todos os guias importados saem deste aparelho e a exegese deixa de usá-los. Para tirar um só, abra o guia e toque em “Remover este guia”. O seu arquivo continua onde estava; dá para importar de novo.")}
+        confirmLabel={tr("Remover")}
         onCancel={() => setConfirmRemove(false)}
         onConfirm={async () => {
           setConfirmRemove(false);
           await removeDoctrinalPack();
-          notify('Base doutrinária removida deste aparelho.');
+          notify(tr("Base doutrinária removida deste aparelho."));
           pack.reload();
         }}
       />

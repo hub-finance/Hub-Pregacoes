@@ -9,6 +9,7 @@ import {
   signUpSync,
   subscribeSync,
 } from '../../core/sync/syncAdapter';
+import { t, locale } from '../../core/i18n';
 
 /**
  * Entrar na conta para ter os mesmos dados no tablet, no notebook e no
@@ -25,21 +26,21 @@ export function SyncPanel() {
   const submit = async (mode: 'entrar' | 'criar', e?: FormEvent) => {
     e?.preventDefault();
     setError('');
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Digite o seu e-mail.');
-    if (password.length < 6) return setError('A senha precisa ter pelo menos 6 caracteres.');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError(t("Digite o seu e-mail."));
+    if (password.length < 6) return setError(t("A senha precisa ter pelo menos 6 caracteres."));
     setBusy(mode);
     try {
       if (mode === 'entrar') {
         await signInSync(email, password);
-        notify('Conta conectada. Os seus dados estão sincronizando.');
+        notify(t("Conta conectada. Os seus dados estão sincronizando."));
       } else if (await signUpSync(email, password)) {
-        notify('Conta criada. Use o mesmo e-mail e senha nos outros aparelhos.');
+        notify(t("Conta criada. Use o mesmo e-mail e senha nos outros aparelhos."));
       } else {
-        setError('Conta criada. Abra a mensagem de confirmação que chegou no seu e-mail e depois toque em “Entrar”.');
+        setError(t("Conta criada. Abra a mensagem de confirmação que chegou no seu e-mail e depois toque em “Entrar”."));
       }
       setPassword('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar.');
+      setError(err instanceof Error ? err.message : t('Não foi possível entrar.'));
     } finally {
       setBusy(null);
     }
@@ -56,7 +57,7 @@ export function SyncPanel() {
       <>
         <div className="row">
           <span style={{ flex: 1, minWidth: 0 }} className="truncate">
-            Conectado como <b>{status.email}</b>
+            {t("Conectado como")} <b>{status.email}</b>
           </span>
           <span className="badge">{label}</span>
         </div>
@@ -64,28 +65,26 @@ export function SyncPanel() {
           {status.state === 'error' && status.error
             ? status.error
             : status.lastAt
-              ? `Última sincronização: ${whenLabel(status.lastAt)}.`
-              : 'A primeira sincronização começa em instantes.'}
-          {status.pending > 0 && status.state !== 'syncing' ? ` ${status.pending} alteração(ões) esperando para subir.` : ''}
+              ? t('Última sincronização: {quando}.', { quando: whenLabel(status.lastAt) })
+              : t('A primeira sincronização começa em instantes.')}
+          {status.pending > 0 && status.state !== 'syncing' ? ` ${t('{n} alteração(ões) esperando para subir.', { n: status.pending })}` : ''}
         </p>
         <div className="row row-wrap">
           <button className="btn btn-primary" disabled={status.state === 'syncing'} onClick={() => void runSync()}>
-            Sincronizar agora
+            {t("Sincronizar agora")}
           </button>
           <button
             className="btn btn-ghost"
             onClick={async () => {
               await signOutSync();
-              notify('Você saiu da conta. O que está neste aparelho continua aqui.');
+              notify(t("Você saiu da conta. O que está neste aparelho continua aqui."));
             }}
           >
-            Sair da conta
+            {t("Sair da conta")}
           </button>
         </div>
         <p className="small dim">
-          Entre com o mesmo e-mail e senha nos outros aparelhos. Mensagens, estudos, cursos, materiais, anotações,
-          marcações, favoritos, planos e arquivos sincronizam. As Bíblias importadas e as chaves de IA ficam só em
-          cada aparelho.
+          {t("Entre com o mesmo e-mail e senha nos outros aparelhos. Mensagens, estudos, cursos, materiais, anotações, marcações, favoritos, planos e arquivos sincronizam. As Bíblias importadas e as chaves de IA ficam só em cada aparelho.")}
         </p>
       </>
     );
@@ -94,10 +93,9 @@ export function SyncPanel() {
   return (
     <form className="stack" onSubmit={(e) => void submit('entrar', e)}>
       <p className="small muted" style={{ margin: 0 }}>
-        Opcional. Entre com uma conta para ter os mesmos dados no tablet, no notebook e no celular. Os seus dados
-        ficam numa área privada, que só a sua conta abre. Sem entrar, nada sai deste aparelho.
+        {t("Opcional. Entre com uma conta para ter os mesmos dados no tablet, no notebook e no celular. Os seus dados ficam numa área privada, que só a sua conta abre. Sem entrar, nada sai deste aparelho.")}
       </p>
-      <Field label="E-mail">
+      <Field label={t("E-mail")}>
         <input
           className="input"
           type="email"
@@ -107,7 +105,7 @@ export function SyncPanel() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </Field>
-      <Field label="Senha" hint="Pelo menos 6 caracteres. Guarde-a: é a mesma em todos os aparelhos.">
+      <Field label={t("Senha")} hint={t("Pelo menos 6 caracteres. Guarde-a: é a mesma em todos os aparelhos.")}>
         <input
           className="input"
           type="password"
@@ -136,7 +134,7 @@ export function SyncPanel() {
 /** "hoje às 14:32" ou "03/12 às 09:10". */
 function whenLabel(ts: number): string {
   const d = new Date(ts);
-  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const day = d.toDateString() === new Date().toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  return `${day} às ${time}`;
+  const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  const day = d.toDateString() === new Date().toDateString() ? 'hoje' : d.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' });
+  return t('{dia} às {hora}', { dia: day, hora: time });
 }

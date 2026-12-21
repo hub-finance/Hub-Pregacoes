@@ -2,6 +2,8 @@ import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { useTranslationImport } from './useTranslationImport';
 import type { TranslationInfo } from '../../core/db/types';
+import { t as tr } from '../../core/i18n';
+import { byAppLanguage } from '../../core/bible/repository';
 
 interface Props {
   open: boolean;
@@ -28,8 +30,8 @@ export function TranslationPicker({
   onCompareLayout,
   onImported,
 }: Props) {
-  const available = translations.filter((t) => t.bundled || t.imported);
-  const licensed = translations.filter((t) => !t.bundled && !t.imported);
+  const available = byAppLanguage(translations.filter((t) => t.bundled || t.imported));
+  const licensed = byAppLanguage(translations.filter((t) => !t.bundled && !t.imported));
   const { input, pick, busy } = useTranslationImport({
     catalog: translations,
     onImported: (info) => {
@@ -43,7 +45,7 @@ export function TranslationPicker({
   const comparables = available.filter((t) => t.id !== current);
 
   return (
-    <Sheet open={open} title="Tradução" onClose={onClose}>
+    <Sheet open={open} title={tr("Tradução")} onClose={onClose}>
       {input}
 
       <div className="list">
@@ -60,9 +62,9 @@ export function TranslationPicker({
             <span className="list-body">
               <span className="list-title">{t.name}</span>
               <span className="list-meta">
-                {t.languageLabel} · {t.license}
-                {t.imported ? ' · importada' : ''}
-                {t.hasStrong ? ' · números Strong' : ''}
+                {tr(t.languageLabel ?? '')} · {tr(t.license ?? '')}
+                {t.imported ? ` · ${tr('importada')}` : ''}
+                {t.hasStrong ? ` · ${tr('números Strong')}` : ''}
               </span>
             </span>
             {current === t.id && <Icon name="check" size={18} style={{ color: 'var(--accent-strong)' }} />}
@@ -72,7 +74,7 @@ export function TranslationPicker({
 
       <div>
         <p className="section-title" style={{ marginBottom: 'var(--sp-2)' }}>
-          Comparar com{compareTranslations.length > 0 ? ` (${compareTranslations.length})` : ''}
+          {tr("Comparar com")}{compareTranslations.length > 0 ? ` (${compareTranslations.length})` : ''}
         </p>
         <div className="chip-row">
           {comparables.map((t) => (
@@ -92,14 +94,14 @@ export function TranslationPicker({
               onClick={() => onCompareLayout('stacked')}
             >
               <Icon name="list" size={14} />
-              <span>Empilhada</span>
+              <span>{tr("Empilhada")}</span>
             </button>
             <button
               className={`chip${compareLayout === 'columns' ? ' active' : ''}`}
               onClick={() => onCompareLayout('columns')}
             >
               <Icon name="columns" size={14} />
-              <span>Colunas</span>
+              <span>{tr("Colunas")}</span>
             </button>
           </div>
         )}
@@ -108,7 +110,7 @@ export function TranslationPicker({
       {licensed.length > 0 && (
         <div>
           <p className="section-title" style={{ marginBottom: 'var(--sp-2)' }}>
-            Importar do seu arquivo
+            {tr("Importar do seu arquivo")}
           </p>
           <div className="list">
             {licensed.map((t) => (
@@ -121,15 +123,14 @@ export function TranslationPicker({
                 <span className="badge">{t.abbrev}</span>
                 <span className="list-body">
                   <span className="list-title">{t.name}</span>
-                  <span className="list-meta">{t.publisher}</span>
+                  <span className="list-meta">{tr(t.publisher ?? '')}</span>
                 </span>
-                <span className="small dim">{busy === t.id ? 'importando…' : 'Importar'}</span>
+                <span className="small dim">{busy === t.id ? tr('importando…') : tr('Importar')}</span>
               </button>
             ))}
           </div>
           <p className="small dim" style={{ marginTop: 'var(--sp-2)' }}>
-            Estas traduções são das editoras e não vêm com o aplicativo. Escolha o arquivo JSON da
-            sua cópia: ele fica somente neste aparelho.
+            {tr("Estas traduções são das editoras e não vêm com o aplicativo. Escolha o arquivo JSON da sua cópia: ele fica somente neste aparelho.")}
           </p>
         </div>
       )}

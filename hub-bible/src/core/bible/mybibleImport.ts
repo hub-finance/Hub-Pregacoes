@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { SQLiteFile } from '../sqlite/reader';
 import { moduleKind, moduleName, readBible } from './mybible';
 import { storeTranslation, type ImportResult } from './repository';
@@ -29,10 +30,10 @@ export async function importMyBibleBible(
   const db = SQLiteFile.open(buffer);
   const kind = moduleKind(db);
   if (kind === 'dictionary') {
-    throw new Error('Este módulo é um dicionário, não uma Bíblia.');
+    throw new Error(t('Este módulo é um dicionário, não uma Bíblia.'));
   }
   if (kind !== 'bible') {
-    throw new Error('O arquivo não parece um módulo de Bíblia do MyBible.');
+    throw new Error(t('O arquivo não parece um módulo de Bíblia do MyBible.'));
   }
 
   const module = readBible(db);
@@ -70,7 +71,11 @@ function infoFromModule(
     // a sigla vira etiqueta na tela: letras, algarismos e o "+" do nome do arquivo
     abbrev: (base.replace(/[^\p{L}\p{N}+]/gu, '').slice(0, 8) || 'MB').toUpperCase(),
     language: moduleInfo.language?.startsWith('pt') === false ? moduleInfo.language : 'pt-BR',
-    languageLabel: moduleInfo.language && !moduleInfo.language.startsWith('pt') ? moduleInfo.language : 'Português',
+    languageLabel: !moduleInfo.language || moduleInfo.language.startsWith('pt')
+      ? 'Português'
+      : moduleInfo.language.startsWith('en')
+        ? 'Inglês'
+        : moduleInfo.language,
     license: 'Cópia sua, neste aparelho',
     publisher: moduleInfo.origin || moduleInfo.copyright || undefined,
     bundled: false,

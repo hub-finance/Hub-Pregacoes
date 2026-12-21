@@ -17,6 +17,7 @@ import {
   searchRendered,
   type DocumentHit,
 } from '../../core/data/documentSearch';
+import { t } from '../../core/i18n';
 
 /**
  * Exibe o arquivo importado com a formatação que ele já tem.
@@ -172,7 +173,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
       setHtmlOpen(false);
       navigate(path);
     } catch (err) {
-      setHtmlError(err instanceof Error ? err.message : 'Não foi possível transformar o arquivo.');
+      setHtmlError(err instanceof Error ? err.message : t("Não foi possível transformar o arquivo."));
     } finally {
       setHtmlBusy(false);
     }
@@ -189,7 +190,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
       const safe = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Mensagem';
       setPdfNote(await deliverFile(blob, `${safe}.pdf`));
     } catch (err) {
-      setPdfNote((err as Error).message || 'Não foi possível gerar o PDF.');
+      setPdfNote((err as Error).message || t("Não foi possível gerar o PDF."));
     } finally {
       setPdfBusy(false);
     }
@@ -281,7 +282,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
     if (!host) return;
 
     host.innerHTML = '';
-    setStatus('loading');
+    setStatus("loading");
     setPages(0);
     const cleanups: Array<() => void> = [];
 
@@ -345,7 +346,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
               };
               speak(text).then(
                 () => done(),
-                () => done('Este aparelho não tem voz para ler em voz alta.'),
+                () => done(t("Este aparelho não tem voz para ler em voz alta.")),
               );
             } else if (data.type === 'hub-speak-all') {
               const text = typeof (data as { text?: unknown }).text === 'string' ? (data as { text: string }).text.slice(0, 200000) : '';
@@ -359,7 +360,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
                 () => {
                   if (seq !== speakSeq.current) return;
                   setReadingAll(false);
-                  setPdfNote('Este aparelho não tem voz para ler em voz alta.');
+                  setPdfNote(t("Este aparelho não tem voz para ler em voz alta."));
                 },
               );
             } else if (data.type === 'hub-speak-stop') {
@@ -523,9 +524,9 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
              forma de saber se ele fez alguma coisa. */
           if (!host.querySelector('.pptx-preview-slide-wrapper')) {
             throw new Error(
-              'O aplicativo não conseguiu redesenhar esta apresentação. ' +
-                'No PowerPoint, abra o arquivo e use "Salvar como" escolhendo PDF: ' +
-                'o PDF é exibido aqui exatamente como no original.',
+              t("O aplicativo não conseguiu redesenhar esta apresentação. ") +
+                t("No PowerPoint, abra o arquivo e use \"Salvar como\" escolhendo PDF: ") +
+                t("o PDF é exibido aqui exatamente como no original."),
             );
           }
         } else {
@@ -541,15 +542,15 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             experimental: true,
           });
         }
-        if (!cancelled) setStatus('ready');
+        if (!cancelled) setStatus("ready");
       } catch (err) {
         if (cancelled) return;
         /* Limpar o que ficou pela metade: escondido, o quadro vazio continua
            ocupando a altura que reservou, e o aviso apareceria empurrado para
            longe do arquivo a que se refere. */
         host.innerHTML = '';
-        setMessage((err as Error).message || 'Não foi possível abrir o arquivo.');
-        setStatus('error');
+        setMessage((err as Error).message || t("Não foi possível abrir o arquivo."));
+        setStatus("error");
       }
     })();
 
@@ -570,7 +571,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           {attachment.name}
         </span>
         <span className="small dim mono-num">
-          {pages ? `${pages} pág · ` : ''}
+          {pages ? `${pages} ${t('pág')} · ` : ''}
           {formatBytes(attachment.size)}
         </span>
         {/* mensagem em HTML: tem A−/A+ e menu próprios; aqui ficam imprimir e PDF */}
@@ -578,27 +579,27 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           <button
             className="btn btn-sm"
             onClick={() => frameRef.current?.contentWindow?.postMessage('hub-imprimir', '*')}
-            aria-label="Imprimir a mensagem"
+            aria-label={t("Imprimir a mensagem")}
           >
             <Icon name="print" size={16} />
-            <span>Imprimir</span>
+            <span>{t("Imprimir")}</span>
           </button>
         )}
         {isHtml && canSpeak() && (
           <button
             className={`btn btn-sm${readingAll ? ' btn-primary' : ''}`}
             onClick={toggleReadAll}
-            aria-label={readingAll ? 'Parar a leitura' : 'Ouvir a mensagem inteira em voz alta'}
+            aria-label={readingAll ? t("Parar a leitura") : t("Ouvir a mensagem inteira em voz alta")}
             aria-pressed={readingAll}
           >
             <Icon name={readingAll ? 'stop' : 'volume'} size={16} />
-            <span>{readingAll ? 'Parar' : 'Ouvir'}</span>
+            <span>{readingAll ? t('Parar') : t('Ouvir')}</span>
           </button>
         )}
         {isHtml && (
-          <button className="btn btn-sm" onClick={htmlToPdf} disabled={pdfBusy} aria-label="Gerar PDF da mensagem">
+          <button className="btn btn-sm" onClick={htmlToPdf} disabled={pdfBusy} aria-label={t("Gerar PDF da mensagem")}>
             <Icon name="download" size={16} />
-            <span>{pdfBusy ? 'Gerando…' : 'PDF'}</span>
+            <span>{pdfBusy ? t("Gerando…") : 'PDF'}</span>
           </button>
         )}
         {/* A busca vem antes do zoom: numa apostila de sessenta páginas, achar
@@ -610,7 +611,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             setSearchOpen((open) => !open);
             if (searchOpen) setQuery('');
           }}
-          aria-label="Procurar neste material"
+          aria-label={t("Procurar neste material")}
           aria-pressed={searchOpen}
         >
           <Icon name="search" size={18} />
@@ -618,42 +619,41 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
         <button
           className="icon-btn"
           onClick={() => setOwnZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
-          aria-label="Diminuir"
+          aria-label={t("Diminuir")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>A-</span>
         </button>
         <button
           className="icon-btn"
           onClick={() => setOwnZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2))))}
-          aria-label="Aumentar"
+          aria-label={t("Aumentar")}
         >
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>A+</span>
         </button>
         </>)}
         {canHtml && (
-          <button className="btn btn-sm" onClick={() => setHtmlOpen(true)} aria-label="Transformar em HTML">
+          <button className="btn btn-sm" onClick={() => setHtmlOpen(true)} aria-label={t("Transformar em HTML")}>
             <Icon name="layers" size={16} />
-            <span>HTML</span>
+            <span>{t("HTML")}</span>
           </button>
         )}
         <button
           className="icon-btn"
           onClick={() => downloadBlob(attachment.blob, attachment.name)}
-          aria-label="Baixar arquivo original"
+          aria-label={t("Baixar arquivo original")}
         >
           <Icon name="download" size={18} />
         </button>
       </div>
       )}
 
-      <Sheet open={htmlOpen} title="Transformar em HTML" onClose={() => !htmlBusy && setHtmlOpen(false)}>
+      <Sheet open={htmlOpen} title={t("Transformar em HTML")} onClose={() => !htmlBusy && setHtmlOpen(false)}>
         <div className="stack">
           <p className="small dim" style={{ margin: 0 }}>
-            O texto do arquivo vira uma mensagem em HTML, que abre no Modo Pregação e no Modo Aula com a Bíblia ao lado.
-            Os títulos viram tópicos. O original continua aqui; o HTML entra como um item novo nesta mesma aba.
+            {t("O texto do arquivo vira uma mensagem em HTML, que abre no Modo Pregação e no Modo Aula com a Bíblia ao lado. Os títulos viram tópicos. O original continua aqui; o HTML entra como um item novo nesta mesma aba.")}
           </p>
-          <div className="row row-wrap" role="radiogroup" aria-label="Cores" style={{ gap: 'var(--sp-2)' }}>
-            {([['azul', 'Azul e dourado'], ['vermelho', 'Vermelho e preto'], ['vinho', 'Vinho e creme'], ['escuro', 'Preto e dourado (escuro)']] as const).map(([value, label]) => (
+          <div className="row row-wrap" role="radiogroup" aria-label={t("Cores")} style={{ gap: 'var(--sp-2)' }}>
+            {([['azul', t("Azul e dourado")], ['vermelho', t("Vermelho e preto")], ['vinho', t("Vinho e creme")], ['escuro', t("Preto e dourado (escuro)")]] as const).map(([value, label]) => (
               <button
                 key={value}
                 className={`chip${htmlPalette === value ? ' active' : ''}`}
@@ -666,16 +666,16 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             ))}
           </div>
           <button className="btn btn-primary" disabled={htmlBusy} onClick={() => makeHtml('topicos')}>
-            {htmlBusy ? 'Transformando…' : 'Mensagem por tópicos (como no Gerador)'}
+            {htmlBusy ? t("Transformando…") : t("Mensagem por tópicos (como no Gerador)")}
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('aula')}>
-            Aula — folha de apostila (com tópicos e cronômetro)
+            {t("Aula — folha de apostila (com tópicos e cronômetro)")}
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('a4')}>
-            Apostila em página A4
+            {t("Apostila em página A4")}
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('painel')}>
-            Estudo no estilo do app (azul-marinho e dourado)
+            {t("Estudo no estilo do app (azul-marinho e dourado)")}
           </button>
           {htmlError && <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>{htmlError}</p>}
         </div>
@@ -691,11 +691,11 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Procurar neste material"
-              aria-label="Procurar neste material"
+              placeholder={t("Procurar neste material")}
+              aria-label={t("Procurar neste material")}
             />
             {query && (
-              <button className="icon-btn" onClick={() => setQuery('')} aria-label="Limpar">
+              <button className="icon-btn" onClick={() => setQuery('')} aria-label={t("Limpar")}>
                 <Icon name="close" size={16} />
               </button>
             )}
@@ -704,10 +704,10 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           {query.trim().length >= 2 && (
             <p className="small dim" style={{ margin: 'var(--sp-2) 0 0' }}>
               {searching
-                ? `Procurando… ${hits.length} até agora`
+                ? t('Procurando… {n} até agora', { n: hits.length })
                 : hits.length
                   ? `${hits.length} ${hits.length === 1 ? 'trecho encontrado' : 'trechos encontrados'}`
-                  : 'Nada encontrado neste material.'}
+                  : t("Nada encontrado neste material.")}
             </p>
           )}
 
@@ -716,7 +716,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
               {hits.map((hit, i) => (
                 <li key={i}>
                   <button onClick={() => goTo(hit)}>
-                    {hit.page && <span className="doc-hit-page">pág. {hit.page}</span>}
+                    {hit.page && <span className="doc-hit-page">{t("pág.")} {hit.page}</span>}
                     <span className="doc-hit-text">
                       {hit.snippet.slice(0, hit.at)}
                       <mark>{hit.snippet.slice(hit.at, hit.at + hit.length)}</mark>
@@ -732,21 +732,21 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
 
       {status === 'loading' && (
         <p className="small dim center" style={{ padding: 'var(--sp-5)' }}>
-          Abrindo o documento…
+          {t("Abrindo o documento…")}
         </p>
       )}
       {status === 'error' && (
         <div className="notice" style={{ margin: 'var(--sp-4)', borderColor: 'var(--danger)' }}>
           <Icon name="warning" size={20} style={{ flex: 'none', color: 'var(--danger)' }} />
           <div>
-            <strong>Não foi possível exibir este arquivo.</strong>
+            <strong>{t("Não foi possível exibir este arquivo.")}</strong>
             <p className="small" style={{ marginTop: 4 }}>{message}</p>
             <button
               className="btn btn-sm"
               style={{ marginTop: 'var(--sp-3)' }}
               onClick={() => downloadBlob(attachment.blob, attachment.name)}
             >
-              Baixar o original
+              {t("Baixar o original")}
             </button>
           </div>
         </div>

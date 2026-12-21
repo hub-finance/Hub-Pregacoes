@@ -1,5 +1,6 @@
 import { useCallback, useRef, type ReactNode } from 'react';
 import { useSettings } from '../../core/settings/SettingsContext';
+import { t } from '../../core/i18n';
 
 interface Props {
   /** Tela dividida ligada. Desligada, só o conteúdo principal ocupa a área. */
@@ -55,7 +56,7 @@ export function SplitLayout({ divided, left, children }: Props) {
         <div
           className="split-handle"
           role="separator"
-          aria-label="Ajustar a divisão da tela"
+          aria-label={t("Ajustar a divisão da tela")}
           aria-orientation="vertical"
           tabIndex={0}
           onPointerDown={(e) => {

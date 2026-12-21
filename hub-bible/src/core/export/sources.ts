@@ -13,6 +13,7 @@ import type {
   SermonBlock,
   Study,
 } from '../db/types';
+import { locale } from '../i18n';
 
 /**
  * O conteúdo de origem, trazido para os blocos do documento de exportação.
@@ -190,7 +191,7 @@ export async function listSources(): Promise<SourceOption[]> {
     db.libraryDocs.toArray(),
     db.plans.toArray(),
   ]);
-  const date = (iso?: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR') : '');
+  const date = (iso?: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale()) : '');
   const options: SourceOption[] = [
     ...sermons.map((s) => ({
       kind: 'sermon' as const,
@@ -247,7 +248,7 @@ export interface LoadedSource {
 }
 
 const dateLabelOf = (iso?: string) =>
-  iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
 /** Carrega a origem escolhida e a converte em blocos. */
 export async function loadSource(kind: ExportSourceKind, id?: string): Promise<LoadedSource> {

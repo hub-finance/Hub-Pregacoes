@@ -8,12 +8,14 @@ import {
   installTranslation,
   installedBookCount,
   loadCatalog,
+  byAppLanguage,
   removeImportedTranslation,
 } from '../../core/bible/repository';
 import { listDictionaries, removeDictionary } from '../../core/data/dictionaries';
 import { listCommentaries, removeCommentary } from '../../core/data/commentaries';
 import { clearScriptureCache } from '../../core/db/db';
 import type { TranslationInfo } from '../../core/db/types';
+import { t as tr, locale } from '../../core/i18n';
 
 /**
  * Gerenciamento de traduções.
@@ -57,12 +59,12 @@ export function TranslationManager() {
   });
 
   const download = async (info: TranslationInfo) => {
-    setProgress({ id: info.id, done: 0, total: 66, label: 'Baixando o texto' });
+    setProgress({ id: info.id, done: 0, total: 66, label: tr('Baixando o texto') });
     try {
       await installTranslation(info.id, (p) =>
-        setProgress({ id: info.id, done: p.done, total: p.total, label: 'Baixando o texto' }),
+        setProgress({ id: info.id, done: p.done, total: p.total, label: tr('Baixando o texto') }),
       );
-      notify(`${info.shortName} disponível offline.`);
+      notify(tr('{nome} disponível offline.', { nome: info.shortName }));
       if (catalog.data) await refreshInstalled(catalog.data);
     } catch (err) {
       notify((err as Error).message, 'error');
@@ -71,8 +73,8 @@ export function TranslationManager() {
     }
   };
 
-  const available = (catalog.data ?? []).filter((t) => t.bundled || t.imported);
-  const licensed = (catalog.data ?? []).filter((t) => !t.bundled && !t.imported);
+  const available = byAppLanguage((catalog.data ?? []).filter((t) => t.bundled || t.imported));
+  const licensed = byAppLanguage((catalog.data ?? []).filter((t) => !t.bundled && !t.imported));
 
   return (
     <div className="stack">
@@ -89,9 +91,9 @@ export function TranslationManager() {
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="list-title truncate">{t.name}</span>
                   <span className="list-meta">
-                    {t.languageLabel} · {t.license}
-                    {t.imported ? ' · importada por você' : ''}
-                    {t.hasStrong ? ' · com números Strong' : ''}
+                    {tr(t.languageLabel ?? '')} · {tr(t.license ?? '')}
+                    {t.imported ? ` · ${tr('importada por você')}` : ''}
+                    {t.hasStrong ? ` · ${tr('com números Strong')}` : ''}
                   </span>
                 </span>
                 <span className="small dim mono-num">{installed}/66</span>
@@ -105,7 +107,7 @@ export function TranslationManager() {
                 {/* traduções importadas já chegam inteiras: não há de onde baixar */}
                 {installed < 66 && !t.imported && (
                   <button className="btn btn-sm" disabled={busyDownload} onClick={() => download(t)}>
-                    Baixar para uso offline
+                    {tr("Baixar para uso offline")}
                   </button>
                 )}
                 {installed > 0 && !t.imported && (
@@ -113,28 +115,28 @@ export function TranslationManager() {
                     className="btn btn-sm btn-ghost"
                     onClick={async () => {
                       await clearScriptureCache(t.id);
-                      notify('Texto local removido.');
+                      notify(tr("Texto local removido."));
                       if (catalog.data) await refreshInstalled(catalog.data);
                     }}
                   >
-                    Limpar do dispositivo
+                    {tr("Limpar do dispositivo")}
                   </button>
                 )}
                 {t.imported && (
                   <>
                     <button className="btn btn-sm btn-ghost" disabled={!!busy} onClick={() => pick(t)}>
-                      Substituir arquivo
+                      {tr("Substituir arquivo")}
                     </button>
                     <button
                       className="btn btn-sm btn-danger"
                       onClick={async () => {
                         await removeImportedTranslation(t.id);
-                        notify('Tradução removida.');
+                        notify(tr("Tradução removida."));
                         catalog.reload();
                         setInstalledMap({});
                       }}
                     >
-                      Remover tradução
+                      {tr("Remover tradução")}
                     </button>
                   </>
                 )}
@@ -147,21 +149,17 @@ export function TranslationManager() {
       <div className="notice notice-accent">
         <Icon name="lock" size={20} style={{ flex: 'none' }} />
         <span>
-          As traduções abaixo pertencem às suas editoras e <strong>não acompanham</strong> o
-          aplicativo. Se você tem uma cópia que pode usar, importe o arquivo aqui: ele é gravado{' '}
-          <strong>somente neste aparelho</strong> — não vai para a internet nem para quem instalar o
-          app depois.
+          {tr("As traduções abaixo pertencem às suas editoras e")} <strong>{tr("não acompanham")}</strong> {tr("o aplicativo. Se você tem uma cópia que pode usar, importe o arquivo aqui: ele é gravado")}{' '}
+          <strong>{tr("somente neste aparelho")}</strong> {tr("— não vai para a internet nem para quem instalar o app depois.")}
         </span>
       </div>
 
       <button className="btn btn-block" disabled={!!busy} onClick={() => pick(null)}>
         <Icon name="download" size={18} />
-        {busy === '?' ? 'Importando…' : 'Importar um arquivo de tradução'}
+        {busy === '?' ? tr('Importando…') : tr('Importar um arquivo de tradução')}
       </button>
       <p className="small dim" style={{ marginTop: 'calc(var(--sp-2) * -1)' }}>
-        Aceita <strong>JSON</strong> e <strong>módulos do MyBible</strong> (<code>.SQLite3</code>) —
-        Bíblias, dicionários e comentários bíblicos. Pelo nome do arquivo o app reconhece a
-        tradução (ARA.json, NVI.json…); nome desconhecido entra como tradução sua.
+        {tr("Aceita")} <strong>{tr("JSON")}</strong> e <strong>{tr("módulos do MyBible")}</strong> (<code>{tr(".SQLite3")}</code>{tr(") — Bíblias, dicionários e comentários bíblicos. Pelo nome do arquivo o app reconhece a tradução (ARA.json, NVI.json…); nome desconhecido entra como tradução sua.")}
       </p>
 
       {licensed.length > 0 && (
@@ -172,12 +170,12 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{t.name}</span>
                 <span className="list-meta">
-                  {t.publisher}
+                  {tr(t.publisher ?? '')}
                   {t.year ? ` · ${t.year}` : ''}
                 </span>
               </span>
               <button className="btn btn-sm" disabled={!!busy} onClick={() => pick(t)}>
-                {busy === t.id ? '…' : 'Importar'}
+                {busy === t.id ? '…' : tr('Importar')}
               </button>
             </div>
           ))}
@@ -187,9 +185,9 @@ export function TranslationManager() {
       {!!dictionaries.data?.length && (
         <div className="card stack" style={{ gap: 'var(--sp-3)' }}>
           <span>
-            <span className="list-title">Dicionários importados</span>
+            <span className="list-title">{tr("Dicionários importados")}</span>
             <span className="list-meta">
-              Usados na consulta &ldquo;No original&rdquo;, ao selecionar um versículo.
+              {tr("Usados na consulta “No original”, ao selecionar um versículo.")}
             </span>
           </span>
           {dictionaries.data.map((d) => (
@@ -197,19 +195,19 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{d.name}</span>
                 <span className="list-meta">
-                  {d.entries.toLocaleString('pt-BR')} verbetes
-                  {d.isStrong ? ' · ligado aos números Strong' : ''}
+                  {d.entries.toLocaleString(locale())} {tr("verbetes")}
+                  {d.isStrong ? ` · ${tr('ligado aos números Strong')}` : ''}
                 </span>
               </span>
               <button
                 className="btn btn-sm btn-danger"
                 onClick={async () => {
                   await removeDictionary(d.id);
-                  notify('Dicionário removido.');
+                  notify(tr("Dicionário removido."));
                   dictionaries.reload();
                 }}
               >
-                Remover
+                {tr("Remover")}
               </button>
             </div>
           ))}
@@ -219,9 +217,9 @@ export function TranslationManager() {
       {!!commentaryList.data?.length && (
         <div className="card stack" style={{ gap: 'var(--sp-3)' }}>
           <span>
-            <span className="list-title">Comentários bíblicos importados</span>
+            <span className="list-title">{tr("Comentários bíblicos importados")}</span>
             <span className="list-meta">
-              Aparecem ao selecionar um versículo — ação &ldquo;Comentários&rdquo;.
+              {tr("Aparecem ao selecionar um versículo — ação “Comentários”.")}
             </span>
           </span>
           {commentaryList.data.map((c) => (
@@ -229,19 +227,19 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{c.name}</span>
                 <span className="list-meta">
-                  {c.entries.toLocaleString('pt-BR')} notas
-                  {c.isFootnotes ? ' · notas de rodapé' : ''}
+                  {c.entries.toLocaleString(locale())} {tr("notas")}
+                  {c.isFootnotes ? ` · ${tr('notas de rodapé')}` : ''}
                 </span>
               </span>
               <button
                 className="btn btn-sm btn-danger"
                 onClick={async () => {
                   await removeCommentary(c.id);
-                  notify('Comentário removido.');
+                  notify(tr("Comentário removido."));
                   commentaryList.reload();
                 }}
               >
-                Remover
+                {tr("Remover")}
               </button>
             </div>
           ))}
@@ -249,17 +247,13 @@ export function TranslationManager() {
       )}
 
       <details className="card">
-        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Formatos aceitos na importação</summary>
+        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{tr("Formatos aceitos na importação")}</summary>
         <div className="stack small muted" style={{ marginTop: 'var(--sp-3)' }}>
           <p>
-            <strong>Módulo do MyBible</strong> (<code>.SQLite3</code>): escolha o arquivo do módulo
-            como ele está. No Android os módulos ficam na pasta <code>MyBible</code> da memória
-            interna. Se a Bíblia tiver números Strong ou títulos de seção, eles vêm junto. Este
-            mesmo botão aceita <strong>dicionários</strong> (<code>.dictionary.SQLite3</code>) e{' '}
-            <strong>comentários bíblicos</strong> (<code>.commentaries.SQLite3</code>) —
-            o próprio arquivo diz o que é.
+            <strong>{tr("Módulo do MyBible")}</strong> (<code>{tr(".SQLite3")}</code>{tr("): escolha o arquivo do módulo como ele está. No Android os módulos ficam na pasta")} <code>{tr("MyBible")}</code> {tr("da memória interna. Se a Bíblia tiver números Strong ou títulos de seção, eles vêm junto. Este mesmo botão aceita")} <strong>{tr("dicionários")}</strong> (<code>{tr(".dictionary.SQLite3")}</code>) e{' '}
+            <strong>{tr("comentários bíblicos")}</strong> (<code>{tr(".commentaries.SQLite3")}</code>{tr(") — o próprio arquivo diz o que é.")}
           </p>
-          <p>Ou <strong>JSON</strong>, em um destes formatos:</p>
+          <p>{tr("Ou")} <strong>{tr("JSON")}</strong>{tr(", em um destes formatos:")}</p>
           <pre
             style={{
               overflowX: 'auto',
@@ -277,12 +271,11 @@ export function TranslationManager() {
 // 3) Tabela de versículos
 { "resultset": { "row": [ { "field": [1001001, 1, 1, 1, "texto"] } ] } }`}</pre>
           <p>
-            O formato 2 é o que sai das coletâneas abertas em JSON — é só escolher o arquivo, sem
-            converter nada.
+            {tr("O formato 2 é o que sai das coletâneas abertas em JSON — é só escolher o arquivo, sem converter nada.")}
           </p>
           <p>
-            <strong>Dicionário em JSON</strong> — reconhecido automaticamente pela chave{' '}
-            <code>verbetes</code>:
+            <strong>{tr("Dicionário em JSON")}</strong> {tr("— reconhecido automaticamente pela chave")}{' '}
+            <code>{tr("verbetes")}</code>:
           </p>
           <pre
             style={{

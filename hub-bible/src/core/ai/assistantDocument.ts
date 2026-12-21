@@ -21,6 +21,7 @@ import { renderBlob } from '../export/generate';
 import { getMeta, getVerses } from '../bible/repository';
 import { formatReference, parseReference } from '../bible/reference';
 import type { AssistantMessage } from './assistant';
+import { locale, t } from '../i18n';
 
 /* ───────────────────────────── objetivos ───────────────────────────── */
 
@@ -275,7 +276,7 @@ export async function exportDocument(
     toc: false,
     subtitle: GOAL_LABEL[doc.goal],
     author: preferred?.author || author,
-    dateLabel: new Date().toLocaleDateString('pt-BR'),
+    dateLabel: new Date().toLocaleDateString(locale()),
   });
   const render = buildRenderDoc({
     title: doc.title,
@@ -289,9 +290,9 @@ export async function exportDocument(
   } catch (err) {
     const message = (err as Error)?.message ?? String(err);
     if (/fetch|network|Fonte/i.test(message)) {
-      throw new Error('Não foi possível carregar as fontes do PDF. Abra o app com internet uma vez para que ele as guarde.');
+      throw new Error(t('Não foi possível carregar as fontes do PDF. Abra o app com internet uma vez para que ele as guarde.'));
     }
-    throw new Error(`Não foi possível gerar o arquivo: ${message}`);
+    throw new Error(t('Não foi possível gerar o arquivo: {erro}', { erro: message }));
   }
 }
 

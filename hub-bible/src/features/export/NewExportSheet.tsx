@@ -9,6 +9,7 @@ import { createExportDoc } from '../../core/data/exportDocs';
 import type { ExportCategory } from '../../core/db/types';
 import { listSources, SOURCE_LABEL, type SourceOption } from '../../core/export/sources';
 import { categoryById, EXPORT_CATEGORIES, modelById } from '../../core/export/templates';
+import { t } from '../../core/i18n';
 
 /** Escolha que chega pronta de outra tela ("Finalizar e exportar" no Gerador…). */
 export interface ExportPreset {
@@ -81,7 +82,7 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
   const create = async () => {
     setBusy(true);
     try {
-      if (multi && picked.length < 2) throw new Error('Marque pelo menos dois conteúdos para juntar.');
+      if (multi && picked.length < 2) throw new Error(t("Marque pelo menos dois conteúdos para juntar."));
       const doc = await createExportDoc(
         multi
           ? {
@@ -114,16 +115,16 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
   return (
     <Sheet
       open={open}
-      title="Novo documento"
+      title={t("Novo documento")}
       onClose={onClose}
       size="lg"
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose} style={{ flex: 1 }}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button className="btn btn-primary" onClick={create} disabled={busy} style={{ flex: 1 }}>
-            {busy ? 'Preparando…' : multi ? `Juntar ${picked.length} e revisar` : 'Revisar documento'}
+            {busy ? t("Preparando…") : multi ? t('Juntar {n} e revisar', { n: picked.length }) : t("Revisar documento")}
           </button>
         </>
       }
@@ -131,9 +132,9 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
       <div className="stack">
         <div className="field">
           <span className="small" style={{ fontWeight: 600, color: 'var(--text-2)' }}>
-            Categoria
+            {t("Categoria")}
           </span>
-          <div className="chip-row" role="radiogroup" aria-label="Categoria do documento">
+          <div className="chip-row" role="radiogroup" aria-label={t("Categoria do documento")}>
             {EXPORT_CATEGORIES.map((c) => (
               <button
                 key={c.id}
@@ -145,31 +146,31 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
                   setModel(c.models[0].id);
                 }}
               >
-                {c.label}
+                {t(c.label)}
               </button>
             ))}
           </div>
-          <span className="small dim">{cat.description}</span>
+          <span className="small dim">{t(cat.description)}</span>
         </div>
 
         <SelectInput
-          label="Modelo"
+          label={t("Modelo")}
           value={model}
           onChange={setModel}
           options={cat.models.map((m) => ({ value: m.id, label: m.label }))}
-          hint={cat.models.find((m) => m.id === model)?.hint}
+          hint={t(cat.models.find((m) => m.id === model)?.hint ?? '')}
         />
 
         <TextInput
-          label="Título do documento"
+          label={t("Título do documento")}
           value={title}
           onChange={setTitle}
-          placeholder={chosen?.title || 'Se ficar em branco, vale o título do conteúdo'}
+          placeholder={chosen?.title || t("Se ficar em branco, vale o título do conteúdo")}
         />
 
         <div className="field">
           <span className="small" style={{ fontWeight: 600, color: 'var(--text-2)' }}>
-            Conteúdo de origem
+            {t("Conteúdo de origem")}
           </span>
           <button
             type="button"
@@ -180,9 +181,9 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
             style={{ width: '100%', textAlign: 'left' }}
           >
             <span>
-              <span style={{ display: 'block', fontWeight: 550, fontSize: '0.92rem' }}>Juntar vários num só documento</span>
+              <span style={{ display: 'block', fontWeight: 550, fontSize: '0.92rem' }}>{t("Juntar vários num só documento")}</span>
               <span className="small dim">
-                Série de mensagens, plano devocional, apostila com vários módulos. Cada um entra na ordem em que for marcado.
+                {t("Série de mensagens, plano devocional, apostila com vários módulos. Cada um entra na ordem em que for marcado.")}
               </span>
             </span>
             <span className={`switch-track${multi ? ' on' : ''}`} aria-hidden="true">
@@ -191,15 +192,15 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
           </button>
           {multi && (
             <span className="small" role="status" style={{ color: modelDef.compile?.parts && picked.length !== modelDef.compile.parts ? 'var(--danger)' : 'var(--text-2)' }}>
-              {picked.length} escolhido(s)
-              {modelDef.compile?.parts ? ` de ${modelDef.compile.parts} para este plano` : ''}
+              {picked.length} {t("escolhido(s)")}
+              {modelDef.compile?.parts ? t(' de {n} para este plano', { n: modelDef.compile.parts }) : ''}
             </span>
           )}
           <div className="search-field">
             <Icon name="search" size={18} className="dim" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar pelo título" aria-label="Buscar conteúdo" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar pelo título")} aria-label={t("Buscar conteúdo")} />
           </div>
-          <div className="xp-source-list" role="radiogroup" aria-label="Conteúdo de origem">
+          <div className="xp-source-list" role="radiogroup" aria-label={t("Conteúdo de origem")}>
             {!multi && <button
               role="radio"
               aria-checked={selected === 'blank'}
@@ -208,13 +209,13 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
             >
               <Icon name="plus" size={18} className="dim" />
               <span style={{ flex: 1 }}>
-                <strong>Documento em branco</strong>
+                <strong>{t("Documento em branco")}</strong>
                 <span className="small dim" style={{ display: 'block' }}>
-                  Para escrever ou colar um conteúdo novo na revisão.
+                  {t("Para escrever ou colar um conteúdo novo na revisão.")}
                 </span>
               </span>
             </button>}
-            {sources === null && <span className="small dim">Carregando o que você já escreveu…</span>}
+            {sources === null && <span className="small dim">{t("Carregando o que você já escreveu…")}</span>}
             {ordered.map((s) => {
               const key = `${s.kind}:${s.id}`;
               const order = picked.indexOf(key);
@@ -238,13 +239,13 @@ export function NewExportSheet({ open, onClose, preset }: { open: boolean; onClo
                     <span className="small dim" style={{ display: 'block' }}>
                       {SOURCE_LABEL[s.kind]}
                       {s.subtitle ? ` · ${s.subtitle}` : ''}
-                      {s.fileOnly ? ' · arquivo importado (o texto está no PDF/Word original)' : ''}
+                      {s.fileOnly ? t(" · arquivo importado (o texto está no PDF/Word original)") : ''}
                     </span>
                   </span>
                 </button>
               );
             })}
-            {sources !== null && !ordered.length && query && <span className="small dim">Nada encontrado com esse título.</span>}
+            {sources !== null && !ordered.length && query && <span className="small dim">{t("Nada encontrado com esse título.")}</span>}
           </div>
         </div>
       </div>

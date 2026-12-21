@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { bookName } from '../../core/bible/canon';
 import type { ChapterBundle } from '../../core/bible/chapterBundle';
 import { highlightVars } from '../../core/categories';
+import { t } from '../../core/i18n';
 
 interface Props {
   ref: Ref<HTMLElement>;
@@ -38,7 +39,7 @@ export function chapterPreview({ ref, bundle, translationLabel, verseLayout, tex
       <header className="reader-head">
         <h1 className="reader-book">{bookName(book)}</h1>
         <p className="reader-chapter-label">
-          Capítulo {chapter} · {translationLabel}
+          {t("Capítulo")} {chapter} · {translationLabel}
         </p>
       </header>
       <div
@@ -66,7 +67,7 @@ export function chapterPreview({ ref, bundle, translationLabel, verseLayout, tex
                 onClick={() => onVerseTap(verse)}
                 role="button"
                 tabIndex={0}
-                aria-label={`Versículo ${verse}`}
+                aria-label={t('Versículo {n}', { n: verse })}
               >
                 <span className="verse-num">{verse}</span>
                 {text}

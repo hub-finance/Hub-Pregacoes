@@ -1,4 +1,5 @@
 import { uid } from '../db/db';
+import { t } from '../i18n';
 import type { Study, StudySection, StudySectionKind } from '../db/types';
 
 /**
@@ -41,7 +42,7 @@ export const newSection = (kind: StudySectionKind): StudySection => ({
 
 /** O título que a seção mostra: o do autor nas livres, o do tipo nas demais. */
 export const sectionTitle = (section: StudySection): string =>
-  section.kind === 'livre' ? section.title || 'Seção' : SECTION_LABEL[section.kind];
+  section.kind === 'livre' ? section.title || t('Seção') : t(SECTION_LABEL[section.kind]);
 
 /**
  * As seções do estudo, convertendo os campos antigos quando ainda não houver.

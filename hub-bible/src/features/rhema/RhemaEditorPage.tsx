@@ -22,6 +22,7 @@ import { CONTENT_CATEGORIES } from '../../core/categories';
 import { escapeHtml } from '../../core/backup';
 import { formatReference, parseReference } from '../../core/bible/reference';
 import type { Study, StudySection, StudySectionKind } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Rhema — o estudo escrito no aplicativo ou a apostila importada em PDF.
@@ -43,13 +44,13 @@ export default function RhemaEditorPage() {
     [doc?.attachmentId],
   );
 
-  if (loading) return <Spinner label="Abrindo…" />;
+  if (loading) return <Spinner label={t("Abrindo…")} />;
   if (!doc) {
     return (
       <div className="page">
-        <p className="muted">Estudo não encontrado.</p>
+        <p className="muted">{t("Estudo não encontrado.")}</p>
         <button className="btn" onClick={() => navigate(`/${location.pathname.split('/')[1] || 'rhema'}`)}>
-          Voltar
+          {t("Voltar")}
         </button>
       </div>
     );
@@ -100,15 +101,15 @@ export default function RhemaEditorPage() {
 
   const toMarkdown = () =>
     [
-      `# ${doc.title || 'Rhema sem título'}`,
-      doc.attachmentId && '_Apostila importada — o conteúdo está no arquivo original._',
-      doc.theme && `**Tema:** ${doc.theme}`,
+      `# ${doc.title || t('Rhema sem título')}`,
+      doc.attachmentId && `_${t('Apostila importada — o conteúdo está no arquivo original.')}_`,
+      doc.theme && `**${t('Tema')}:** ${doc.theme}`,
       ...filledSections(doc).map((s) =>
         s.kind === 'texto'
-          ? `**Texto principal:** ${s.text}`
+          ? `**${t('Texto principal')}:** ${s.text}`
           : `## ${sectionTitle(s)}\n\n${s.text}`,
       ),
-      doc.relatedVerses.length && `## Versículos relacionados\n\n${doc.relatedVerses.map((v) => `- ${v}`).join('\n')}`,
+      doc.relatedVerses.length && `## ${t('Versículos relacionados')}\n\n${doc.relatedVerses.map((v) => `- ${v}`).join('\n')}`,
     ]
       .filter(Boolean)
       .join('\n\n');
@@ -124,7 +125,7 @@ export default function RhemaEditorPage() {
           : `<h2>${escapeHtml(sectionTitle(s))}</h2>${p(s.text)}`,
       ),
       doc.relatedVerses.length
-        ? `<h2>Versículos relacionados</h2><p>${doc.relatedVerses.map(escapeHtml).join(' · ')}</p>`
+        ? `<h2>${t('Versículos relacionados')}</h2><p>${doc.relatedVerses.map(escapeHtml).join(' · ')}</p>`
         : '',
     ].join('');
   };
@@ -146,28 +147,28 @@ export default function RhemaEditorPage() {
             className="btn btn-sm btn-primary"
             onClick={() => navigate(`/aula/${doc.id}`)}
           >
-            Modo Aula
+            {t("Modo Aula")}
           </button>
         ) : undefined
       }
     >
       <div className="stack doc-editor">
-        <TextInput label="Título" value={doc.title} onChange={(title) => set({ title })} />
+        <TextInput label={t("Título")} value={doc.title} onChange={(title) => set({ title })} />
 
         {/* Apostila importada: aparece como veio, e é dela que se ensina. */}
         {doc.attachmentId && (
           <section className="stack">
             <div className="row row-wrap">
               <button className="btn btn-primary" onClick={() => navigate(`/aula/${doc.id}`)}>
-                <Icon name="preach" size={17} /> Modo Aula — Bíblia ao lado
+                <Icon name="preach" size={17} /> {t("Modo Aula — Bíblia ao lado")}
               </button>
             </div>
-            {attachment.loading && <p className="small dim">Carregando a apostila…</p>}
+            {attachment.loading && <p className="small dim">{t("Carregando a apostila…")}</p>}
             {attachment.data && <DocumentViewer attachment={attachment.data} />}
             {!attachment.loading && !attachment.data && (
               <div className="notice">
                 <Icon name="warning" size={20} style={{ flex: 'none' }} />
-                <span>O arquivo desta apostila não foi encontrado no aparelho.</span>
+                <span>{t("O arquivo desta apostila não foi encontrado no aparelho.")}</span>
               </div>
             )}
           </section>
@@ -175,9 +176,9 @@ export default function RhemaEditorPage() {
 
         {!onlyFile && (<>
         <div className="grid grid-2">
-          <TextInput label="Tema" value={doc.theme} onChange={(theme) => set({ theme })} />
+          <TextInput label={t("Tema")} value={doc.theme} onChange={(theme) => set({ theme })} />
           <SelectInput
-            label="Categoria"
+            label={t("Categoria")}
             value={doc.category}
             onChange={(category) => set({ category })}
             options={CONTENT_CATEGORIES.map((c) => ({ value: c, label: c }))}
@@ -196,18 +197,18 @@ export default function RhemaEditorPage() {
                     className="study-section-title"
                     value={section.title ?? ''}
                     onChange={(e) => editSection(section.id, { title: e.target.value })}
-                    placeholder="Título da seção"
-                    aria-label="Título da seção"
+                    placeholder={t("Título da seção")}
+                    aria-label={t("Título da seção")}
                   />
                 ) : (
-                  <h2 className="study-section-title">{SECTION_LABEL[section.kind]}</h2>
+                  <h2 className="study-section-title">{t(SECTION_LABEL[section.kind])}</h2>
                 )}
                 <div className="spacer" />
                 <button
                   className="icon-btn"
                   onClick={() => moveSection(index, -1)}
                   disabled={index === 0}
-                  aria-label={`Subir ${sectionTitle(section)}`}
+                  aria-label={t('Subir {name}', { name: sectionTitle(section) })}
                 >
                   <Icon name="arrow-up" size={17} />
                 </button>
@@ -215,14 +216,14 @@ export default function RhemaEditorPage() {
                   className="icon-btn"
                   onClick={() => moveSection(index, 1)}
                   disabled={index === sections.length - 1}
-                  aria-label={`Descer ${sectionTitle(section)}`}
+                  aria-label={t('Descer {name}', { name: sectionTitle(section) })}
                 >
                   <Icon name="arrow-down" size={17} />
                 </button>
                 <button
                   className="icon-btn"
                   onClick={() => removeSection(section.id)}
-                  aria-label={`Excluir ${sectionTitle(section)}`}
+                  aria-label={t('Excluir {name}', { name: sectionTitle(section) })}
                 >
                   <Icon name="close" size={17} />
                 </button>
@@ -242,7 +243,7 @@ export default function RhemaEditorPage() {
                   value={section.text}
                   onChange={(e) => editSection(section.id, { text: e.target.value })}
                   rows={section.kind === 'desenvolvimento' ? 10 : 5}
-                  placeholder="Escreva aqui…"
+                  placeholder={t("Escreva aqui…")}
                   aria-label={sectionTitle(section)}
                 />
               )}
@@ -251,13 +252,13 @@ export default function RhemaEditorPage() {
 
           <button className="btn btn-outline study-add" onClick={() => setAddingSection(true)}>
             <Icon name="plus" size={18} />
-            Acrescentar seção
+            {t("Acrescentar seção")}
           </button>
         </section>
 
         <section className="stack">
           <div className="section-head">
-            <h2 className="section-title">Versículos relacionados</h2>
+            <h2 className="section-title">{t("Versículos relacionados")}</h2>
           </div>
           <div className="row">
             <input
@@ -265,11 +266,11 @@ export default function RhemaEditorPage() {
               value={verseDraft}
               onChange={(e) => setVerseDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addVerse()}
-              placeholder="Ex.: Efésios 2:8"
-              aria-label="Adicionar versículo relacionado"
+              placeholder={t("Ex.: Efésios 2:8")}
+              aria-label={t("Adicionar versículo relacionado")}
             />
             <button className="btn" onClick={addVerse}>
-              Adicionar
+              {t("Adicionar")}
             </button>
           </div>
           <div className="row row-wrap">
@@ -286,7 +287,7 @@ export default function RhemaEditorPage() {
                     {reference}
                   </button>
                   <button
-                    aria-label={`Remover ${reference}`}
+                    aria-label={t('Remover {name}', { name: reference })}
                     onClick={() => set({ relatedVerses: doc.relatedVerses.filter((v) => v !== reference) })}
                   >
                     <Icon name="close" size={14} />
@@ -294,28 +295,28 @@ export default function RhemaEditorPage() {
                 </span>
               );
             })}
-            {!doc.relatedVerses.length && <span className="small dim">Nenhum versículo vinculado ainda.</span>}
+            {!doc.relatedVerses.length && <span className="small dim">{t("Nenhum versículo vinculado ainda.")}</span>}
           </div>
         </section>
 
-        <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
+        <TagInput label={t("Etiquetas")} tags={doc.tags} onChange={(tags) => set({ tags })} />
         </>)}
       </div>
 
       {/* O "+" pergunta qual seção antes de criá-la: é a escolha que dá a este
           editor a forma do estudo, e ela não cabe num botão só. */}
-      <Sheet open={addingSection} title="Acrescentar seção" onClose={() => setAddingSection(false)}>
+      <Sheet open={addingSection} title={t("Acrescentar seção")} onClose={() => setAddingSection(false)}>
         <div className="list">
           {SECTION_KINDS.map((kind) => (
             <button key={kind} className="list-item" onClick={() => addSection(kind)}>
               <Icon name={kind === 'texto' ? 'book' : 'note'} size={20} />
               <span className="list-body">
-                <span className="list-title">{SECTION_LABEL[kind]}</span>
+                <span className="list-title">{t(SECTION_LABEL[kind])}</span>
                 {kind === 'texto' && (
-                  <span className="list-meta">O texto bíblico vem do próprio aplicativo.</span>
+                  <span className="list-meta">{t("O texto bíblico vem do próprio aplicativo.")}</span>
                 )}
                 {kind === 'livre' && (
-                  <span className="list-meta">Com o título que você escolher.</span>
+                  <span className="list-meta">{t("Com o título que você escolher.")}</span>
                 )}
               </span>
               <Icon name="chevron-right" size={18} className="dim" />

@@ -10,6 +10,8 @@ import { BrandCrest } from '../components/BrandCrest';
 import { Sheet } from '../components/Sheet';
 import { bookName } from '../core/bible/canon';
 import { newSermon, newStudy, saveDoc } from '../core/data/documents';
+import { t } from '../core/i18n';
+import { LanguageToggle } from '../components/LanguageToggle';
 
 const groups: NavItem['group'][] = ['ler', 'preparar', 'ensinar', 'pregar', 'sistema'];
 
@@ -55,6 +57,11 @@ function AppShell({ children }: { children: ReactNode }) {
   const nameRef = useRef<HTMLSpanElement>(null);
   useFitOneLine(nameRef, collapsed);
   const searchHere = useScopedSearch();
+  const currentItem = NAV_ITEMS.find((i) =>
+    i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
+  );
+  const titleRef = useRef<HTMLSpanElement>(null);
+  useFitOneLine(titleRef, location.pathname, 0.74);
   // o "+" da barra de baixo: criar mensagem, estudo, perguntar ou anotar
   const [createOpen, setCreateOpen] = useState(false);
   const go = (to: string) => {
@@ -91,37 +98,37 @@ function AppShell({ children }: { children: ReactNode }) {
         immersive.active && immersive.chrome ? ' chrome' : ''
       }${collapsed ? ' rail-collapsed' : ''}`}
     >
-      <nav className={`rail${collapsed ? ' collapsed' : ''}`} aria-label="Menu principal">
+      <nav className={`rail${collapsed ? ' collapsed' : ''}`} aria-label={t('Menu principal')}>
         <div className="brand rail-brand">
-          <BrandCrest size={48} className="rail-crest" title="Farol da Palavra" />
+          <BrandCrest size={48} className="rail-crest" title={t('Farol da Palavra')} />
           {/* o nome numa linha só, em duas alturas: FAROL / DA PALAVRA */}
           <span className="rail-brand-text">
-            <span className="rail-brand-name" ref={nameRef}>Farol</span>
-            <span className="rail-brand-sub">da Palavra</span>
+            <span className="rail-brand-name" ref={nameRef}>{t('Farol')}</span>
+            <span className="rail-brand-sub">{t('da Palavra')}</span>
           </span>
           <button
             className="icon-btn rail-toggle"
             onClick={() => update({ railCollapsed: !collapsed })}
-            aria-label={collapsed ? 'Abrir o menu' : 'Recolher o menu'}
+            aria-label={collapsed ? t('Abrir o menu') : t('Recolher o menu')}
             aria-expanded={!collapsed}
-            title={collapsed ? 'Abrir o menu' : 'Recolher o menu'}
+            title={collapsed ? t('Abrir o menu') : t('Recolher o menu')}
           >
             <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size={18} />
           </button>
         </div>
 
-        <button className="rail-search" onClick={() => navigate('/busca')} aria-label="Buscar na Bíblia" title={collapsed ? 'Buscar na Bíblia' : undefined}>
+        <button className="rail-search" onClick={() => navigate('/busca')} aria-label={t('Buscar na Bíblia')} title={collapsed ? t('Buscar na Bíblia') : undefined}>
           <Icon name="search" size={18} />
-          <span>Buscar na Bíblia…</span>
+          <span>{t('Buscar na Bíblia…')}</span>
         </button>
 
         {settings.lastPosition && (
           <NavLink
             to={`/biblia/${settings.lastPosition.book}/${settings.lastPosition.chapter}`}
             className="rail-continue"
-            aria-label={`Continuar lendo ${bookName(settings.lastPosition.book)} ${settings.lastPosition.chapter}`}
+            aria-label={`${t('Continuar lendo')} ${bookName(settings.lastPosition.book)} ${settings.lastPosition.chapter}`}
           >
-            <span className="rail-continue-label">Continuar lendo</span>
+            <span className="rail-continue-label">{t('Continuar lendo')}</span>
             <span className="rail-continue-title">
               {bookName(settings.lastPosition.book)} {settings.lastPosition.chapter}
             </span>
@@ -130,21 +137,21 @@ function AppShell({ children }: { children: ReactNode }) {
 
         {groups.map((group) => (
           <div key={group}>
-            <div className="rail-group-label">{GROUP_LABEL[group]}</div>
+            <div className="rail-group-label">{t(GROUP_LABEL[group])}</div>
             {NAV_ITEMS.filter((i) => i.group === group && !i.railHidden && !i.hidden).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) => `rail-item${isActive ? ' active' : ''}`}
-                aria-label={item.label}
-                title={collapsed ? item.label : undefined}
+                aria-label={t(item.label)}
+                title={collapsed ? t(item.label) : undefined}
               >
                 <span className="ico">
                   <Icon name={item.icon} />
                 </span>
-                <span className="truncate">{item.label}</span>
-                {item.to === '/assistente' && <em className="rail-tag">IA</em>}
+                <span className="truncate">{t(item.label)}</span>
+                {item.to === '/assistente' && <em className="rail-tag">{t('IA')}</em>}
               </NavLink>
             ))}
           </div>
@@ -157,18 +164,18 @@ function AppShell({ children }: { children: ReactNode }) {
             {(settings.userName.trim()[0] ?? 'F').toUpperCase()}
           </span>
           <span className="rail-me-text">
-            <b className="truncate">{settings.userName.trim().split(' ')[0] || 'Bem-vindo'}</b>
-            <small className="truncate">Tema: {THEME_LABEL[resolvedTheme]}</small>
+            <b className="truncate">{settings.userName.trim().split(' ')[0] || t('Bem-vindo')}</b>
+            <small className="truncate">{t('Tema: {nome}', { nome: t(THEME_LABEL[resolvedTheme]) })}</small>
           </span>
           <button
             className="icon-btn rail-me-btn"
             onClick={cycleTheme}
-            aria-label={`Trocar tema (atual: ${THEME_LABEL[resolvedTheme]})`}
-            title={`Tema: ${THEME_LABEL[resolvedTheme]}`}
+            aria-label={t('Trocar tema (atual: {nome})', { nome: t(THEME_LABEL[resolvedTheme]) })}
+            title={t('Tema: {nome}', { nome: t(THEME_LABEL[resolvedTheme]) })}
           >
             <Icon name={themeIcon(resolvedTheme)} size={18} />
           </button>
-          <button className="icon-btn rail-me-btn" onClick={() => navigate('/config')} aria-label="Configurações" title="Configurações">
+          <button className="icon-btn rail-me-btn" onClick={() => navigate('/config')} aria-label={t('Configurações')} title={t('Configurações')}>
             <Icon name="settings" size={18} />
           </button>
         </div>
@@ -178,44 +185,44 @@ function AppShell({ children }: { children: ReactNode }) {
         {!online && (
           <div className="net-banner" role="status">
             <Icon name="offline" size={18} />
-            <span>
-              Você está offline. Seus dados e o texto já baixado continuam disponíveis.
-            </span>
+            <span>{t('Você está offline. Seus dados e o texto já baixado continuam disponíveis.')}</span>
           </div>
         )}
 
         <header className="topbar">
           {/* no tablet/desktop o menu lateral já está visível */}
-          <button className="icon-btn menu-toggle" onClick={() => navigate('/')} aria-label="Ir para início">
+          <button className="icon-btn menu-toggle" onClick={() => navigate('/')} aria-label={t('Ir para início')}>
             <Icon name="home" size={22} />
           </button>
           <div className="brand" style={{ flex: 1, minWidth: 0 }}>
-            <span className="topbar-title truncate">
-              {NAV_ITEMS.find((i) =>
-                i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
-              )?.label ?? 'Farol da Palavra'}
+            {/* no celular vai o nome curto (Assistente, Guias…), e a letra
+                encolhe o bastante para caber ao lado das bandeiras */}
+            <span className="topbar-title truncate" ref={titleRef}>
+              <span className="topbar-title-long">{t(currentItem?.label ?? 'Farol da Palavra')}</span>
+              <span className="topbar-title-short">{t(currentItem?.shortLabel ?? currentItem?.label ?? 'Farol da Palavra')}</span>
             </span>
           </div>
+          <LanguageToggle className="topbar-lang" />
           {/* Em Cursos, Rhema e Sermões a lupa procura naquilo que está aberto.
               Só na falta de uma busca da tela é que ela leva à busca bíblica. */}
           <button
             className="icon-btn"
             onClick={() => (searchHere ? searchHere() : navigate('/busca'))}
-            aria-label={searchHere ? 'Procurar nesta tela' : 'Buscar na Bíblia'}
+            aria-label={searchHere ? t('Procurar nesta tela') : t('Buscar na Bíblia')}
           >
             <Icon name="search" />
           </button>
           <button
             className="icon-btn"
             onClick={() => navigate('/config')}
-            aria-label="Configurações"
+            aria-label={t('Configurações')}
           >
             <Icon name="settings" />
           </button>
           <button
             className="icon-btn"
             onClick={cycleTheme}
-            aria-label={`Alternar tema (atual: ${THEME_LABEL[resolvedTheme]})`}
+            aria-label={t('Alternar tema (atual: {nome})', { nome: t(THEME_LABEL[resolvedTheme]) })}
           >
             <Icon name={themeIcon(resolvedTheme)} />
           </button>
@@ -224,33 +231,33 @@ function AppShell({ children }: { children: ReactNode }) {
         {children}
       </div>
 
-      <nav className="bottom-nav" aria-label="Navegação rápida">
+      <nav className="bottom-nav" aria-label={t('Navegação rápida')}>
         {bottomItems.map((item, index) => (
           <BottomItem key={item.to} item={item} withCreate={index === 1} onCreate={() => setCreateOpen(true)} />
         ))}
       </nav>
 
-      <Sheet open={createOpen} title="Criar" onClose={() => setCreateOpen(false)}>
+      <Sheet open={createOpen} title={t('Criar')} onClose={() => setCreateOpen(false)}>
         <div className="create-grid">
           <button className="create-item" onClick={() => create('sermon')}>
             <span className="create-ico"><Icon name="sermon" size={22} /></span>
-            <b>Nova mensagem</b>
-            <small>No Gerador</small>
+            <b>{t('Nova mensagem')}</b>
+            <small>{t('No Gerador')}</small>
           </button>
           <button className="create-item" onClick={() => create('study')}>
             <span className="create-ico"><Icon name="folder" size={22} /></span>
-            <b>Novo estudo</b>
-            <small>No Centro de Estudos</small>
+            <b>{t('Novo estudo')}</b>
+            <small>{t('No Centro de Estudos')}</small>
           </button>
           <button className="create-item" onClick={() => go('/assistente')}>
             <span className="create-ico"><Icon name="bible-study" size={22} /></span>
-            <b>Perguntar ao assistente</b>
-            <small>Estudo, exegese, doutrina</small>
+            <b>{t('Perguntar ao assistente')}</b>
+            <small>{t('Estudo, exegese, doutrina')}</small>
           </button>
           <button className="create-item" onClick={() => go('/anotacoes')}>
             <span className="create-ico"><Icon name="note" size={22} /></span>
-            <b>Anotação</b>
-            <small>Em Anotações</small>
+            <b>{t('Anotação')}</b>
+            <small>{t('Em Anotações')}</small>
           </button>
         </div>
       </Sheet>
@@ -265,7 +272,7 @@ function AppShell({ children }: { children: ReactNode }) {
  * letra do sistema multiplica todo texto, e só a medida real enxerga isso.
  * Como a largura cresce na mesma proporção da letra, um ou dois passos bastam.
  */
-function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown) {
+function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown, minScale = 0) {
   useLayoutEffect(() => {
     const el = ref.current;
     const parent = el?.parentElement;
@@ -275,8 +282,10 @@ function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown) {
       const avail = parent.clientWidth;
       if (!avail) return;
       let size = parseFloat(getComputedStyle(el).fontSize);
-      for (let i = 0; i < 4 && el.scrollWidth > avail; i++) {
-        size = Math.floor(size * (avail / el.scrollWidth) * 0.97 * 10) / 10;
+      // abaixo do piso, o texto fica com reticências em vez de miúdo demais
+      const floor = size * minScale;
+      for (let i = 0; i < 4 && el.scrollWidth > avail && size > floor; i++) {
+        size = Math.max(floor, Math.floor(size * (avail / el.scrollWidth) * 0.97 * 10) / 10);
         el.style.fontSize = `${size}px`;
       }
     };
@@ -299,10 +308,10 @@ function BottomItem({ item, withCreate, onCreate }: { item: NavItem; withCreate:
         <span className="ico">
           <Icon name={item.icon} size={22} />
         </span>
-        <span>{item.shortLabel ?? item.label}</span>
+        <span>{t(item.shortLabel ?? item.label)}</span>
       </NavLink>
       {withCreate && (
-        <button className="bottom-nav-create" onClick={onCreate} aria-label="Criar: mensagem, estudo, pergunta ou anotação">
+        <button className="bottom-nav-create" onClick={onCreate} aria-label={t('Criar: mensagem, estudo, pergunta ou anotação')}>
           <Icon name="plus" size={26} />
         </button>
       )}

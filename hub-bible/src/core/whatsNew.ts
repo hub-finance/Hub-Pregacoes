@@ -1,4 +1,5 @@
 import { HAS_RHEMA } from './edition';
+import { getLang } from './i18n';
 
 /**
  * Novidades — o que mudou em cada atualização, em palavras do usuário.
@@ -21,9 +22,41 @@ export interface WhatsNewEntry {
   /** Título na edição 2.0, quando o normal cita algo que só existe na completa. */
   reducedTitle?: string;
   items: WhatsNewItem[];
+  /**
+   * A mesma entrada em inglês. Com o app em inglês só aparecem as entradas que
+   * têm esta versão: o histórico antigo descreve telas em português.
+   */
+  en?: { title: string; items: WhatsNewItem[] };
 }
 
 const ENTRIES: WhatsNewEntry[] = [
+  {
+    id: '2026-12-22-bilingue',
+    title: 'O app agora também em inglês',
+    items: [
+      {
+        title: 'Bandeiras no alto da tela',
+        text: 'Ao lado da busca ficam as bandeiras do Brasil e dos Estados Unidos. Toque na dos Estados Unidos e o aplicativo inteiro passa para o inglês: menus, telas, Ajuda, manual e as respostas do assistente. Toque na do Brasil para voltar. O português continua sendo o padrão.',
+      },
+      {
+        title: 'Bíblias em inglês',
+        text: 'Entraram quatro Bíblias em inglês de domínio público: World English Bible, American Standard Version, Young\'s Literal Translation e Bible in Basic English, além da King James. NIV, NKJV, ESV e GNT ficam no catálogo para quem tiver a própria cópia. A Bíblia que você lê é escolhida à parte do idioma: dá para usar o app em português lendo a King James, e vice-versa.',
+      },
+    ],
+    en: {
+      title: 'The app is now also in English',
+      items: [
+        {
+          title: 'Flags at the top of the screen',
+          text: 'Next to search you will find the flags of Brazil and the United States. Tap the US flag and the whole app switches to English: menus, screens, Help, the user guide and the assistant\'s answers. Tap the Brazilian flag to go back.',
+        },
+        {
+          title: 'English Bibles',
+          text: 'Four public-domain English Bibles were added: World English Bible, American Standard Version, Young\'s Literal Translation and Bible in Basic English, alongside the King James Version. NIV, NKJV, ESV and GNT are in the catalog for those who have their own copy. The Bible you read is chosen separately from the app language.',
+        },
+      ],
+    },
+  },
   {
     id: '2026-12-21-versiculo-compacto',
     title: 'Versículo do dia mais compacto',
@@ -675,6 +708,10 @@ const SEEN_KEY = 'hub-bible:novidades:visto';
 const SETTINGS_KEY = 'hub-bible:appearance';
 
 function visible(entry: WhatsNewEntry): WhatsNewEntry {
+  if (getLang() === 'en') {
+    if (!entry.en) return { ...entry, items: [] };
+    entry = { ...entry, title: entry.en.title, reducedTitle: undefined, items: entry.en.items };
+  }
   if (HAS_RHEMA) return entry;
   return { ...entry, title: entry.reducedTitle ?? entry.title, items: entry.items.filter((i) => !i.full) };
 }
@@ -692,7 +729,10 @@ export function allWhatsNew(): WhatsNewEntry[] {
 export function unseenWhatsNew(): WhatsNewEntry[] {
   try {
     const seen = localStorage.getItem(SEEN_KEY);
-    const entries = allWhatsNew();
+    // a posição vem da lista inteira: a entrada vista pode estar escondida
+    // (sem versão em inglês, ou só da edição completa)
+    const shown = (list: WhatsNewEntry[]) => list.map(visible).filter((e) => e.items.length > 0);
+    const entries = shown(ENTRIES);
     if (!seen) {
       if (!localStorage.getItem(SETTINGS_KEY)) {
         markWhatsNewSeen();
@@ -700,8 +740,8 @@ export function unseenWhatsNew(): WhatsNewEntry[] {
       }
       return entries.slice(0, 2);
     }
-    const index = entries.findIndex((e) => e.id === seen);
-    return index === -1 ? entries.slice(0, 2) : entries.slice(0, index);
+    const index = ENTRIES.findIndex((e) => e.id === seen);
+    return index === -1 ? entries.slice(0, 2) : shown(ENTRIES.slice(0, index));
   } catch {
     return [];
   }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
+import { t } from '../core/i18n';
 
 interface SheetProps {
   open: boolean;
@@ -77,7 +78,7 @@ export function Sheet({ open, title, onClose, children, footer, size = 'md' }: S
       <div className={`sheet${size === 'lg' ? ' sheet-lg' : ''}`} ref={panelRef}>
         <header className="sheet-head">
           <h2 className="sheet-title truncate">{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Fechar">
+          <button className="icon-btn" onClick={onClose} aria-label={t("Fechar")}>
             <Icon name="close" />
           </button>
         </header>

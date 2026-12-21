@@ -19,6 +19,7 @@ import {
   newBlock,
 } from '../../core/data/sermonContent';
 import type { Sermon, SermonBlock } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Editor de sermão.
@@ -65,7 +66,7 @@ export default function SermonEditorPage() {
     if (comObservacoes) {
       corpo = [
         ...corpo,
-        newBlock('section', 'Observações'),
+        newBlock('section', t("Observações")),
         newBlock('text', escapeHtml(doc.notes).replace(/\n/g, '<br>')),
       ];
     }
@@ -80,13 +81,13 @@ export default function SermonEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.id]);
 
-  if (loading) return <Spinner label="Abrindo sermão…" />;
+  if (loading) return <Spinner label={t("Abrindo sermão…")} />;
   if (!doc) {
     return (
       <div className="page">
-        <p className="muted">Sermão não encontrado.</p>
+        <p className="muted">{t("Sermão não encontrado.")}</p>
         <button className="btn" onClick={() => navigate('/sermoes')}>
-          Voltar
+          {t("Voltar")}
         </button>
       </div>
     );
@@ -136,7 +137,7 @@ export default function SermonEditorPage() {
       }
     });
     if (doc.appeal?.trim()) {
-      converted.push(newBlock('section', 'Apelo'));
+      converted.push(newBlock('section', t('Apelo')));
       converted.push(newBlock('text', escapeHtml(doc.appeal).replace(/\n/g, '<br>')));
     }
     const merged = [...content, ...converted];
@@ -147,16 +148,16 @@ export default function SermonEditorPage() {
       appeal: '',
       ...(principal ? { mainText: principal.reference, mainTextContent: principal.text } : {}),
     });
-    notify('Conteúdo antigo trazido para os blocos.');
+    notify(t("Conteúdo antigo trazido para os blocos."));
   };
 
   const toMarkdown = () =>
     [
-      `# ${doc.title || 'Sermão sem título'}`,
+      `# ${doc.title || t("Sermão sem título")}`,
       doc.theme && `**Tema:** ${doc.theme}`,
       doc.mainText && `**Texto principal:** ${doc.mainText}`,
       doc.date && `**Data:** ${doc.date}`,
-      doc.attachmentId && '_Sermão importado — o conteúdo está no arquivo original._',
+      doc.attachmentId && t("_Sermão importado — o conteúdo está no arquivo original._"),
       blocksToMarkdown(content),
     ]
       .filter(Boolean)
@@ -164,7 +165,7 @@ export default function SermonEditorPage() {
 
   const toHtml = () =>
     [
-      `<h1>${escapeHtml(doc.title || 'Sermão')}</h1>`,
+      `<h1>${escapeHtml(doc.title || t("Sermão"))}</h1>`,
       `<div class="meta">${escapeHtml([doc.theme, doc.mainText, doc.date].filter(Boolean).join(' · '))}</div>`,
       doc.mainTextContent ? `<blockquote class="s-scripture">${escapeHtml(doc.mainTextContent)}<cite>${escapeHtml(doc.mainText)}</cite></blockquote>` : '',
       blocksToHtml(content),
@@ -183,28 +184,28 @@ export default function SermonEditorPage() {
       exportable={!doc.attachmentId || content.length > 0}
       extraActions={
         <button className="btn btn-sm btn-primary" onClick={() => navigate(`/pregacao/${doc.id}`)}>
-          Modo Pregação
+          {t("Modo Pregação")}
         </button>
       }
     >
       <div className="stack doc-editor">
         <TextInput
-          label="Título"
+          label={t("Título")}
           value={doc.title}
           onChange={(title) => set({ title })}
-          placeholder="A videira verdadeira"
+          placeholder={t("A videira verdadeira")}
         />
 
         {/* Sermão importado: o documento aparece como foi escrito — reescrevê-lo
             seria trabalho perdido. */}
         {doc.attachmentId && (
           <section className="stack">
-            {attachment.loading && <p className="small dim">Carregando o arquivo…</p>}
+            {attachment.loading && <p className="small dim">{t("Carregando o arquivo…")}</p>}
             {attachment.data && <DocumentViewer attachment={attachment.data} />}
             {!attachment.loading && !attachment.data && (
               <div className="notice">
                 <Icon name="warning" size={20} style={{ flex: 'none' }} />
-                <span>O arquivo deste sermão não foi encontrado no aparelho.</span>
+                <span>{t("O arquivo deste sermão não foi encontrado no aparelho.")}</span>
               </div>
             )}
           </section>
@@ -212,9 +213,9 @@ export default function SermonEditorPage() {
 
         {!onlyFile && (<>
         <div className="grid grid-2">
-          <TextInput label="Tema" value={doc.theme} onChange={(theme) => set({ theme })} placeholder="Permanência" />
+          <TextInput label={t("Tema")} value={doc.theme} onChange={(theme) => set({ theme })} placeholder={t("Permanência")} />
           <SelectInput
-            label="Categoria"
+            label={t("Categoria")}
             value={doc.category}
             onChange={(category) => set({ category })}
             options={CONTENT_CATEGORIES.map((c) => ({ value: c, label: c }))}
@@ -229,12 +230,11 @@ export default function SermonEditorPage() {
         {hasLegacy && (
           <details className="card">
             <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-              Conteúdo do formato anterior ({legacyBlocks.length} ponto(s))
+              {t("Conteúdo do formato anterior (")}{legacyBlocks.length} {t("ponto(s))")}
             </summary>
             <div className="stack" style={{ marginTop: 'var(--sp-3)' }}>
               <p className="small muted">
-                Este sermão foi escrito na estrutura antiga, em tópicos. Nada foi perdido — traga
-                tudo para os blocos quando quiser.
+                {t("Este sermão foi escrito na estrutura antiga, em tópicos. Nada foi perdido — traga tudo para os blocos quando quiser.")}
               </p>
               {legacyBlocks.map((b, i) => (
                 <div key={b.id} className="notice" style={{ display: 'block' }}>
@@ -245,27 +245,27 @@ export default function SermonEditorPage() {
                   {b.comment && <p className="small" style={{ whiteSpace: 'pre-wrap' }}>{b.comment}</p>}
                   {b.application && (
                     <p className="small" style={{ whiteSpace: 'pre-wrap' }}>
-                      <em>Aplicação:</em> {b.application}
+                      <em>{t("Aplicação:")}</em> {b.application}
                     </p>
                   )}
                 </div>
               ))}
               {doc.appeal && (
                 <div className="notice" style={{ display: 'block' }}>
-                  <strong>Apelo</strong>
+                  <strong>{t("Apelo")}</strong>
                   <p className="small" style={{ whiteSpace: 'pre-wrap' }}>{doc.appeal}</p>
                 </div>
               )}
               <button className="btn btn-sm" onClick={mergeLegacy}>
-                Trazer para os blocos
+                {t("Trazer para os blocos")}
               </button>
             </div>
           </details>
         )}
 
         <div className="grid grid-2">
-          <TextInput label="Data" value={doc.date} onChange={(date) => set({ date })} type="date" />
-          <TagInput label="Etiquetas" tags={doc.tags} onChange={(tags) => set({ tags })} />
+          <TextInput label={t("Data")} value={doc.date} onChange={(date) => set({ date })} type="date" />
+          <TagInput label={t("Etiquetas")} tags={doc.tags} onChange={(tags) => set({ tags })} />
         </div>
         </>)}
       </div>

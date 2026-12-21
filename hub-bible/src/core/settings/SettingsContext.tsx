@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { HighlightCategory } from '../categories';
 import { HIGHLIGHT_CATEGORIES } from '../categories';
+import { setLang, type Lang } from '../i18n';
 
 export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'classico' | 'estudo';
 
@@ -136,6 +137,8 @@ export interface AppSettings {
   docZoom: number;
   /** Aparar as margens brancas do PDF, para a letra render mais na coluna. */
   trimMargins: boolean;
+  /** Idioma da interface (bandeira). Não troca a Bíblia escolhida. */
+  language?: Lang;
   /** Versão das preferências — permite reaplicar padrões melhores em quem já usa. */
   settingsVersion: number;
 }
@@ -233,6 +236,13 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(read);
+  /* o idioma vale já neste desenho: os textos dos filhos são traduzidos ao
+     desenhar, e um efeito chegaria tarde demais */
+  setLang(settings.language ?? 'pt');
+  useEffect(() => {
+    document.documentElement.lang = settings.language === 'en' ? 'en' : 'pt-BR';
+    document.title = settings.language === 'en' ? 'Lighthouse of the Word — Bible and Ministry' : 'Farol da Palavra — Bíblia e Ministério';
+  }, [settings.language]);
   const [systemDark, setSystemDark] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches,
   );

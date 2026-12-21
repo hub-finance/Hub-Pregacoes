@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { Para } from '../../core/export/inline';
 import { metaLine, NOTES_LINES, tocEntries, type RenderDoc, type RenderNode } from '../../core/export/model';
 import { MARGINS_MM, PAGE_MM } from '../../core/export/themes';
+import { t as tr } from '../../core/i18n';
 import '../../styles/export.css';
 
 /**
@@ -70,7 +71,7 @@ function Node({ node, doc }: { node: RenderNode; doc: RenderDoc }) {
     case 'heading':
       return (
         <>
-          {node.pageBreak && <div className="xp-break">nova página</div>}
+          {node.pageBreak && <div className="xp-break">{tr("nova página")}</div>}
           {node.level === 1 ? (
             <h2 className={`xp-h1${theme.headingRule ? ' ruled' : ''}`}>
               {theme.h1Uppercase ? node.text.toUpperCase() : node.text}
@@ -156,7 +157,7 @@ function Sheet({ doc, scale, children, showChrome }: { doc: RenderDoc; scale: nu
         {children}
         {showChrome && (layout.footer.trim() || layout.pageNumbers) && (
           <div className="xp-footer" style={{ textAlign: layout.pageNumberAlign === 'right' ? 'right' : 'center' }}>
-            {[layout.footer.trim(), layout.pageNumbers ? 'nº da página' : ''].filter(Boolean).join('  ·  ')}
+            {[layout.footer.trim(), layout.pageNumbers ? tr("nº da página") : ''].filter(Boolean).join('  ·  ')}
           </div>
         )}
       </div>
@@ -204,11 +205,11 @@ export function ExportPreview({ doc }: { doc: RenderDoc }) {
   const meta = metaLine(layout);
 
   return (
-    <div ref={host} className="xp" style={vars} aria-label="Visualização do documento">
+    <div ref={host} className="xp" style={vars} aria-label={tr("Visualização do documento")}>
       {layout.cover && (
         <Sheet doc={doc} scale={scale} showChrome={false}>
           <div className="xp-cover">
-            {layout.logo && <img src={layout.logo.dataUrl} alt="Logotipo" style={{ width: Math.min(110, layout.logo.width) }} />}
+            {layout.logo && <img src={layout.logo.dataUrl} alt={tr("Logotipo")} style={{ width: Math.min(110, layout.logo.width) }} />}
             <div className="xp-cover-title">{doc.title}</div>
             {layout.subtitle.trim() && <div className="xp-cover-subtitle">{layout.subtitle}</div>}
             <div className="xp-cover-rule" />
@@ -225,13 +226,13 @@ export function ExportPreview({ doc }: { doc: RenderDoc }) {
 
       {layout.toc && toc.length > 0 && (
         <Sheet doc={doc} scale={scale} showChrome>
-          <h2 className="xp-h1">Sumário</h2>
+          <h2 className="xp-h1">{tr("Sumário")}</h2>
           {toc.map((entry, i) => (
             <div key={i} className={`xp-toc${entry.level === 2 ? ' sub' : ''}`}>
               {entry.text}
             </div>
           ))}
-          <p className="xp-note">Os números de página entram no arquivo final.</p>
+          <p className="xp-note">{tr("Os números de página entram no arquivo final.")}</p>
         </Sheet>
       )}
 
@@ -248,13 +249,13 @@ export function ExportPreview({ doc }: { doc: RenderDoc }) {
         ))}
         {layout.notesSpace && (
           <div className="xp-notes">
-            <h3 className="xp-h2">Anotações</h3>
+            <h3 className="xp-h2">{tr("Anotações")}</h3>
             {Array.from({ length: NOTES_LINES }, (_, i) => (
               <div key={i} className="xp-notes-line" />
             ))}
           </div>
         )}
-        {!doc.nodes.length && <p className="xp-note">O documento ainda não tem conteúdo.</p>}
+        {!doc.nodes.length && <p className="xp-note">{tr("O documento ainda não tem conteúdo.")}</p>}
       </Sheet>
     </div>
   );

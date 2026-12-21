@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Sheet } from '../components/Sheet';
 import { markWhatsNewSeen, unseenWhatsNew } from '../core/whatsNew';
 import { WhatsNewList } from '../features/whatsnew/WhatsNewList';
+import { t } from '../core/i18n';
 
 /**
  * Abre uma vez depois de cada atualização com o que mudou. Lido no primeiro
@@ -20,15 +21,15 @@ export function WhatsNewPrompt() {
   return (
     <Sheet
       open={open}
-      title="Novidades desta versão"
+      title={t("Novidades desta versão")}
       onClose={close}
       footer={
         <>
           <Link className="btn btn-ghost" to="/novidades" onClick={close} style={{ flex: 1, justifyContent: 'center' }}>
-            Ver todas
+            {t("Ver todas")}
           </Link>
           <button className="btn btn-primary" onClick={close} style={{ flex: 1 }}>
-            Entendi
+            {t("Entendi")}
           </button>
         </>
       }

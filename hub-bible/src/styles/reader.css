@@ -240,6 +240,26 @@
   padding: 0 var(--sp-4);
   font-family: var(--font-ui);
 }
+/* No celular os três não cabem numa linha: o capítulo fica em cima e
+   Anterior/Próximo embaixo, um em cada ponta, em vez de quebrar torto. */
+@media (max-width: 479px) {
+  .reader-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--sp-2);
+  }
+  .reader-nav .reader-pill {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .reader-nav > .btn:first-child {
+    justify-self: start;
+  }
+  .reader-nav > .btn:last-child {
+    justify-self: end;
+  }
+}
 
 /* barra de ação de versículos selecionados */
 .verse-actions {

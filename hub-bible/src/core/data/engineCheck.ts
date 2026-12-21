@@ -8,6 +8,7 @@
  */
 
 import { getDoctrinalPack } from '../bible/doctrinalPack';
+import { t as tr } from '../i18n';
 
 interface Vetoed {
   label: string;
@@ -65,20 +66,20 @@ export async function engineCheck(content: string, cited: string[], valid: strin
   if (cited.length) {
     lines.push(
       missing.length
-        ? `- ⚠️ ${valid.length} de ${cited.length} referências conferidas na sua Bíblia. Não encontradas: ${missing.join(', ')}.`
-        : `- ✅ ${cited.length} ${cited.length === 1 ? 'referência conferida' : 'referências conferidas'} na sua Bíblia.`,
+        ? `- ⚠️ ${tr('{a} de {b} referências conferidas na sua Bíblia. Não encontradas: {list}.', { a: valid.length, b: cited.length, list: missing.join(', ') })}`
+        : `- ✅ ${cited.length === 1 ? tr('1 referência conferida na sua Bíblia.') : tr('{n} referências conferidas na sua Bíblia.', { n: cited.length })}`,
     );
   }
 
   const pack = await getDoctrinalPack().catch(() => null);
   if (!pack) {
-    lines.push('- ℹ️ Nenhuma base doutrinária importada: o estudo usou só a Bíblia e as fontes do aplicativo.');
+    lines.push(`- ℹ️ ${tr('Nenhuma base doutrinária importada: o estudo usou só a Bíblia e as fontes do aplicativo.')}`);
   } else {
     const used = pack.guias.filter((g) => g.passos.some((s) => content.includes(`**${s.conceito}:**`)));
     lines.push(
       used.length
-        ? `- ✅ Sua base doutrinária entrou: ${used.map((g) => g.titulo).join('; ')}.`
-        : '- ℹ️ Nenhum guia da sua base trata diretamente deste assunto.',
+        ? `- ✅ ${tr('Sua base doutrinária entrou: {list}.', { list: used.map((g) => g.titulo).join('; ') })}`
+        : `- ℹ️ ${tr('Nenhum guia da sua base trata diretamente deste assunto.')}`,
     );
   }
 
@@ -88,13 +89,13 @@ export async function engineCheck(content: string, cited: string[], valid: strin
       lines.push(`- ⚠️ Aparece "${v.label}", que você vetou. Confira se está sendo ensinado ou refutado. ${v.answer}`);
     }
   } else {
-    lines.push('- ✅ Nenhum dos termos que você vetou aparece.');
+    lines.push(`- ✅ ${tr('Nenhum dos termos que você vetou aparece.')}`);
   }
 
   return [
-    '## Conferência automática',
-    '*Checagem do aparelho, sem IA. Não substitui o revisor doutrinário, que só existe com a IA.*',
+    `## ${tr('Conferência automática')}`,
+    `*${tr('Checagem do aparelho, sem IA. Não substitui o revisor doutrinário, que só existe com a IA.')}*`,
     lines.join('\n'),
-    `**Para você revisar:**\n${ROTEIRO.map((q) => `- ${q}`).join('\n')}`,
+    `**${tr('Para você revisar:')}**\n${ROTEIRO.map((q) => `- ${tr(q)}`).join('\n')}`,
   ].join('\n\n');
 }

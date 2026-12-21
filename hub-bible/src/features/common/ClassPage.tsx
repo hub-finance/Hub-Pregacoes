@@ -5,6 +5,7 @@ import { useAsync } from '../../hooks';
 import { getAttachment } from '../../core/data/attachments';
 import { getDoc, studyRoute } from '../../core/data/documents';
 import type { Devotional, Study } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * MODO AULA — o material em tela cheia, com a Bíblia ao lado.
@@ -37,7 +38,7 @@ export default function ClassPage() {
     [doc.data?.doc.attachmentId],
   );
 
-  if (doc.loading || attachment.loading) return <Spinner label="Abrindo o material…" />;
+  if (doc.loading || attachment.loading) return <Spinner label={t("Abrindo o material…")} />;
 
   if (!attachment.data) {
     return (
@@ -45,14 +46,14 @@ export default function ClassPage() {
         <div className="preach-stage">
           <EmptyState
             icon="study"
-            title="Nada para exibir"
-            description="Este item não tem material anexado. O Modo Aula abre o arquivo importado em PDF, Word ou apresentação."
+            title={t("Nada para exibir")}
+            description={t("Este item não tem material anexado. O Modo Aula abre o arquivo importado em PDF, Word ou apresentação.")}
             action={
               <button
                 className="btn btn-primary btn-sm"
                 onClick={() => navigate(doc.data?.back ?? '/rhema')}
               >
-                Voltar
+                {t("Voltar")}
               </button>
             }
           />

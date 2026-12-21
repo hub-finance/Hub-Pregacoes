@@ -6,13 +6,13 @@ import { Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks';
 import { getCrossReferences } from '../../core/bible/reference-data';
 import { getChapter } from '../../core/bible/repository';
-import { CANON_BY_OSIS } from '../../core/bible/canon';
+import { CANON_BY_OSIS, bookAbbrev } from '../../core/bible/canon';
 import { VersePreview, usePreview } from './VersePreview';
+import { t } from '../../core/i18n';
 
 function formatRef(key: string): string {
   const [b, c, v] = key.split('.');
-  const canon = CANON_BY_OSIS.get(b);
-  const name = canon?.abbrev ?? b;
+  const name = CANON_BY_OSIS.has(b) ? bookAbbrev(b) : b;
   return `${name} ${c}:${v}`;
 }
 
@@ -121,14 +121,14 @@ export function CrossRefContent({ book, chapter, verse, translation, onNavigate 
       {data.loading && <Spinner />}
 
       {empty && (
-        <p className="dim">Este versículo não tem referências cruzadas no acervo.</p>
+        <p className="dim">{t("Este versículo não tem referências cruzadas no acervo.")}</p>
       )}
 
       {grouped && (
         <div className="stack" style={{ gap: 'var(--sp-3)' }}>
           <p className="small dim">
             <Icon name="link" size={14} style={{ verticalAlign: '-2px' }} />{' '}
-            {refs.length} referência{refs.length > 1 ? 's' : ''} cruzada{refs.length > 1 ? 's' : ''}
+            {refs.length} {t("referência")}{refs.length > 1 ? 's' : ''} {t("cruzada")}{refs.length > 1 ? 's' : ''}
           </p>
 
           {grouped.at.length > 0 && renderGroup('Antigo Testamento', grouped.at)}
@@ -154,7 +154,7 @@ interface Props {
 }
 
 export function CrossRefSheet({ open, onClose, book, chapter, verse, reference, translation, inline }: Props) {
-  const panelTitle = `${reference} — referências`;
+  const panelTitle = `${reference} — ${t('referências')}`;
 
   const content = open ? (
     <CrossRefContent book={book} chapter={chapter} verse={verse} translation={translation} onNavigate={onClose} />

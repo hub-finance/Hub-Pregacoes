@@ -10,6 +10,8 @@ import { normalize } from '../../core/bible/canon';
 import { categoryColor } from '../../core/categories';
 import { listFavorites, removeFavorite, updateFavorite } from '../../core/data/favorites';
 import type { Favorite } from '../../core/db/types';
+import { t, locale } from '../../core/i18n';
+import { localizeReference } from '../../core/bible/reference';
 
 /** Área de favoritos com filtro por categoria, busca e observação. */
 export default function FavoritesPage() {
@@ -47,21 +49,21 @@ export default function FavoritesPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Favoritos" lead={`${favorites?.length ?? 0} versículo(s) guardados.`} />
+      <PageHeader title={t("Favoritos")} lead={t('{n} versículo(s) guardados.', { n: favorites?.length ?? 0 })} />
 
       <div className="search-field" style={{ marginBottom: 'var(--sp-3)' }}>
         <span aria-hidden="true">🔎</span>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar nos favoritos"
-          aria-label="Buscar nos favoritos"
+          placeholder={t("Buscar nos favoritos")}
+          aria-label={t("Buscar nos favoritos")}
         />
       </div>
 
       <div className="chip-row" style={{ marginBottom: 'var(--sp-4)' }}>
         <button className={`chip${category === 'todas' ? ' active' : ''}`} onClick={() => setCategory('todas')}>
-          Todas
+          {t("Todas")}
         </button>
         {categories.map((c) => (
           <button
@@ -70,7 +72,7 @@ export default function FavoritesPage() {
             onClick={() => setCategory(c.id)}
           >
             <span className="chip-dot" style={{ background: c.color }} aria-hidden="true" />
-            {c.label}
+            {t(c.label)}
           </button>
         ))}
       </div>
@@ -78,11 +80,11 @@ export default function FavoritesPage() {
       {!filtered.length ? (
         <EmptyState
           icon="star"
-          title="Nenhum favorito por aqui"
-          description="Na leitura, toque em um versículo e escolha Favoritar para guardá-lo nesta área."
+          title={t("Nenhum favorito por aqui")}
+          description={t("Na leitura, toque em um versículo e escolha Favoritar para guardá-lo nesta área.")}
           action={
             <button className="btn btn-primary btn-sm" onClick={() => navigate('/biblia')}>
-              Abrir a Bíblia
+              {t("Abrir a Bíblia")}
             </button>
           }
         />
@@ -103,7 +105,7 @@ export default function FavoritesPage() {
                     navigate(`/biblia/${favorite.ref.book}/${favorite.ref.chapter}?v=${favorite.ref.verse}`)
                   }
                 >
-                  {favorite.reference}
+                  {localizeReference(favorite.reference)}
                 </button>
                 <div className="spacer" />
                 <span className="badge">{categories.find((c) => c.id === favorite.category)?.label ?? favorite.category}</span>
@@ -119,17 +121,17 @@ export default function FavoritesPage() {
 
               <div className="row row-wrap">
                 <button className="btn btn-sm btn-ghost" onClick={() => openEditor(favorite)}>
-                  Editar
+                  {t("Editar")}
                 </button>
                 <button className="btn btn-sm btn-ghost" onClick={() => setSharing(favorite)}>
-                  Compartilhar
+                  {t("Compartilhar")}
                 </button>
                 <button className="btn btn-sm btn-ghost" onClick={() => setRemoving(favorite)}>
-                  Excluir
+                  {t("Excluir")}
                 </button>
                 <div className="spacer" />
                 <span className="small dim">
-                  {new Date(favorite.createdAt).toLocaleDateString('pt-BR')}
+                  {new Date(favorite.createdAt).toLocaleDateString(locale())}
                 </span>
               </div>
             </article>
@@ -144,7 +146,7 @@ export default function FavoritesPage() {
         footer={
           <>
             <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setEditing(null)}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             <button
               className="btn btn-primary"
@@ -153,21 +155,21 @@ export default function FavoritesPage() {
                 if (!editing) return;
                 await updateFavorite(editing.id, { note: draftNote, category: draftCategory });
                 setEditing(null);
-                notify('Favorito atualizado.');
+                notify(t("Favorito atualizado."));
               }}
             >
-              Salvar
+              {t("Salvar")}
             </button>
           </>
         }
       >
         <SelectInput
-          label="Categoria"
+          label={t("Categoria")}
           value={draftCategory}
           onChange={setDraftCategory}
           options={categories.map((c) => ({ value: c.id, label: c.label }))}
         />
-        <TextArea label="Observação" value={draftNote} onChange={setDraftNote} rows={5} />
+        <TextArea label={t("Observação")} value={draftNote} onChange={setDraftNote} rows={5} />
       </Sheet>
 
       {sharing && (
@@ -181,13 +183,13 @@ export default function FavoritesPage() {
 
       <ConfirmDialog
         open={!!removing}
-        title="Excluir favorito"
-        message={`Remover ${removing?.reference} dos favoritos?`}
+        title={t("Excluir favorito")}
+        message={t('Remover {ref} dos favoritos?', { ref: localizeReference(removing?.reference ?? '') })}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing) await removeFavorite(removing.id);
           setRemoving(null);
-          notify('Favorito excluído.');
+          notify(t("Favorito excluído."));
         }}
       />
     </div>
