@@ -13,6 +13,11 @@ export default defineConfig({
   define: {
     __HUB_BUILD__: JSON.stringify(process.env.HUB_BUILD ?? '0'),
     // edição do app: `completa` (padrão) ou `reduzida` (sem Rhema e Escola de Ministros)
+    // edição limitada: o tema Petróleo e ouro, o inglês e o nome do dono já
+    // vêm prontos. O nome não fica no código: vem da variável HUB_OWNER do
+    // GitHub Actions, só na hora de gerar o APK dessa edição.
+    __HUB_SPECIAL__: JSON.stringify(process.env.HUB_SPECIAL === '1'),
+    __HUB_OWNER__: JSON.stringify(process.env.HUB_SPECIAL === '1' ? (process.env.HUB_OWNER ?? '') : ''),
     __HUB_EDITION__: JSON.stringify(process.env.HUB_EDITION === 'reduzida' ? 'reduzida' : 'completa'),
   },
   resolve: {

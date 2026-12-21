@@ -24,7 +24,7 @@ const bundled = await build({
   write: false,
   format: 'esm',
   platform: 'neutral',
-  define: { __HUB_EDITION__: '"completa"', __HUB_BUILD__: '"0"' },
+  define: { __HUB_EDITION__: '"completa"', __HUB_BUILD__: '"0"', __HUB_SPECIAL__: 'false', __HUB_OWNER__: '""' },
   logLevel: 'silent',
 });
 const code = bundled.outputFiles[0].text;

@@ -1,4 +1,4 @@
-import { HAS_RHEMA } from './edition';
+import { HAS_RHEMA, SPECIAL_EDITION } from './edition';
 
 /**
  * Atualização do APK.
@@ -33,6 +33,9 @@ export async function checkApkUpdate(fetcher: typeof fetch = fetch): Promise<Apk
     if (!res.ok) return null;
     const data = (await res.json()) as { tag_name?: string; assets?: Array<{ name: string; browser_download_url: string }> };
     const build = Number(/^apk-v(\d+)$/.exec(data.tag_name ?? '')?.[1]);
+    // a edição limitada é entregue em mãos, fora das versões públicas: não
+    // oferece o APK de outra edição por cima dela
+    if (SPECIAL_EDITION) return null;
     const asset = data.assets?.find((a) => a.name === APK_FILE);
     if (!build || !asset || build <= currentBuild()) return null;
     return { build, url: asset.browser_download_url };

@@ -16,6 +16,7 @@ import { addToSermon } from '../../core/data/collectVerses';
 import { latestSermon, recentItems, sinceLabel } from '../../core/data/dashboard';
 import { listPlans, nextPendingDay, planProgress } from '../../core/data/plans';
 import { locale, t } from '../../core/i18n';
+import { SPECIAL_EDITION } from '../../core/edition';
 
 /**
  * Tela inicial — o painel. Pedido do dono: menos poluído, mais estruturado;
@@ -42,7 +43,9 @@ export default function HomePage() {
   const position = settings.lastPosition;
   const activePlan = (plans.data ?? []).find((p) => !p.archived);
   const progress = activePlan ? planProgress(activePlan) : 0;
-  const firstName = settings.userName.trim().split(' ')[0];
+  // com título na frente ("Ap. Fulano de Tal"), a saudação leva o título e o primeiro nome
+  const nameParts = settings.userName.trim().split(/\s+/);
+  const firstName = nameParts[0]?.endsWith('.') && nameParts[1] ? `${nameParts[0]} ${nameParts[1]}` : nameParts[0] ?? '';
   const now = new Date();
   const hour = now.getHours();
   const hello = `${hour < 12 ? t('Bom dia') : hour < 18 ? t('Boa tarde') : t('Boa noite')}${firstName ? `, ${firstName}` : ''}`;
@@ -71,6 +74,7 @@ export default function HomePage() {
           <BrandCrest size={210} className="dash-hero-farol" />
         </div>
         <div className="dash-hero-body">
+          {SPECIAL_EDITION && <p className="dash-edition">Limited Edition</p>}
           <p className="dash-hello">
             <b>{hello}</b>
             <span>{today}</span>
