@@ -8,6 +8,7 @@ import {
   installTranslation,
   installedBookCount,
   loadCatalog,
+  byAppLanguage,
   removeImportedTranslation,
 } from '../../core/bible/repository';
 import { listDictionaries, removeDictionary } from '../../core/data/dictionaries';
@@ -72,8 +73,8 @@ export function TranslationManager() {
     }
   };
 
-  const available = (catalog.data ?? []).filter((t) => t.bundled || t.imported);
-  const licensed = (catalog.data ?? []).filter((t) => !t.bundled && !t.imported);
+  const available = byAppLanguage((catalog.data ?? []).filter((t) => t.bundled || t.imported));
+  const licensed = byAppLanguage((catalog.data ?? []).filter((t) => !t.bundled && !t.imported));
 
   return (
     <div className="stack">
@@ -90,7 +91,7 @@ export function TranslationManager() {
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="list-title truncate">{t.name}</span>
                   <span className="list-meta">
-                    {t.languageLabel} · {t.license}
+                    {tr(t.languageLabel ?? '')} · {tr(t.license ?? '')}
                     {t.imported ? ` · ${tr('importada por você')}` : ''}
                     {t.hasStrong ? ` · ${tr('com números Strong')}` : ''}
                   </span>
@@ -169,12 +170,12 @@ export function TranslationManager() {
               <span className="list-body">
                 <span className="list-title">{t.name}</span>
                 <span className="list-meta">
-                  {t.publisher}
+                  {tr(t.publisher ?? '')}
                   {t.year ? ` · ${t.year}` : ''}
                 </span>
               </span>
               <button className="btn btn-sm" disabled={!!busy} onClick={() => pick(t)}>
-                {busy === t.id ? '…' : 'Importar'}
+                {busy === t.id ? '…' : tr('Importar')}
               </button>
             </div>
           ))}

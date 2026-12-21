@@ -3,6 +3,7 @@ import { Sheet } from '../../components/Sheet';
 import { useTranslationImport } from './useTranslationImport';
 import type { TranslationInfo } from '../../core/db/types';
 import { t as tr } from '../../core/i18n';
+import { byAppLanguage } from '../../core/bible/repository';
 
 interface Props {
   open: boolean;
@@ -29,8 +30,8 @@ export function TranslationPicker({
   onCompareLayout,
   onImported,
 }: Props) {
-  const available = translations.filter((t) => t.bundled || t.imported);
-  const licensed = translations.filter((t) => !t.bundled && !t.imported);
+  const available = byAppLanguage(translations.filter((t) => t.bundled || t.imported));
+  const licensed = byAppLanguage(translations.filter((t) => !t.bundled && !t.imported));
   const { input, pick, busy } = useTranslationImport({
     catalog: translations,
     onImported: (info) => {
@@ -61,7 +62,7 @@ export function TranslationPicker({
             <span className="list-body">
               <span className="list-title">{t.name}</span>
               <span className="list-meta">
-                {t.languageLabel} · {t.license}
+                {tr(t.languageLabel ?? '')} · {tr(t.license ?? '')}
                 {t.imported ? ` · ${tr('importada')}` : ''}
                 {t.hasStrong ? ` · ${tr('números Strong')}` : ''}
               </span>
@@ -122,9 +123,9 @@ export function TranslationPicker({
                 <span className="badge">{t.abbrev}</span>
                 <span className="list-body">
                   <span className="list-title">{t.name}</span>
-                  <span className="list-meta">{t.publisher}</span>
+                  <span className="list-meta">{tr(t.publisher ?? '')}</span>
                 </span>
-                <span className="small dim">{busy === t.id ? 'importando…' : 'Importar'}</span>
+                <span className="small dim">{busy === t.id ? tr('importando…') : tr('Importar')}</span>
               </button>
             ))}
           </div>

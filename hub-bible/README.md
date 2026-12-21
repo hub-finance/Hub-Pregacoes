@@ -123,7 +123,7 @@ NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os
 
 ## Texto bíblico e direitos autorais
 
-O aplicativo acompanha **cinco traduções livres — quatro em português**:
+O aplicativo acompanha **nove traduções livres — quatro em português e cinco em inglês**:
 
 | Sigla | Tradução | Idioma | Observação |
 |---|---|---|---|
@@ -132,10 +132,14 @@ O aplicativo acompanha **cinco traduções livres — quatro em português**:
 | **TB** | Tradução Brasileira (1917) | Português | usa "Jeová" para o Nome divino |
 | **1911** | Almeida 1911 | Português | grafia da época ("fructo", "n'elle") |
 | **KJV** | King James Version (1611/1769) | Inglês | referência para estudo |
+| **WEB** | World English Bible | Inglês | moderna, usa "Yahweh" |
+| **ASV** | American Standard Version (1901) | Inglês | usa "Jehovah" |
+| **YLT** | Young's Literal Translation (1898) | Inglês | literal, para estudo |
+| **BBE** | Bible in Basic English (1965) | Inglês | vocabulário simples |
 
 Cada uma traz os 66 livros, 1.189 capítulos e cerca de 31.100 versículos.
 
-**ARA, NVI, NTLH, KJA, NAA e ACF são protegidas por direitos autorais e não são distribuídas
+**ARA, NVI, NTLH, KJA, NAA e ACF (e, em inglês, NIV, NKJV, ESV e GNT) são protegidas por direitos autorais e não são distribuídas
 com o aplicativo.** Elas aparecem no catálogo como espaço reservado e podem ser instaladas
 pelo próprio usuário, a partir de uma cópia licenciada, em *Configurações › Traduções ›
 Importar*. O texto importado fica apenas no dispositivo.

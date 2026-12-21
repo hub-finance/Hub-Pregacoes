@@ -18,8 +18,15 @@ mas o repositório só contém textos cujo uso e redistribuição são comprovad
 | `pt_tb` | Tradução Brasileira (1917) | Português | Domínio público | [damarals/biblias](https://github.com/damarals/biblias) — marcada com † (domínio público) |
 | `pt_alm1911` | Almeida 1911 | Português | Domínio público | [damarals/biblias](https://github.com/damarals/biblias) — marcada com † (domínio público) |
 | `en_kjv` | King James Version (1611/1769) | Inglês | Domínio público | [bibleapi/bibleapi-bibles-json](https://github.com/bibleapi/bibleapi-bibles-json) — `kjv.json` |
+| `en_web` | World English Bible | Inglês | Domínio público | [seven1m/open-bibles](https://github.com/seven1m/open-bibles) — `eng-web.usfx.xml` (notas de rodapé e referências cruzadas retiradas do versículo) |
+| `en_asv` | American Standard Version (1901) | Inglês | Domínio público | [bibleapi/bibleapi-bibles-json](https://github.com/bibleapi/bibleapi-bibles-json) — `asv.json` |
+| `en_ylt` | Young's Literal Translation (1898) | Inglês | Domínio público | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) — `formats/json/YLT.json` |
+| `en_bbe` | Bible in Basic English (1949/1965) | Inglês | Domínio público | [seven1m/open-bibles](https://github.com/seven1m/open-bibles) — `eng-bbe.usfx.xml` (títulos dos salmos marcados com `<…>` passam a `[…]`) |
 
-Todas são reconstruíveis a partir da fonte com `npm run bible:build`.
+Todas são reconstruíveis a partir da fonte com `npm run bible:build`. A fonte da `pt_almeida`
+(`por-almeida.usfx.xml`) saiu do open-bibles em 2026; para gerar só algumas traduções sem tocar
+nas outras, use `node scripts/build-bible-data.mjs --only=en_web,en_asv` — as demais mantêm o
+`meta.json` já publicado.
 
 ### Observações de procedência
 
@@ -57,6 +64,10 @@ disponíveis quando o próprio usuário instala uma cópia que já tenha licenç
 | `pt_ol` | O Livro (2000) | Biblica |
 | `pt_mens` | A Mensagem (2016) | Editora Vida |
 | `pt_vfl` | Versão Fácil de Ler (2017) | Bible League International |
+| `en_niv` | New International Version (2011) | Biblica |
+| `en_nkjv` | New King James Version (1982) | Thomas Nelson |
+| `en_esv` | English Standard Version (2016) | Crossway |
+| `en_gnt` | Good News Translation (1992) | American Bible Society |
 
 A lista sai de `LICENSED_SLOTS`, em `scripts/build-bible-data.mjs`; `catalog.json`
 é gerado a partir dela. Acrescentar um slot é acrescentar **nome, sigla e

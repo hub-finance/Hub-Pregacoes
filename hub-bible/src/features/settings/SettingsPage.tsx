@@ -335,8 +335,8 @@ export default function SettingsPage() {
             <ul className="stack small muted" style={{ gap: 6 }}>
               {(translations.data ?? []).map((t) => (
                 <li key={t.id}>
-                  <strong>{t.name}</strong> — {t.license}
-                  {t.publisher ? ` · ${t.publisher}` : ''}
+                  <strong>{t.name}</strong> — {tr(t.license ?? '')}
+                  {t.publisher ? ` · ${tr(t.publisher)}` : ''}
                 </li>
               ))}
             </ul>

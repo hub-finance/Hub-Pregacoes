@@ -1,3 +1,4 @@
+import { getLang, t } from '../i18n';
 import { separatePsalmTitles } from './psalmTitles';
 import { db, now } from '../db/db';
 import type {
@@ -39,6 +40,17 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /* -------------------------------- catálogo ------------------------------- */
+
+/**
+ * Traduções do idioma da interface primeiro (sort estável: dentro de cada
+ * idioma a ordem do catálogo não muda). Quem usa o app em inglês acha as
+ * Bíblias em inglês no topo; em português nada muda de lugar.
+ */
+export function byAppLanguage<T extends { language?: string }>(list: T[]): T[] {
+  const en = getLang() === 'en';
+  const rank = (t: T) => ((t.language ?? 'pt').startsWith('en') === en ? 0 : 1);
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
 
 /** Traduções embutidas + traduções importadas pelo usuário. */
 export async function loadCatalog(force = false): Promise<TranslationInfo[]> {
@@ -127,7 +139,7 @@ export async function getBook(translation: string, book: string): Promise<Cached
      traz aquele livro. Módulos só do Novo Testamento são comuns. */
   const local = await storedMeta(translation);
   if (local) {
-    throw new Error(`${local.shortName} não traz o livro de ${bookName(book)}.`);
+    throw new Error(t('{trad} não traz o livro de {livro}.', { trad: local.shortName, livro: bookName(book) }));
   }
 
   const payload = await fetchJson<{ chapters: string[][] }>(`${BASE}${translation}/${book}.json`);
@@ -402,7 +414,7 @@ export function normalizeImportedBible(data: unknown): NormalizedBible {
     return { books: filled, strongs: extractStrongs(filled) };
   }
 
-  throw new Error('Formato de arquivo não reconhecido.');
+  throw new Error(t('Formato de arquivo não reconhecido.'));
 }
 
 /** Sigla ou nome de livro, em qualquer grafia usual, -> código OSIS. */
@@ -447,7 +459,7 @@ export async function storeTranslation(
   { meta: incomingMeta, strongs, pericopes }: StoreOptions = {},
 ): Promise<ImportResult> {
   const osisList = Object.keys(books).filter((k) => CANON_BY_OSIS.has(k));
-  if (!osisList.length) throw new Error('Nenhum livro reconhecido no arquivo.');
+  if (!osisList.length) throw new Error(t('Nenhum livro reconhecido no arquivo.'));
 
   const bookMetas: BookMeta[] = [];
   let verses = 0;
