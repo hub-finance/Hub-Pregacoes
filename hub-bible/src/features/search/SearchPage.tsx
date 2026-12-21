@@ -23,6 +23,7 @@ import {
   recentTargets,
   type PickedVerses,
 } from '../../core/data/collectVerses';
+import { t } from '../../core/i18n';
 
 type Scope = 'all' | 'AT' | 'NT' | string;
 
@@ -145,15 +146,15 @@ export default function SearchPage() {
     const p = pickedVerses();
     if (!p) return;
     const ok = await copyToClipboard(formatShareText(pickedText(p), pickedReference(p), p.translationLabel));
-    notify(ok ? 'Versículo copiado.' : 'Não foi possível copiar.');
+    notify(ok ? t('Versículo copiado.') : t('Não foi possível copiar.'));
   };
 
   const sharePicked = async () => {
     const p = pickedVerses();
     if (!p) return;
     const result = await shareText({ title: pickedReference(p), text: formatShareText(pickedText(p), pickedReference(p), p.translationLabel) });
-    if (result === 'copied') notify('Copiado — cole onde quiser enviar.');
-    else if (result === 'failed') notify('Não foi possível enviar.');
+    if (result === 'copied') notify(t("Copiado — cole onde quiser enviar."));
+    else if (result === 'failed') notify(t("Não foi possível enviar."));
   };
 
   const takeTo = async (kind: 'sermon' | 'study', id?: string) => {
@@ -161,11 +162,11 @@ export default function SearchPage() {
     if (!p) return;
     if (kind === 'sermon') {
       const sid = await addToSermon(p, id);
-      notify(id ? 'Versículo acrescentado à mensagem.' : 'Mensagem nova criada no Gerador.');
+      notify(id ? t('Versículo acrescentado à mensagem.') : t('Mensagem nova criada no Gerador.'));
       navigate(`/sermoes/${sid}`);
     } else {
       const st = await addToStudy(p, id);
-      notify(id ? 'Versículo acrescentado ao estudo.' : 'Estudo novo criado no Centro de Estudos.');
+      notify(id ? t('Versículo acrescentado ao estudo.') : t('Estudo novo criado no Centro de Estudos.'));
       navigate(`${studyRoute(st)}/${st.id}`);
     }
     setTakeOpen(false);
@@ -174,7 +175,7 @@ export default function SearchPage() {
   const previewBody = previewHit && (
     <div className="stack" style={{ gap: 'var(--sp-3)' }}>
       {previewLoading ? (
-        <p className="small dim">Carregando…</p>
+        <p className="small dim">{t("Carregando…")}</p>
       ) : (
         <>
           <div className="verse-preview-context">
@@ -204,21 +205,21 @@ export default function SearchPage() {
         <>
           <p className="small dim" style={{ margin: 0 }}>
             {picked.length === 1
-              ? 'Toque em outros versículos para juntar a este.'
-              : `${picked.length} versículos escolhidos — toque de novo para tirar.`}
+              ? t('Toque em outros versículos para juntar a este.')
+              : t('{n} versículos escolhidos — toque de novo para tirar.', { n: picked.length })}
           </p>
           <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
             <button className="btn btn-sm" onClick={copyPicked}>
               <Icon name="copy" size={16} />
-              Copiar
+              {t("Copiar")}
             </button>
             <button className="btn btn-sm" onClick={sharePicked}>
               <Icon name="share" size={16} />
-              Enviar
+              {t("Enviar")}
             </button>
             <button className="btn btn-sm btn-primary" onClick={() => setTakeOpen(true)}>
               <Icon name="plus" size={16} />
-              Levar para mensagem ou estudo
+              {t("Levar para mensagem ou estudo")}
             </button>
           </div>
         </>
@@ -229,7 +230,7 @@ export default function SearchPage() {
           onClick={() => navigate(`/biblia/${previewHit.book}/${previewHit.chapter}?v=${previewHit.verse}`)}
         >
           <Icon name="book" size={16} />
-          Abrir no leitor
+          {t("Abrir no leitor")}
         </button>
         <button
           className="btn btn-sm"
@@ -245,10 +246,10 @@ export default function SearchPage() {
               text: previewHit.text,
               category: 'promessas',
             });
-            notify('Adicionado aos favoritos.');
+            notify(t("Adicionado aos favoritos."));
           }}
         >
-          Favoritar
+          {t("Favoritar")}
         </button>
         <button
           className="btn btn-sm"
@@ -267,7 +268,7 @@ export default function SearchPage() {
             navigate('/anotacoes');
           }}
         >
-          Anotar
+          {t("Anotar")}
         </button>
       </div>
     </div>
@@ -314,8 +315,8 @@ export default function SearchPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Buscar"
-        lead="Pesquise por palavra, expressão entre aspas, referência ou livro."
+        title={t("Buscar")}
+        lead={t("Pesquise por palavra, expressão entre aspas, referência ou livro.")}
       />
 
       <div className="search-field" style={{ marginBottom: 'var(--sp-3)' }}>
@@ -324,12 +325,12 @@ export default function SearchPage() {
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder='Ex.: fé · "não temas" · João 3:16 · Romanos'
-          aria-label="Termo de busca"
+          placeholder={t("Ex.: fé · \"não temas\" · João 3:16 · Romanos")}
+          aria-label={t("Termo de busca")}
           inputMode="search"
         />
         {query && (
-          <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setQuery('')} aria-label="Limpar">
+          <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setQuery('')} aria-label={t("Limpar")}>
             <Icon name="close" size={16} />
           </button>
         )}
@@ -349,9 +350,9 @@ export default function SearchPage() {
             📖
           </span>
           <span style={{ flex: 1, textAlign: 'left' }}>
-            <strong>Ir para {formatReference(reference)}</strong>
+            <strong>{t("Ir para")} {formatReference(reference)}</strong>
             <span className="small dim" style={{ display: 'block' }}>
-              abrir a passagem no leitor
+              {t("abrir a passagem no leitor")}
             </span>
           </span>
           <Icon name="chevron-right" size={18} className="dim" />
@@ -360,19 +361,19 @@ export default function SearchPage() {
 
       <div className="chip-row" style={{ marginBottom: 'var(--sp-3)' }}>
         <button className={`chip${scope === 'all' ? ' active' : ''}`} onClick={() => setScope('all')}>
-          Toda a Bíblia
+          {t("Toda a Bíblia")}
         </button>
         <button className={`chip${scope === 'AT' ? ' active' : ''}`} onClick={() => setScope('AT')}>
-          Antigo Testamento
+          {t("Antigo Testamento")}
         </button>
         <button className={`chip${scope === 'NT' ? ' active' : ''}`} onClick={() => setScope('NT')}>
-          Novo Testamento
+          {t("Novo Testamento")}
         </button>
         <button className={`chip${phrase ? ' active' : ''}`} onClick={() => setPhrase((v) => !v)}>
-          Frase exata
+          {t("Frase exata")}
         </button>
         <button className={`chip${wholeWord ? ' active' : ''}`} onClick={() => setWholeWord((v) => !v)}>
-          Palavra inteira
+          {t("Palavra inteira")}
         </button>
       </div>
 
@@ -381,9 +382,9 @@ export default function SearchPage() {
           className="select"
           value={CANON.some((b) => b.osis === scope) ? scope : ''}
           onChange={(e) => setScope(e.target.value || 'all')}
-          aria-label="Filtrar por livro"
+          aria-label={t("Filtrar por livro")}
         >
-          <option value="">Filtrar por livro específico…</option>
+          <option value="">{t("Filtrar por livro específico…")}</option>
           {bookOptions.map((b) => (
             <option key={b.osis} value={b.osis}>
               {b.name}
@@ -395,20 +396,20 @@ export default function SearchPage() {
       {preparing && (
         <div className="card stack" style={{ marginBottom: 'var(--sp-4)' }}>
           <p className="small">
-            Preparando a busca offline — baixando o texto de {meta.data?.name ?? translation}.
+            {t("Preparando a busca offline — baixando o texto de")} {meta.data?.name ?? translation}.
           </p>
-          <ProgressBar value={(preparing.done / preparing.total) * 100} label="Baixando livros" />
+          <ProgressBar value={(preparing.done / preparing.total) * 100} label={t("Baixando livros")} />
         </div>
       )}
 
-      {searching && !preparing && <p className="small dim">Buscando…</p>}
+      {searching && !preparing && <p className="small dim">{t("Buscando…")}</p>}
 
       {!searching && query.trim().length >= 2 && (
         <p className="small dim" style={{ marginBottom: 'var(--sp-3)' }}>
           {total === 0
-            ? 'Nenhuma ocorrência encontrada.'
-            : `${total} ocorrência(s) em ${grouped.length} livro(s) · ${tookMs} ms${
-                total > hits.length ? ` · exibindo as ${hits.length} primeiras` : ''
+            ? t('Nenhuma ocorrência encontrada.')
+            : `${t('{n} ocorrência(s) em {l} livro(s)', { n: total, l: grouped.length })} · ${tookMs} ms${
+                total > hits.length ? ` · ${t('exibindo as {n} primeiras', { n: hits.length })}` : ''
               }`}
         </p>
       )}
@@ -416,42 +417,42 @@ export default function SearchPage() {
       {!query.trim() && (
         <EmptyState
           icon="search"
-          title="O que você quer encontrar hoje?"
-          description='Digite uma palavra ("graça"), uma expressão entre aspas ("não temas") ou uma referência (João 3:16).'
+          title={t("O que você quer encontrar hoje?")}
+          description={t("Digite uma palavra (\"graça\"), uma expressão entre aspas (\"não temas\") ou uma referência (João 3:16).")}
         />
       )}
 
-      <Sheet open={takeOpen} title="Levar para…" onClose={() => setTakeOpen(false)}>
+      <Sheet open={takeOpen} title={t("Levar para…")} onClose={() => setTakeOpen(false)}>
         <div className="stack" style={{ gap: 'var(--sp-3)' }}>
           {(() => { const p = pickedVerses(); return p ? <p className="small dim" style={{ margin: 0 }}>{pickedReference(p)}</p> : null; })()}
           <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
             <button className="btn btn-primary" onClick={() => takeTo('sermon')}>
               <Icon name="sermon" size={16} />
-              Nova mensagem no Gerador
+              {t("Nova mensagem no Gerador")}
             </button>
             <button className="btn btn-primary" onClick={() => takeTo('study')}>
               <Icon name="folder" size={16} />
-              Novo estudo no Centro de Estudos
+              {t("Novo estudo no Centro de Estudos")}
             </button>
           </div>
           {targets.data && targets.data.sermons.length > 0 && (
             <div className="stack" style={{ gap: 'var(--sp-1)' }}>
-              <strong className="small">Acrescentar a uma mensagem</strong>
+              <strong className="small">{t("Acrescentar a uma mensagem")}</strong>
               {targets.data.sermons.map((s) => (
                 <button key={s.id} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={() => takeTo('sermon', s.id)}>
                   <Icon name="sermon" size={16} />
-                  <span className="truncate">{s.title || 'Mensagem sem título'}</span>
+                  <span className="truncate">{s.title || t('Mensagem sem título')}</span>
                 </button>
               ))}
             </div>
           )}
           {targets.data && targets.data.studies.length > 0 && (
             <div className="stack" style={{ gap: 'var(--sp-1)' }}>
-              <strong className="small">Acrescentar a um estudo</strong>
+              <strong className="small">{t("Acrescentar a um estudo")}</strong>
               {targets.data.studies.map((s) => (
                 <button key={s.id} className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={() => takeTo('study', s.id)}>
                   <Icon name="folder" size={16} />
-                  <span className="truncate">{s.title || 'Estudo sem título'}</span>
+                  <span className="truncate">{s.title || t('Estudo sem título')}</span>
                 </button>
               ))}
             </div>

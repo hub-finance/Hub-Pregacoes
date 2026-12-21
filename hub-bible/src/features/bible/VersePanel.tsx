@@ -4,6 +4,7 @@ import { StrongContent } from './StrongSheet';
 import { CommentaryContent } from './CommentarySheet';
 import { CrossRefContent } from './CrossRefSheet';
 import { AiContent } from './AiContent';
+import { t as tr } from '../../core/i18n';
 
 export type VersePanelTab = 'strong' | 'commentary' | 'crossref' | 'ai';
 
@@ -52,12 +53,12 @@ export function VersePanel({
     <aside className="side-panel" role="complementary" aria-label={reference}>
       <header className="side-panel-head">
         <h2 className="side-panel-title truncate">{reference}</h2>
-        <button className="icon-btn" onClick={onClose} aria-label="Fechar painel">
+        <button className="icon-btn" onClick={onClose} aria-label={tr("Fechar painel")}>
           <Icon name="close" />
         </button>
       </header>
 
-      <nav className="verse-panel-tabs" aria-label="Recursos do versículo">
+      <nav className="verse-panel-tabs" aria-label={tr("Recursos do versículo")}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -67,7 +68,7 @@ export function VersePanel({
             role="tab"
           >
             <Icon name={t.icon} size={15} />
-            <span>{t.label}</span>
+            <span>{tr(t.label)}</span>
           </button>
         ))}
       </nav>

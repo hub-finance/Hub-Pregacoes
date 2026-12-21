@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Icon } from './Icon';
+import { t } from '../core/i18n';
 
 interface SidePanelProps {
   open: boolean;
@@ -24,7 +25,7 @@ export function SidePanel({ open, title, onClose, children }: SidePanelProps) {
     <aside className="side-panel" role="complementary" aria-label={title}>
       <header className="side-panel-head">
         <h2 className="side-panel-title truncate">{title}</h2>
-        <button className="icon-btn" onClick={onClose} aria-label="Fechar painel">
+        <button className="icon-btn" onClick={onClose} aria-label={t("Fechar painel")}>
           <Icon name="close" />
         </button>
       </header>

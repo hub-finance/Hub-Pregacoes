@@ -1,5 +1,6 @@
 import { Sheet } from '../../components/Sheet';
 import { AiContent } from './AiContent';
+import { t } from '../../core/i18n';
 
 interface Props {
   open: boolean;
@@ -18,7 +19,7 @@ export function AiSheet({
   open, onClose, book, chapter, verse, reference, passage, translation, onNavigate, chapterMode,
 }: Props) {
   return (
-    <Sheet open={open} title={`Análise — ${reference}`} onClose={onClose}>
+    <Sheet open={open} title={`${t('Análise')} — ${reference}`} onClose={onClose}>
       <AiContent
         book={book}
         chapter={chapter}

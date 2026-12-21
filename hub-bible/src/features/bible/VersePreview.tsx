@@ -5,6 +5,7 @@ import { Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks';
 import { getChapter } from '../../core/bible/repository';
 import { bookName } from '../../core/bible/canon';
+import { t as tr } from '../../core/i18n';
 
 export interface PreviewTarget {
   book: string;
@@ -49,14 +50,14 @@ export function VersePreview({ target, translation, onBack, onNavigate }: Props)
       <div className="row" style={{ gap: 'var(--sp-2)', alignItems: 'center' }}>
         <button className="btn btn-ghost btn-sm" onClick={onBack}>
           <Icon name="chevron-left" size={18} />
-          Voltar
+          {tr("Voltar")}
         </button>
         <strong className="truncate" style={{ flex: 1, minWidth: 0 }}>{previewLabel(target)}</strong>
       </div>
 
       {chapter.loading && <Spinner />}
       {chapter.data && !chapter.data.length && (
-        <p className="dim">Esta passagem não está na tradução em uso.</p>
+        <p className="dim">{tr("Esta passagem não está na tradução em uso.")}</p>
       )}
       {!!chapter.data?.length && (
         <div className="verse-preview-context">
@@ -80,7 +81,7 @@ export function VersePreview({ target, translation, onBack, onNavigate }: Props)
           }}
         >
           <Icon name="book" size={16} />
-          Abrir no leitor
+          {tr("Abrir no leitor")}
         </button>
       </div>
     </div>

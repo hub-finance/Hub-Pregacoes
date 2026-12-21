@@ -4,6 +4,7 @@ import { Sheet } from '../../components/Sheet';
 import { bookName, normalize } from '../../core/bible/canon';
 import { parseReference } from '../../core/bible/reference';
 import type { BookMeta } from '../../core/db/types';
+import { t as tr } from '../../core/i18n';
 
 interface Props {
   open: boolean;
@@ -74,11 +75,11 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
       footer={
         showVerses ? (
           <button className="btn btn-ghost btn-block" onClick={() => setPendingChapter(null)}>
-            ← Voltar aos capítulos
+            {tr("← Voltar aos capítulos")}
           </button>
         ) : showChapters ? (
           <button className="btn btn-ghost btn-block" onClick={() => setPending(null)}>
-            ← Voltar aos livros
+            {tr("← Voltar aos livros")}
           </button>
         ) : undefined
       }
@@ -90,11 +91,11 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Livro ou referência (ex.: joão, 1co, Jo 3:16)"
-              aria-label="Filtrar livro ou digitar uma referência"
+              placeholder={tr("Livro ou referência (ex.: joão, 1co, Jo 3:16)")}
+              aria-label={tr("Filtrar livro ou digitar uma referência")}
             />
             {query && (
-              <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setQuery('')} aria-label="Limpar">
+              <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setQuery('')} aria-label={tr("Limpar")}>
                 <Icon name="close" size={16} />
               </button>
             )}
@@ -105,7 +106,7 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
               className="btn btn-primary btn-block"
               onClick={() => onSelect(reference.book, reference.chapter, reference.verse)}
             >
-              Ir para {bookName(reference.book)} {reference.chapter}
+              {tr("Ir para")} {bookName(reference.book)} {reference.chapter}
               {reference.verse ? `:${reference.verse}` : ''}
             </button>
           )}
@@ -138,7 +139,7 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
                 <span className="dim small mono-num">{b.chapters}</span>
               </button>
             ))}
-            {!filtered.length && <p className="dim small">Nenhum livro encontrado.</p>}
+            {!filtered.length && <p className="dim small">{tr("Nenhum livro encontrado.")}</p>}
           </div>
         </>
       )}
@@ -168,9 +169,9 @@ export function BookPicker({ open, books, book, chapter, onClose, onSelect }: Pr
             className="btn btn-primary btn-block"
             onClick={() => onSelect(pending!.osis, pendingChapter!)}
           >
-            Abrir o capítulo inteiro
+            {tr("Abrir o capítulo inteiro")}
           </button>
-          <p className="small dim">Ou comece por um versículo:</p>
+          <p className="small dim">{tr("Ou comece por um versículo:")}</p>
           <div
             className="grid"
             style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(52px, 1fr))', gap: 'var(--sp-2)' }}

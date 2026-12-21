@@ -8,6 +8,7 @@ import { lookupCommentary } from '../../core/data/commentaries';
 import { OSIS_TO_MYBIBLE_NUMBER } from '../../core/bible/mybible';
 import { linkifyReferences } from '../../core/bible/linkify';
 import { VersePreview, usePreview } from './VersePreview';
+import { t } from '../../core/i18n';
 
 /* ─── conteúdo reutilizável (VersePanel e CommentarySheet) ─── */
 
@@ -64,7 +65,7 @@ export function CommentaryContent({ book, chapter, verse, translation, onNavigat
       {data.loading && <Spinner />}
 
       {data.data && !data.data.length && !data.loading && (
-        <p className="dim">Nenhum comentário para este versículo nos módulos instalados.</p>
+        <p className="dim">{t("Nenhum comentário para este versículo nos módulos instalados.")}</p>
       )}
 
       {names.length > 1 && (
@@ -89,7 +90,7 @@ export function CommentaryContent({ book, chapter, verse, translation, onNavigat
                 <Icon name="book" size={16} />
                 <strong style={{ fontSize: '0.92rem' }}>{match.commentaryName}</strong>
                 {match.isFootnotes && (
-                  <span className="badge" style={{ fontSize: '0.7rem' }}>nota de rodapé</span>
+                  <span className="badge" style={{ fontSize: '0.7rem' }}>{t("nota de rodapé")}</span>
                 )}
               </div>
               {(match.verseFrom !== match.verseTo || match.verseFrom !== verse) && (
@@ -126,7 +127,7 @@ interface Props {
 }
 
 export function CommentarySheet({ open, onClose, book, chapter, verse, reference, translation, inline }: Props) {
-  const panelTitle = `${reference} — comentários`;
+  const panelTitle = `${reference} — ${t('comentários')}`;
 
   const content = open ? (
     <CommentaryContent book={book} chapter={chapter} verse={verse} translation={translation} onNavigate={onClose} />

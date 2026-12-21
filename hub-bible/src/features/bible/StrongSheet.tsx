@@ -10,6 +10,7 @@ import { verseWords } from '../../core/bible/mybible';
 import { lookupStrong } from '../../core/data/dictionaries';
 import { findGroupForStrong, type SemanticGroup } from '../../core/bible/reference-data';
 import type { StrongTag } from '../../core/db/types';
+import { t as tr } from '../../core/i18n';
 
 /* ─── conteúdo reutilizável (VersePanel e StrongSheet) ─── */
 
@@ -68,7 +69,7 @@ export function StrongContent({ translation, book, chapter, verse, onNavigate, i
       {data.loading && <Spinner />}
 
       {data.data && !codesByWord.size && (
-        <p className="dim">Este versículo não traz números de Strong nesta tradução.</p>
+        <p className="dim">{tr("Este versículo não traz números de Strong nesta tradução.")}</p>
       )}
 
       {data.data && codesByWord.size > 0 && (
@@ -118,9 +119,9 @@ export function StrongContent({ translation, book, chapter, verse, onNavigate, i
 
               {definitions.data && !definitions.data.length && (
                 <div className="notice">
-                  <span>Nenhum dicionário importado traz este verbete.</span>
+                  <span>{tr("Nenhum dicionário importado traz este verbete.")}</span>
                   <Link to="/config" onClick={onNavigate} className="small" style={{ fontWeight: 600 }}>
-                    Importar dicionário
+                    {tr("Importar dicionário")}
                   </Link>
                 </div>
               )}
@@ -151,7 +152,7 @@ export function StrongContent({ translation, book, chapter, verse, onNavigate, i
                 <div className="card stack" style={{ gap: 'var(--sp-2)' }}>
                   <div className="row" style={{ gap: 'var(--sp-2)', alignItems: 'center' }}>
                     <Icon name="book" size={16} className="dim" />
-                    <strong className="small">Versículos com este termo</strong>
+                    <strong className="small">{tr("Versículos com este termo")}</strong>
                   </div>
                   <div className="stack" style={{ gap: 'var(--sp-3)' }}>
                     {occurrences.data.map((o, i) => (

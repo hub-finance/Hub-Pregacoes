@@ -12,6 +12,7 @@ import { useToast } from '../../components/Toast';
 import { SelectInput } from '../../components/ui';
 import { Markdown } from '../assistant/Markdown';
 import { previewLabel } from './VersePreview';
+import { t as tr } from '../../core/i18n';
 
 const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
   { id: 'exegese', label: 'Exegese', icon: '🔬' },
@@ -87,17 +88,17 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
         navigate(path);
       }
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Não foi possível levar o estudo.');
+      notify(err instanceof Error ? err.message : tr('Não foi possível levar o estudo.'));
     } finally {
       setBusy('');
     }
   };
   return (
     <div className="card stack ai-take" style={{ gap: 'var(--sp-3)' }}>
-      <strong>Levar este estudo</strong>
+      <strong>{tr("Levar este estudo")}</strong>
       <div className="grid grid-2" style={{ gap: 'var(--sp-2)' }}>
         <SelectInput
-          label="Formato"
+          label={tr("Formato")}
           value={format}
           onChange={(v) => setFormat(v as typeof format)}
           options={[
@@ -108,7 +109,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
           ]}
         />
         {format !== 'painel' && <SelectInput
-          label="Cores"
+          label={tr("Cores")}
           value={palette}
           onChange={(v) => setPalette(v as typeof palette)}
           options={[
@@ -122,7 +123,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
       <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
         <button className="btn btn-primary" disabled={!!busy} onClick={() => run('estudos')}>
           <Icon name="folder" size={18} />
-          <span>{busy === 'estudos' ? 'Gerando…' : 'Mandar para o Centro de Estudos'}</span>
+          <span>{busy === 'estudos' ? tr('Gerando…') : tr('Mandar para o Centro de Estudos')}</span>
         </button>
         <button className="btn" disabled={!!busy} onClick={() => run('pdf')}>
           <Icon name="download" size={18} />
@@ -130,7 +131,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
         </button>
       </div>
       <p className="small dim" style={{ margin: 0 }}>
-        No Centro de Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.
+        {tr("No Centro de Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.")}
       </p>
     </div>
   );
@@ -146,7 +147,7 @@ function DeepenInAssistant({ reference, onNavigate }: { reference: string; onNav
   return (
     <button type="button" className="btn btn-sm btn-ghost ai-deepen" onClick={go}>
       <Icon name="bible-study" size={16} />
-      <span>Aprofundar no assistente</span>
+      <span>{tr("Aprofundar no assistente")}</span>
     </button>
   );
 }
@@ -175,7 +176,7 @@ export function AiContent({
       const text = parsed.verse ? (verses[parsed.verse - 1] ?? '') : verses.join(' ');
       setPreview({ ref, label, text });
     } catch {
-      setPreview({ ref, label: ref, text: 'Versículo não encontrado nesta tradução.' });
+      setPreview({ ref, label: ref, text: tr('Versículo não encontrado nesta tradução.') });
     } finally {
       setPreviewLoading(false);
     }
@@ -252,7 +253,7 @@ export function AiContent({
       }
     } catch (err) {
       if (!abortRef.current) {
-        setError(err instanceof Error ? err.message : 'Erro ao analisar a passagem.');
+        setError(err instanceof Error ? err.message : tr('Erro ao analisar a passagem.'));
       }
     } finally {
       if (!abortRef.current) setLoading(false);
@@ -293,17 +294,17 @@ export function AiContent({
       <div className="stack" style={{ padding: 'var(--sp-3)', gap: 'var(--sp-3)' }}>
         <button className="btn btn-ghost btn-sm" onClick={handleBack} style={{ alignSelf: 'flex-start' }}>
           <Icon name="chevron-left" size={16} />
-          <span>Voltar</span>
+          <span>{tr("Voltar")}</span>
         </button>
 
         <p className="small dim" style={{ margin: 0 }}>
-          {taskList.find((t) => t.id === activeTask)?.label} — {reference}
+          {tr(taskList.find((t) => t.id === activeTask)?.label ?? '')} — {reference}
         </p>
 
         {loading && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-4) 0' }}>
             <span className="spinner" />
-            <span className="small dim">Analisando…</span>
+            <span className="small dim">{tr("Analisando…")}</span>
           </div>
         )}
 
@@ -311,7 +312,7 @@ export function AiContent({
           <div className="card" style={{ borderColor: 'var(--danger)' }}>
             <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>{error}</p>
             <button className="btn btn-sm" onClick={() => runTask(activeTask, true)} style={{ marginTop: 'var(--sp-2)' }}>
-              Tentar novamente
+              {tr("Tentar novamente")}
             </button>
           </div>
         )}
@@ -320,7 +321,7 @@ export function AiContent({
           <div className="stack" style={{ gap: 'var(--sp-3)' }}>
             {fromCache && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-                <span className="small dim" style={{ fontStyle: 'italic' }}>Análise salva anteriormente</span>
+                <span className="small dim" style={{ fontStyle: 'italic' }}>{tr("Análise salva anteriormente")}</span>
                 {getAiProvider() && (
                   <button
                     className="btn btn-ghost btn-sm"
@@ -328,7 +329,7 @@ export function AiContent({
                     style={{ marginLeft: 'auto' }}
                   >
                     <Icon name="reset" size={14} />
-                    <span>Gerar novamente</span>
+                    <span>{tr("Gerar novamente")}</span>
                   </button>
                 )}
               </div>
@@ -347,7 +348,7 @@ export function AiContent({
             {result.suggestedReferences.length > 0 && (
               <div>
                 <p className="small" style={{ fontWeight: 600, marginBottom: 'var(--sp-1)' }}>
-                  Referências sugeridas
+                  {tr("Referências sugeridas")}
                 </p>
                 <div className="row row-wrap" style={{ gap: 'var(--sp-1)' }}>
                   {result.suggestedReferences.map((ref) => (
@@ -365,7 +366,7 @@ export function AiContent({
                 {previewLoading && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
                     <span className="spinner" />
-                    <span className="small dim">Carregando versículo…</span>
+                    <span className="small dim">{tr("Carregando versículo…")}</span>
                   </div>
                 )}
 
@@ -381,7 +382,7 @@ export function AiContent({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
                       <strong className="small">{preview.label}</strong>
-                      <button className="icon-btn" onClick={() => setPreview(null)} aria-label="Fechar">
+                      <button className="icon-btn" onClick={() => setPreview(null)} aria-label={tr("Fechar")}>
                         <Icon name="close" size={14} />
                       </button>
                     </div>
@@ -405,7 +406,7 @@ export function AiContent({
             )}
             <DeepenInAssistant reference={reference} onNavigate={onNavigate} />
             <p className="small dim" style={{ margin: 0 }}>
-              Fonte: {result.provider}
+              {tr("Fonte:")} {result.provider}
             </p>
           </div>
         )}
@@ -416,7 +417,7 @@ export function AiContent({
   return (
     <div className="stack" style={{ padding: 'var(--sp-3)', gap: 'var(--sp-2)' }}>
       <p className="small dim" style={{ margin: 0 }}>
-        Escolha uma análise para <strong>{reference}</strong>
+        {tr("Escolha uma análise para")} <strong>{reference}</strong>
       </p>
 
       <div className="stack" style={{ gap: 'var(--sp-1)' }}>
@@ -427,10 +428,10 @@ export function AiContent({
             onClick={() => runTask(task.id)}
           >
             <span className="ai-task-icon">{task.icon}</span>
-            <span>{task.label}</span>
+            <span>{tr(task.label)}</span>
             {savedTasks.has(task.id) && (
               <span className="small dim" style={{ marginLeft: 'auto', marginRight: 'var(--sp-2)', fontSize: '0.72rem' }}>
-                salva
+                {tr("salva")}
               </span>
             )}
             <Icon name="chevron-right" size={16} />
@@ -441,22 +442,21 @@ export function AiContent({
       {needsKey && (
         <div className="notice ai-needs-key" role="status">
           <p className="small" style={{ margin: 0 }}>
-            As análises usam IA, e este aparelho ainda não tem uma chave ativa. Coloque a sua chave do ChatGPT, do
-            Claude ou do Gemini em Configurações › IA — chaves de API.
+            {tr("As análises usam IA, e este aparelho ainda não tem uma chave ativa. Coloque a sua chave do ChatGPT, do Claude ou do Gemini em Configurações › IA — chaves de API.")}
           </p>
           <Link className="btn btn-sm btn-primary" to="/config" onClick={onNavigate}>
-            Configurar a IA
+            {tr("Configurar a IA")}
           </Link>
         </div>
       )}
 
       <p className="small dim" style={{ margin: 0, marginTop: 'var(--sp-2)' }}>
-        A análise gera comentários sobre a passagem. O texto bíblico vem sempre do repositório local.
+        {tr("A análise gera comentários sobre a passagem. O texto bíblico vem sempre do repositório local.")}
       </p>
 
       <div className="ai-deepen-box">
         <DeepenInAssistant reference={reference} onNavigate={onNavigate} />
-        <span className="small dim">Estudo em seções, com os seus materiais — também sem IA.</span>
+        <span className="small dim">{tr("Estudo em seções, com os seus materiais — também sem IA.")}</span>
       </div>
     </div>
   );

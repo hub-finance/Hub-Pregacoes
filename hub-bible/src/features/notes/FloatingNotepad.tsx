@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { useToast } from '../../components/Toast';
 import { createNote, getNote, updateNote } from '../../core/data/notes';
 import type { VerseRef } from '../../core/db/types';
+import { t } from '../../core/i18n';
 
 /**
  * Bloco de anotações flutuante sobre a Bíblia.
@@ -263,7 +264,7 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
     noteId.current = undefined;
     setText('');
     setSavedAt(null);
-    notify('Anotação guardada. Folha em branco.');
+    notify(t("Anotação guardada. Folha em branco."));
     areaRef.current?.focus();
   };
 
@@ -282,8 +283,8 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
           setOpen(true);
           requestAnimationFrame(() => areaRef.current?.focus());
         }}
-        aria-label="Abrir o bloco de anotações"
-        title="Bloco de anotações"
+        aria-label={t("Abrir o bloco de anotações")}
+        title={t("Bloco de anotações")}
       >
         <Icon name="note" size={22} />
       </button>
@@ -294,7 +295,7 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
     <section
       className={`notepad-float${wide ? '' : ' docked'}`}
       style={wide ? { left: place.x, top: place.y, width: place.w, height: place.h } : undefined}
-      aria-label="Bloco de anotações"
+      aria-label={t("Bloco de anotações")}
     >
       <header className="notepad-float-head" onPointerDown={(e) => arrastar(e, 'mover')}>
         <Icon name="note" size={16} className="dim" />
@@ -302,13 +303,13 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
         <span className="spacer" />
         {wide && <span className="notepad-float-grip" aria-hidden="true" />}
         <span className="spacer" />
-        <button className="icon-btn" onClick={inserirReferencia} aria-label="Inserir a referência no texto">
+        <button className="icon-btn" onClick={inserirReferencia} aria-label={t("Inserir a referência no texto")}>
           <Icon name="book" size={16} />
         </button>
-        <button className="icon-btn" onClick={() => void novaAnotacao()} aria-label="Começar outra anotação">
+        <button className="icon-btn" onClick={() => void novaAnotacao()} aria-label={t("Começar outra anotação")}>
           <Icon name="plus" size={16} />
         </button>
-        <button className="icon-btn" onClick={fechar} aria-label="Fechar o bloco de anotações">
+        <button className="icon-btn" onClick={fechar} aria-label={t("Fechar o bloco de anotações")}>
           <Icon name="close" size={16} />
         </button>
       </header>
@@ -318,8 +319,8 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
         className="notepad-float-area"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Escreva o que vier…"
-        aria-label="Anotação"
+        placeholder={t("Escreva o que vier…")}
+        aria-label={t("Anotação")}
         spellCheck
       />
 
@@ -331,7 +332,7 @@ export function FloatingNotepad({ reference, verseRef }: Props) {
             className="notepad-float-resize"
             onPointerDown={(e) => arrastar(e, 'tamanho')}
             role="separator"
-            aria-label="Redimensionar"
+            aria-label={t("Redimensionar")}
           />
         )}
       </footer>

@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast';
 import { createNote, filterNotes, listNotes, removeNote, updateNote } from '../../core/data/notes';
 import { parseReference } from '../../core/bible/reference';
 import type { Note } from '../../core/db/types';
+import { t as tr } from '../../core/i18n';
 
 /** Anotações vinculadas ao texto bíblico ou a documentos ministeriais. */
 export default function NotesPage() {
@@ -39,7 +40,7 @@ export default function NotesPage() {
 
   const save = async () => {
     if (!draft.content.trim() && !draft.title.trim()) {
-      notify('Escreva algo antes de salvar.', 'error');
+      notify(tr("Escreva algo antes de salvar."), 'error');
       return;
     }
     const parsed = parseReference(draft.reference);
@@ -63,17 +64,17 @@ export default function NotesPage() {
       });
     }
     setEditing(null);
-    notify('Anotação salva.');
+    notify(tr("Anotação salva."));
   };
 
   return (
     <div className="page">
       <PageHeader
-        title="Anotações"
-        lead={`${notes?.length ?? 0} anotação(ões).`}
+        title={tr("Anotações")}
+        lead={tr('{n} anotação(ões).', { n: notes?.length ?? 0 })}
         actions={
           <button className="btn btn-primary" onClick={openNew}>
-            Nova anotação
+            {tr("Nova anotação")}
           </button>
         }
       />
@@ -83,19 +84,19 @@ export default function NotesPage() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por texto, referência ou etiqueta"
-          aria-label="Buscar anotações"
+          placeholder={tr("Buscar por texto, referência ou etiqueta")}
+          aria-label={tr("Buscar anotações")}
         />
       </div>
 
       {!filtered.length ? (
         <EmptyState
           icon="note"
-          title="Nenhuma anotação ainda"
-          description="Selecione um versículo na leitura e toque em Anotar, ou crie uma anotação livre."
+          title={tr("Nenhuma anotação ainda")}
+          description={tr("Selecione um versículo na leitura e toque em Anotar, ou crie uma anotação livre.")}
           action={
             <button className="btn btn-primary btn-sm" onClick={openNew}>
-              Criar anotação
+              {tr("Criar anotação")}
             </button>
           }
         />
@@ -137,10 +138,10 @@ export default function NotesPage() {
                   dois botões por anotação competem com o texto */}
               <div className="row row-wrap notepad-actions">
                 <button className="btn btn-sm btn-ghost" onClick={() => openEdit(note)}>
-                  Editar
+                  {tr("Editar")}
                 </button>
                 <button className="btn btn-sm btn-ghost" onClick={() => setRemoving(note)}>
-                  Excluir
+                  {tr("Excluir")}
                 </button>
               </div>
             </article>
@@ -150,15 +151,15 @@ export default function NotesPage() {
 
       <Sheet
         open={!!editing}
-        title={editing?.id ? 'Editar anotação' : 'Nova anotação'}
+        title={editing?.id ? tr('Editar anotação') : tr('Nova anotação')}
         onClose={() => setEditing(null)}
         footer={
           <>
             <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setEditing(null)}>
-              Cancelar
+              {tr("Cancelar")}
             </button>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={save}>
-              Salvar
+              {tr("Salvar")}
             </button>
           </>
         }
@@ -172,15 +173,15 @@ export default function NotesPage() {
             className="note-form-ref"
             value={draft.reference}
             onChange={(e) => setDraft((d) => ({ ...d, reference: e.target.value }))}
-            placeholder="João 15:5 — opcional"
-            aria-label="Referência (opcional)"
+            placeholder={tr("João 15:5 — opcional")}
+            aria-label={tr("Referência (opcional)")}
           />
           <input
             className="note-form-title"
             value={draft.title}
             onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
-            placeholder="Título"
-            aria-label="Título"
+            placeholder={tr("Título")}
+            aria-label={tr("Título")}
           />
           {/* o campo grande é o motivo da tela existir, e ocupa o que sobrar */}
           <textarea
@@ -188,23 +189,23 @@ export default function NotesPage() {
             className="note-form-text"
             value={draft.content}
             onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
-            placeholder="Escreva aqui…"
-            aria-label="Anotação"
+            placeholder={tr("Escreva aqui…")}
+            aria-label={tr("Anotação")}
             rows={10}
           />
-          <TagInput label="Etiquetas" tags={draft.tags} onChange={(tags) => setDraft((d) => ({ ...d, tags }))} />
+          <TagInput label={tr("Etiquetas")} tags={draft.tags} onChange={(tags) => setDraft((d) => ({ ...d, tags }))} />
         </div>
       </Sheet>
 
       <ConfirmDialog
         open={!!removing}
-        title="Excluir anotação"
-        message="Esta anotação será removida do dispositivo."
+        title={tr("Excluir anotação")}
+        message={tr("Esta anotação será removida do dispositivo.")}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing) await removeNote(removing.id);
           setRemoving(null);
-          notify('Anotação excluída.');
+          notify(tr("Anotação excluída."));
         }}
       />
     </div>

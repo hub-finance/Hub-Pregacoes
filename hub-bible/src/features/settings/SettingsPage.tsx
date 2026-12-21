@@ -46,12 +46,12 @@ export default function SettingsPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Configurações" lead="Ajuste o aplicativo ao seu jeito de ler e ministrar." />
+      <PageHeader title={tr("Configurações")} lead={tr("Ajuste o aplicativo ao seu jeito de ler e ministrar.")} />
 
       {/* ------------------------------ idioma ------------------------------ */}
       <section className="section" style={{ marginTop: 0 }}>
         <div className="section-head">
-          <h2 className="section-title">Idioma · Language</h2>
+          <h2 className="section-title">{tr("Idioma · Language")}</h2>
         </div>
         <div className="card stack">
           <div className="row" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
@@ -66,17 +66,17 @@ export default function SettingsPage() {
       {/* ------------------------------ perfil ------------------------------ */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Perfil</h2>
+          <h2 className="section-title">{tr("Perfil")}</h2>
         </div>
         <div className="card stack">
           <TextInput
-            label="Como devemos chamar você?"
+            label={tr("Como devemos chamar você?")}
             value={settings.userName}
             onChange={(userName) => update({ userName })}
-            placeholder="Pr. João"
+            placeholder={tr("Pr. João")}
           />
           <p className="small dim">
-            Usado apenas na saudação da tela inicial. Nada é enviado para fora do dispositivo.
+            {tr("Usado apenas na saudação da tela inicial. Nada é enviado para fora do dispositivo.")}
           </p>
         </div>
       </section>
@@ -84,11 +84,11 @@ export default function SettingsPage() {
       {/* ---------------------------- aparência ---------------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Aparência e leitura</h2>
+          <h2 className="section-title">{tr("Aparência e leitura")}</h2>
         </div>
         <div className="card stack">
           <SelectInput
-            label="Tema"
+            label={tr("Tema")}
             value={settings.theme}
             onChange={(theme) => update({ theme: theme as ThemeChoice })}
             options={[
@@ -107,13 +107,13 @@ export default function SettingsPage() {
             ]}
           />
           <Toggle
-            label="Alto contraste"
-            description="Aumenta o contraste do texto e das bordas."
+            label={tr("Alto contraste")}
+            description={tr("Aumenta o contraste do texto e das bordas.")}
             checked={settings.contrast === 'high'}
             onChange={(on) => update({ contrast: on ? 'high' : 'normal' })}
           />
           <RangeInput
-            label="Tamanho da fonte"
+            label={tr("Tamanho da fonte")}
             value={scaleToPoints(settings.fontScale)}
             min={FONT_POINTS_MIN}
             max={FONT_POINTS_MAX}
@@ -122,7 +122,7 @@ export default function SettingsPage() {
             onChange={(v) => update({ fontScale: pointsToScale(v) })}
           />
           <RangeInput
-            label="Espaçamento entre linhas"
+            label={tr("Espaçamento entre linhas")}
             value={settings.leading}
             min={1.4}
             max={2.4}
@@ -130,7 +130,7 @@ export default function SettingsPage() {
             onChange={(leading) => update({ leading })}
           />
           <RangeInput
-            label="Largura do texto"
+            label={tr("Largura do texto")}
             value={settings.measure}
             min={28}
             max={100}
@@ -139,7 +139,7 @@ export default function SettingsPage() {
             onChange={(measure) => update({ measure })}
           />
           <SelectInput
-            label="Estilo do texto bíblico"
+            label={tr("Estilo do texto bíblico")}
             value={settings.readerStyle ?? 'tema'}
             onChange={(v) =>
           update(
@@ -152,19 +152,19 @@ export default function SettingsPage() {
             options={READER_STYLE_OPTIONS}
           />
           <SelectInput
-            label="Tipo de letra na leitura"
+            label={tr("Tipo de letra na leitura")}
             value={settings.readerFont}
             onChange={(v) => update({ readerFont: v as ReaderFont })}
             options={READER_FONT_OPTIONS}
           />
           <SelectInput
-            label="Tipo de letra no Assistente bíblico"
+            label={tr("Tipo de letra no Assistente bíblico")}
             value={settings.assistantFont}
             onChange={(v) => update({ assistantFont: v as ReaderFont })}
             options={READER_FONT_OPTIONS}
           />
           <RangeInput
-            label="Tamanho da letra no Assistente bíblico e na aba Estudar"
+            label={tr("Tamanho da letra no Assistente bíblico e na aba Estudar")}
             value={Math.round((settings.assistantScale ?? 1) * 100)}
             min={85}
             max={160}
@@ -173,7 +173,7 @@ export default function SettingsPage() {
             onChange={(v) => update({ assistantScale: v / 100 })}
           />
           <SelectInput
-            label="Disposição dos versículos"
+            label={tr("Disposição dos versículos")}
             value={settings.verseLayout}
             onChange={(v) => update({ verseLayout: v as 'paragraph' | 'lines' })}
             options={[
@@ -182,7 +182,7 @@ export default function SettingsPage() {
             ]}
           />
           <SelectInput
-            label="Alinhamento do texto"
+            label={tr("Alinhamento do texto")}
             value={settings.textAlign}
             onChange={(v) => update({ textAlign: v as 'left' | 'justify' })}
             options={[
@@ -191,7 +191,7 @@ export default function SettingsPage() {
             ]}
           />
           <SelectInput
-            label="Capitular do capítulo"
+            label={tr("Capitular do capítulo")}
             value={settings.dropCap ? 'on' : 'off'}
             onChange={(v) => update({ dropCap: v === 'on' })}
             options={[
@@ -202,7 +202,7 @@ export default function SettingsPage() {
           <div className="reader" style={{ padding: 0, margin: 0 }}>
             <p style={{ margin: 0 }}>
               <span className="verse-num">5</span>
-              Eu sou a videira; vós sois as varas. Quem permanece em mim e eu nele, esse dá muito fruto.
+              {tr("Eu sou a videira; vós sois as varas. Quem permanece em mim e eu nele, esse dá muito fruto.")}
             </p>
           </div>
         </div>
@@ -211,17 +211,17 @@ export default function SettingsPage() {
       {/* ---------------------------- traduções ---------------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Traduções</h2>
+          <h2 className="section-title">{tr("Traduções")}</h2>
         </div>
         <div className="card stack">
           <SelectInput
-            label="Tradução padrão"
+            label={tr("Tradução padrão")}
             value={settings.defaultTranslation}
             onChange={(defaultTranslation) => update({ defaultTranslation })}
             options={options.length ? options : [{ value: settings.defaultTranslation, label: 'Carregando…' }]}
           />
           <SelectInput
-            label="Disposição da comparação"
+            label={tr("Disposição da comparação")}
             value={settings.compareLayout}
             onChange={(v) => update({ compareLayout: v as 'stacked' | 'columns' })}
             options={[
@@ -238,9 +238,9 @@ export default function SettingsPage() {
       {/* --------------------------- categorias ---------------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Categorias de marcação</h2>
+          <h2 className="section-title">{tr("Categorias de marcação")}</h2>
           <button className="btn btn-sm" onClick={() => setCategorySheet(true)}>
-            Nova categoria
+            {tr("Nova categoria")}
           </button>
         </div>
         <div className="card">
@@ -248,7 +248,7 @@ export default function SettingsPage() {
             {categories.map((c) => (
               <span key={c.id} className="chip">
                 <span className="chip-dot" style={{ background: c.color }} aria-hidden="true" />
-                {c.label}
+                {tr(c.label)}
                 {settings.customCategories.some((x) => x.id === c.id) && (
                   <button
                     aria-label={`Remover ${c.label}`}
@@ -268,12 +268,11 @@ export default function SettingsPage() {
       {/* ----------------------- backup e privacidade ----------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Backup e privacidade</h2>
+          <h2 className="section-title">{tr("Backup e privacidade")}</h2>
         </div>
         <div className="card stack">
           <p className="small muted">
-            Suas anotações, sermões e estudos ficam neste dispositivo, em banco local. Sem entrar numa conta
-            em Sincronização, nada é enviado para servidores — e a cópia de segurança é a sua rede.
+            {tr("Suas anotações, sermões e estudos ficam neste dispositivo, em banco local. Sem entrar numa conta em Sincronização, nada é enviado para servidores — e a cópia de segurança é a sua rede.")}
           </p>
           <BackupPanel />
           <div className="row row-wrap">
@@ -281,13 +280,13 @@ export default function SettingsPage() {
               className="btn btn-ghost"
               onClick={async () => {
                 await clearScriptureCache();
-                notify('Texto bíblico local removido. Ele será baixado novamente quando necessário.');
+                notify(tr("Texto bíblico local removido. Ele será baixado novamente quando necessário."));
               }}
             >
-              Limpar texto bíblico baixado
+              {tr("Limpar texto bíblico baixado")}
             </button>
             <button className="btn btn-danger" onClick={() => setConfirmWipe(true)}>
-              Excluir todos os meus dados
+              {tr("Excluir todos os meus dados")}
             </button>
           </div>
         </div>
@@ -296,7 +295,7 @@ export default function SettingsPage() {
       {/* --------------------------- estudo guiado ----------------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">IA — chaves de API (ChatGPT, Claude, Gemini)</h2>
+          <h2 className="section-title">{tr("IA — chaves de API (ChatGPT, Claude, Gemini)")}</h2>
         </div>
         <div className="card stack">
           <AiConfigPanel />
@@ -306,7 +305,7 @@ export default function SettingsPage() {
       {/* ----------------------- sincronização ----------------------- */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Sincronização</h2>
+          <h2 className="section-title">{tr("Sincronização")}</h2>
         </div>
         <div className="card stack">
           <SyncPanel />
@@ -316,23 +315,22 @@ export default function SettingsPage() {
       {/* ------------------------------ sobre ------------------------------ */}
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">Sobre</h2>
+          <h2 className="section-title">{tr("Sobre")}</h2>
         </div>
         <div className="card stack">
           <div className="row">
-            <span style={{ flex: 1 }}>Farol da Palavra</span>
+            <span style={{ flex: 1 }}>{tr("Farol da Palavra")}</span>
             <span className="badge">v{APP_VERSION}</span>
           </div>
           <Link className="btn btn-sm" to="/novidades" style={{ alignSelf: 'flex-start' }}>
-            Novidades — o que mudou
+            {tr("Novidades — o que mudou")}
           </Link>
           <p className="small muted">
-            Bíblia, estudo, devocional e sermões em um só lugar. Antes se chamava Hub Bible. Funciona offline
-            e pode ser instalado na tela inicial do seu tablet ou celular.
+            {tr("Bíblia, estudo, devocional e sermões em um só lugar. Antes se chamava Hub Bible. Funciona offline e pode ser instalado na tela inicial do seu tablet ou celular.")}
           </p>
           <div>
             <p className="section-title" style={{ marginBottom: 'var(--sp-2)' }}>
-              Direitos do texto bíblico
+              {tr("Direitos do texto bíblico")}
             </p>
             <ul className="stack small muted" style={{ gap: 6 }}>
               {(translations.data ?? []).map((t) => (
@@ -343,26 +341,26 @@ export default function SettingsPage() {
               ))}
             </ul>
             <p className="small dim" style={{ marginTop: 'var(--sp-2)' }}>
-              Traduções protegidas por direitos autorais não são distribuídas com o aplicativo.
+              {tr("Traduções protegidas por direitos autorais não são distribuídas com o aplicativo.")}
             </p>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={() => {
             reset();
-            notify('Configurações restauradas para o padrão.');
+            notify(tr("Configurações restauradas para o padrão."));
           }}>
-            Restaurar configurações padrão
+            {tr("Restaurar configurações padrão")}
           </button>
         </div>
       </section>
 
       <Sheet
         open={categorySheet}
-        title="Nova categoria de marcação"
+        title={tr("Nova categoria de marcação")}
         onClose={() => setCategorySheet(false)}
         footer={
           <>
             <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setCategorySheet(false)}>
-              Cancelar
+              {tr("Cancelar")}
             </button>
             <button
               className="btn btn-primary"
@@ -372,7 +370,7 @@ export default function SettingsPage() {
                 if (!label) return;
                 const id = slugify(label);
                 if (categories.some((c) => c.id === id)) {
-                  notify('Já existe uma categoria com esse nome.', 'error');
+                  notify(tr("Já existe uma categoria com esse nome."), 'error');
                   return;
                 }
                 update({
@@ -380,17 +378,17 @@ export default function SettingsPage() {
                 });
                 setNewCategory('');
                 setCategorySheet(false);
-                notify('Categoria criada.');
+                notify(tr("Categoria criada."));
               }}
             >
-              Criar
+              {tr("Criar")}
             </button>
           </>
         }
       >
-        <TextInput label="Nome" value={newCategory} onChange={setNewCategory} placeholder="Missões" />
+        <TextInput label={tr("Nome")} value={newCategory} onChange={setNewCategory} placeholder={tr("Missões")} />
         <label className="field">
-          <span>Cor</span>
+          <span>{tr("Cor")}</span>
           <input
             type="color"
             value={newColor}
@@ -402,15 +400,15 @@ export default function SettingsPage() {
 
       <ConfirmDialog
         open={confirmWipe}
-        title="Excluir todos os dados"
-        message="Favoritos, anotações, marcações, sermões, Rhema, cursos, materiais e planos serão apagados deste dispositivo. Esta ação não pode ser desfeita."
-        confirmLabel="Excluir tudo"
+        title={tr("Excluir todos os dados")}
+        message={tr("Favoritos, anotações, marcações, sermões, Rhema, cursos, materiais e planos serão apagados deste dispositivo. Esta ação não pode ser desfeita.")}
+        confirmLabel={tr("Excluir tudo")}
         onCancel={() => setConfirmWipe(false)}
         onConfirm={async () => {
           await clearUserData();
           update({ lastPosition: DEFAULT_SETTINGS.lastPosition });
           setConfirmWipe(false);
-          notify('Todos os dados pessoais foram excluídos.');
+          notify(tr("Todos os dados pessoais foram excluídos."));
         }}
       />
     </div>

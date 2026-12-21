@@ -57,6 +57,11 @@ function AppShell({ children }: { children: ReactNode }) {
   const nameRef = useRef<HTMLSpanElement>(null);
   useFitOneLine(nameRef, collapsed);
   const searchHere = useScopedSearch();
+  const currentItem = NAV_ITEMS.find((i) =>
+    i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
+  );
+  const titleRef = useRef<HTMLSpanElement>(null);
+  useFitOneLine(titleRef, location.pathname, 0.74);
   // o "+" da barra de baixo: criar mensagem, estudo, perguntar ou anotar
   const [createOpen, setCreateOpen] = useState(false);
   const go = (to: string) => {
@@ -190,10 +195,11 @@ function AppShell({ children }: { children: ReactNode }) {
             <Icon name="home" size={22} />
           </button>
           <div className="brand" style={{ flex: 1, minWidth: 0 }}>
-            <span className="topbar-title truncate">
-              {t(NAV_ITEMS.find((i) =>
-                i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
-              )?.label ?? 'Farol da Palavra')}
+            {/* no celular vai o nome curto (Assistente, Guias…), e a letra
+                encolhe o bastante para caber ao lado das bandeiras */}
+            <span className="topbar-title truncate" ref={titleRef}>
+              <span className="topbar-title-long">{t(currentItem?.label ?? 'Farol da Palavra')}</span>
+              <span className="topbar-title-short">{t(currentItem?.shortLabel ?? currentItem?.label ?? 'Farol da Palavra')}</span>
             </span>
           </div>
           <LanguageToggle className="topbar-lang" />
@@ -266,7 +272,7 @@ function AppShell({ children }: { children: ReactNode }) {
  * letra do sistema multiplica todo texto, e só a medida real enxerga isso.
  * Como a largura cresce na mesma proporção da letra, um ou dois passos bastam.
  */
-function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown) {
+function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown, minScale = 0) {
   useLayoutEffect(() => {
     const el = ref.current;
     const parent = el?.parentElement;
@@ -276,8 +282,10 @@ function useFitOneLine(ref: React.RefObject<HTMLElement>, dep: unknown) {
       const avail = parent.clientWidth;
       if (!avail) return;
       let size = parseFloat(getComputedStyle(el).fontSize);
-      for (let i = 0; i < 4 && el.scrollWidth > avail; i++) {
-        size = Math.floor(size * (avail / el.scrollWidth) * 0.97 * 10) / 10;
+      // abaixo do piso, o texto fica com reticências em vez de miúdo demais
+      const floor = size * minScale;
+      for (let i = 0; i < 4 && el.scrollWidth > avail && size > floor; i++) {
+        size = Math.max(floor, Math.floor(size * (avail / el.scrollWidth) * 0.97 * 10) / 10);
         el.style.fontSize = `${size}px`;
       }
     };
