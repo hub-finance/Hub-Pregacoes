@@ -1376,4 +1376,8 @@ export const EN: Record<string, string> = {
   "Juventude": "Youth",
   "Vida cristã": "Christian living",
   "Outros": "Other",
+  "Pedido": "Request",
+  "Fontes": "Sources",
+  "1 parte": "1 part",
+  "{n} partes": "{n} parts",
 };

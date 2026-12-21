@@ -779,7 +779,7 @@ export default function AssistantPage() {
             m.role === 'user' ? (
               <div key={i} className="assistant-msg user">
                 <div className="assistant-msg-meta small dim">
-                  {m.mode === 'auditoria' ? t("Conferir interpretação") : 'Pedido'}
+                  {m.mode === 'auditoria' ? t("Conferir interpretação") : t('Pedido')}
                   {m.passage ? ` · ${m.passage}` : ''}
                   {m.material ? ` · ${t('Material:')} ${m.material}` : ''}
                   {m.depth && m.depth !== 'auto' ? ` · ${t(DEPTHS.find((d) => d.id === m.depth)?.label ?? '')}` : ''}
@@ -791,7 +791,7 @@ export default function AssistantPage() {
                 <div className="row assistant-msg-head">
                   <span className="badge">{m.engine === 'aparelho' ? t("Montado do aparelho, sem IA") : t("Comentário da IA")}</span>
                   {m.sources && m.sources.length > 0 && (
-                    <span className="small dim truncate">{m.engine === 'aparelho' ? 'Fontes' : t("Com dados do aparelho")}: {m.sources.join(', ')}</span>
+                    <span className="small dim truncate">{m.engine === 'aparelho' ? t('Fontes') : t("Com dados do aparelho")}: {m.sources.join(', ')}</span>
                   )}
                 </div>
                 <Markdown text={m.content} validRefs={new Set(m.validRefs ?? [])} onRef={openRef} onStrong={openStrong} />
@@ -889,7 +889,7 @@ export default function AssistantPage() {
                   }}
                 />
                 <span className="small dim">
-                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts} {m.parts === 1 ? 'parte' : 'partes'} · {m.words.toLocaleString(locale())} {t("palavras")}
+                  {m.format === 'pdf' ? 'PDF' : 'Word'} · {m.parts === 1 ? t('1 parte') : t('{n} partes', { n: m.parts })} · {m.words.toLocaleString(locale())} {t("palavras")}
                 </span>
               </div>
               <button className="icon-btn" aria-label={t('Apagar o material {titulo}', { titulo: m.title })} onClick={() => setMaterialToRemove(m)}>

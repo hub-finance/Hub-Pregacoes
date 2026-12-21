@@ -113,7 +113,7 @@ export function DocList<T extends BaseDoc>({
                 disabled={importing}
                 onClick={() => fileInput.current?.click()}
               >
-                <Icon name="upload" size={17} /> {importing ? tr("Importando…") : 'Importar'}
+                <Icon name="upload" size={17} /> {importing ? tr("Importando…") : tr('Importar')}
               </button>
             )}
             <button className="btn btn-primary" onClick={startNew}>
