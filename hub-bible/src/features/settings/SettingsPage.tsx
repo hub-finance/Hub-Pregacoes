@@ -14,6 +14,8 @@ import {
 } from '../../components/ui';
 import { useToast } from '../../components/Toast';
 import { useAsync } from '../../hooks';
+import { LanguageToggle } from '../../components/LanguageToggle';
+import { t as tr } from '../../core/i18n';
 import { DEFAULT_SETTINGS, READER_FONT_OPTIONS, READER_STYLE_OPTIONS, useSettings, type ReaderFont, type ReaderStyle, type ThemeChoice } from '../../core/settings/SettingsContext';
 import { BackupPanel } from './BackupPanel';
 import { clearScriptureCache, clearUserData } from '../../core/db/db';
@@ -46,8 +48,23 @@ export default function SettingsPage() {
     <div className="page">
       <PageHeader title="Configurações" lead="Ajuste o aplicativo ao seu jeito de ler e ministrar." />
 
-      {/* ------------------------------ perfil ------------------------------ */}
+      {/* ------------------------------ idioma ------------------------------ */}
       <section className="section" style={{ marginTop: 0 }}>
+        <div className="section-head">
+          <h2 className="section-title">Idioma · Language</h2>
+        </div>
+        <div className="card stack">
+          <div className="row" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+            <LanguageToggle className="lang-toggle-lg" />
+            <span className="small dim" style={{ flex: '1 1 14rem' }}>
+              {tr('Toque na bandeira para trocar o idioma do aplicativo. A Bíblia escolhida não muda: você pode ler a King James com o app em português, ou a Almeida com o app em inglês.')}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------ perfil ------------------------------ */}
+      <section className="section">
         <div className="section-head">
           <h2 className="section-title">Perfil</h2>
         </div>

@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 /**
  * Os recentes e a próxima pregação do painel da tela inicial. Tudo lido do
  * aparelho; nada sai dele.
@@ -23,7 +24,7 @@ export async function recentItems(limit = 5): Promise<RecentItem[]> {
     db.devotionals.toArray(),
   ]);
   const items: RecentItem[] = [
-    ...sermons.map((s) => ({ id: s.id, kind: 'Mensagem' as const, icon: 'sermon' as const, title: s.title || 'Mensagem sem título', path: `/sermoes/${s.id}`, updatedAt: s.updatedAt })),
+    ...sermons.map((s) => ({ id: s.id, kind: 'Mensagem' as const, icon: 'sermon' as const, title: s.title || t('Mensagem sem título'), path: `/sermoes/${s.id}`, updatedAt: s.updatedAt })),
     ...studies
       // na edição 2.0, Rhema e Escola não aparecem
       .filter((s) => HAS_RHEMA || s.shelf === 'estudos')
@@ -33,12 +34,12 @@ export async function recentItems(limit = 5): Promise<RecentItem[]> {
           id: s.id,
           kind,
           icon: (kind === 'Estudo' ? 'folder' : kind === 'Escola' ? 'school' : 'study') as RecentItem['icon'],
-          title: s.title || 'Estudo sem título',
+          title: s.title || t('Estudo sem título'),
           path: `${studyRoute(s)}/${s.id}`,
           updatedAt: s.updatedAt,
         } as RecentItem;
       }),
-    ...courses.map((c) => ({ id: c.id, kind: 'Curso' as const, icon: 'library' as const, title: c.title || 'Curso sem título', path: `/cursos/${c.id}`, updatedAt: c.updatedAt })),
+    ...courses.map((c) => ({ id: c.id, kind: 'Curso' as const, icon: 'library' as const, title: c.title || t('Curso sem título'), path: `/cursos/${c.id}`, updatedAt: c.updatedAt })),
   ];
   return items.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, limit);
 }
@@ -53,8 +54,8 @@ export async function latestSermon() {
 export function sinceLabel(ts: number, now = Date.now()): string {
   const day = (t: number) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000);
   const diff = day(now) - day(ts);
-  if (diff <= 0) return 'hoje';
-  if (diff === 1) return 'ontem';
-  if (diff < 7) return `${diff} dias`;
-  return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  if (diff <= 0) return t('hoje');
+  if (diff === 1) return t('ontem');
+  if (diff < 7) return t('{n} dias', { n: diff });
+  return new Date(ts).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' });
 }

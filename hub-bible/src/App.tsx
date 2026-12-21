@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Fragment, Suspense, lazy, useEffect } from 'react';
 import { removeConcordanceLeftovers } from './core/legacyCleanup';
 import { separateImportedPsalmTitles } from './core/bible/psalmTitles';
 import { forgetMemoryCache } from './core/bible/repository';
@@ -92,8 +92,11 @@ function useAutoBackup() {
 
 export default function App() {
   useAutoBackup();
+  const { settings } = useSettings();
   return (
-    <>
+    /* trocar a bandeira redesenha o app inteiro, para todo texto sair no
+       idioma novo de uma vez */
+    <Fragment key={settings.language ?? 'pt'}>
       <Routes>
         {/* Modo Pregação ocupa a tela inteira, sem o shell do app. */}
         <Route
@@ -174,6 +177,6 @@ export default function App() {
       </Routes>
       <UpdatePrompt />
       <WhatsNewPrompt />
-    </>
+    </Fragment>
   );
 }

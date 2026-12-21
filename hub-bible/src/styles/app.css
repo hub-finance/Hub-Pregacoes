@@ -1951,3 +1951,49 @@ input.study-section-title:focus {
   height: 100%;
   min-height: 0;
 }
+
+/* ---------------- idioma: as duas bandeiras (Brasil / Estados Unidos) ---------------- */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+.lang-flag {
+  display: inline-grid;
+  place-content: center;
+  width: 40px;
+  height: var(--tap);
+  border-radius: var(--r-md);
+  /* a bandeira apagada é a do outro idioma: um toque e ele vira o atual */
+  opacity: 0.45;
+  filter: saturate(0.5);
+  transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+.lang-flag:hover {
+  opacity: 0.8;
+  filter: none;
+}
+.lang-flag.on {
+  opacity: 1;
+  filter: none;
+}
+.lang-flag .flag-ico {
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.lang-flag.on .flag-ico {
+  box-shadow: 0 0 0 2px var(--rail-accent, var(--accent));
+}
+.lang-toggle-lg .lang-flag {
+  width: 52px;
+}
+.lang-toggle-lg .flag-ico {
+  transform: scale(1.25);
+}
+@media (max-width: 380px) {
+  .topbar-lang .lang-flag {
+    width: 34px;
+  }
+}
