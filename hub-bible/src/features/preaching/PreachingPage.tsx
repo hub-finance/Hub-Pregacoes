@@ -130,8 +130,8 @@ export default function PreachingPage() {
         .filter(Boolean)
         .forEach((part, i, all) => {
           list.push({
-            label: all.length > 1 ? `Desenv. ${i + 1}` : 'Desenvolvimento',
-            title: i === 0 ? 'Desenvolvimento' : undefined,
+            label: all.length > 1 ? tr('Desenv. {n}', { n: i + 1 }) : tr('Desenvolvimento'),
+            title: i === 0 ? tr('Desenvolvimento') : undefined,
             paragraphs: [part],
           });
         });
@@ -140,8 +140,8 @@ export default function PreachingPage() {
       (doc.blocks ?? []).forEach((block, i) => {
         if (!block.title && !block.comment && !block.scripture) return;
         list.push({
-          label: `${i + 1}. ${block.title || 'Ponto'}`,
-          title: `${i + 1}. ${block.title || 'Ponto'}`,
+          label: `${i + 1}. ${block.title || tr('Ponto')}`,
+          title: `${i + 1}. ${block.title || tr('Ponto')}`,
           scripture: block.scriptureText
             ? { text: block.scriptureText, reference: block.scripture }
             : undefined,
@@ -151,7 +151,7 @@ export default function PreachingPage() {
 
       if (doc.conclusion) list.push({ label: tr("Conclusão"), title: tr("Conclusão"), paragraphs: [doc.conclusion] });
       if (doc.application) list.push({ label: tr("Aplicação"), title: tr("Aplicação"), paragraphs: [doc.application] });
-      if (doc.appeal) list.push({ label: 'Apelo', title: 'Apelo', paragraphs: [doc.appeal] });
+      if (doc.appeal) list.push({ label: tr('Apelo'), title: tr('Apelo'), paragraphs: [doc.appeal] });
       return list;
     }
 

@@ -260,11 +260,11 @@ export function ScripturePane({ reference }: { reference?: string } = {}) {
             setPickingHighlight(false);
           }}
           actions={[
-            { id: 'fav', icon: 'star', label: 'Favoritar', onClick: toggleFavorites },
+            { id: 'fav', icon: 'star', label: t('Favoritar'), onClick: toggleFavorites },
             {
               id: 'copy',
               icon: 'copy',
-              label: 'Copiar',
+              label: t('Copiar'),
               onClick: async () => {
                 const ok = await copyToClipboard(
                   `${selectionText}\n— ${selectionReference} (${meta.data?.abbrev ?? translation})`,

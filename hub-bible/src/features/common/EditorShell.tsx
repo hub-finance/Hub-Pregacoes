@@ -74,7 +74,7 @@ export function EditorShell({
         </button>
         <div className="spacer" />
         <span className="small dim" aria-live="polite">
-          {saving ? t("Salvando…") : dirty ? t("Alterações pendentes") : 'Salvo'}
+          {saving ? t("Salvando…") : dirty ? t("Alterações pendentes") : t('Salvo')}
         </span>
         <button className="icon-btn" onClick={() => setMenu((v) => !v)} aria-label={t("Mais ações")}>
           …

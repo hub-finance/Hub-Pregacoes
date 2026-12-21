@@ -593,7 +593,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             aria-pressed={readingAll}
           >
             <Icon name={readingAll ? 'stop' : 'volume'} size={16} />
-            <span>{readingAll ? 'Parar' : 'Ouvir'}</span>
+            <span>{readingAll ? t('Parar') : t('Ouvir')}</span>
           </button>
         )}
         {isHtml && (

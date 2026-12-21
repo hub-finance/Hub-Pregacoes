@@ -137,7 +137,7 @@ export default function SermonEditorPage() {
       }
     });
     if (doc.appeal?.trim()) {
-      converted.push(newBlock('section', 'Apelo'));
+      converted.push(newBlock('section', t('Apelo')));
       converted.push(newBlock('text', escapeHtml(doc.appeal).replace(/\n/g, '<br>')));
     }
     const merged = [...content, ...converted];

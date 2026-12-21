@@ -118,7 +118,7 @@ export function LexiconHitCard({ hit: h, onQuery, onRef }: { hit: LexiconHit; on
         <span className="lexicon-meta">
           {h.translit && <em>{h.translit}</em>}
           <span className="badge">{h.code}</span>
-          <span className="small dim">{h.language === 'hebraico' ? 'Hebraico' : 'Grego'}</span>
+          <span className="small dim">{h.language === 'hebraico' ? tr('Hebraico') : tr('Grego')}</span>
           {h.pron && <span className="small dim">{tr("pronúncia:")} {h.pron}</span>}
         </span>
       </header>

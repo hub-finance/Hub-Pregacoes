@@ -196,7 +196,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
           aria-label={t("Negrito")}
           title={t("Negrito")}
         >
-          <strong>N</strong>
+          <strong>{t('N')}</strong>
         </button>
         <button
           type="button"
@@ -216,7 +216,7 @@ export function SermonBlocksEditor({ blocks, onChange }: Props) {
           aria-label={t("Sublinhado")}
           title={t("Sublinhado")}
         >
-          <u>S</u>
+          <u>{t('S')}</u>
         </button>
         <span className="format-sep" aria-hidden="true" />
         {COLORS.map((color) => (

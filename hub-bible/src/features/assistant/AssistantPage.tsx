@@ -645,7 +645,7 @@ export default function AssistantPage() {
               disabled={loading || (!text.trim() && !selectedMaterial) || passageInvalid}
             >
               <Icon name={engine === 'ia' ? 'sparkle' : 'book'} size={18} />
-              <span>{loading ? t("Estudando…") : conv.messages.length ? 'Continuar' : 'Estudar'}</span>
+              <span>{loading ? t("Estudando…") : conv.messages.length ? t('Continuar') : t('Estudar')}</span>
             </button>
           </div>
         </form>

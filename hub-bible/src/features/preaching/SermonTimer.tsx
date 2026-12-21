@@ -74,7 +74,7 @@ export function SermonTimer() {
         className="preach-timer-clock"
         onClick={toggle}
         aria-label={running ? t("Pausar cronômetro") : t("Iniciar cronômetro")}
-        title={running ? 'Pausar' : 'Iniciar'}
+        title={running ? t('Pausar') : t('Iniciar')}
       >
         <Icon name={running ? "pause" : "play"} size={20} />
         <span className="mono-num">{formatClock(elapsed)}</span>

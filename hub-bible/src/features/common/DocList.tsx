@@ -159,7 +159,7 @@ export function DocList<T extends BaseDoc>({
       <div className="chip-row" style={{ marginBottom: 'var(--sp-4)' }}>
         {categories.map((c) => (
           <button key={c} className={`chip${category === c ? ' active' : ''}`} onClick={() => setCategory(c)}>
-            {c}
+            {tr(c)}
           </button>
         ))}
       </div>
