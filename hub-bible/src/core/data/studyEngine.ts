@@ -38,6 +38,7 @@ import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
 import type { AssistantGoal } from '../ai/assistantDocument';
 import { keySentences, readMaterialTheology, sentencesAbout, sentencesCiting, type AssistantMaterial, type CitedRef, type MaterialReading, type PartReading } from './assistantMaterials';
+import { t as tr } from '../i18n';
 
 export interface EngineInput {
   text: string;
@@ -82,6 +83,13 @@ const STOP = new Set([
   'interpretação', 'correta', 'correto', 'minha', 'favor', 'fala', 'falam', 'ensina', 'ensinam', 'mostra',
   'mostram', 'existe', 'existem', 'vida', 'cristã', 'cristão', 'cristao', 'crista', 'escritura', 'escrituras',
   'tudo', 'ainda', 'muito', 'muita', 'sempre', 'nunca', 'então', 'entao', 'porque', 'quando', 'também', 'tambem',
+  // o mesmo, para quem usa o app em inglês
+  'the', 'and', 'for', 'about', 'what', 'which', 'who', 'how', 'does', 'did', 'this', 'that', 'these', 'those',
+  'with', 'from', 'into', 'your', 'mine', 'study', 'analyze', 'analyse', 'explain', 'compare', 'prepare', 'show',
+  'find', 'check', 'sermon', 'message', 'doctrine', 'word', 'meaning', 'means', 'bible', 'deeply', 'systematic',
+  'summary', 'summarize', 'want', 'would', 'like', 'tell', 'say', 'says', 'god', 'lord', 'christ', 'book',
+  'chapter', 'verse', 'exegesis', 'interpretation', 'correct', 'please', 'teach', 'teaches', 'life', 'christian',
+  'scripture', 'scriptures', 'still', 'much', 'always', 'never', 'then', 'because', 'when', 'also', 'make', 'give',
 ]);
 
 /* ─────────────────────────────── utilidades ─────────────────────────────── */
@@ -316,7 +324,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
     const h = ` ${plain(t)} `;
     return chosen.some((e) => variantsOf(e).some((v) => h.includes(` ${v} `) || (v.length >= 6 && h.includes(` ${v.slice(0, 5)}`))));
   };
-  if (chosen.length) sources.add('dicionário teológico');
+  if (chosen.length) sources.add(tr('dicionário teológico'));
 
   /* sem passagem citada: os textos vêm do verbete; sem verbete, da busca */
   let searchTerm = '';
@@ -351,11 +359,11 @@ async function gather(input: EngineInput): Promise<Gathered> {
     keyTexts.push(...balance(pool, lim.texts));
     if (found.length) {
       searchTerm = found[0];
-      sources.add(`busca na Bíblia por ${found.map((w) => `"${w}"`).join(' e ')}`);
+      sources.add(tr('busca na Bíblia por {words}', { words: found.map((w) => `"${w}"`).join(tr(' e ')) }));
     }
   }
   const texts = keyTexts.slice(0, Math.max(lim.texts, main ? 1 : 0));
-  if (texts.length) sources.add('texto da Bíblia em uso');
+  if (texts.length) sources.add(tr('texto da Bíblia em uso'));
 
   /* língua original: códigos, transliterações e os termos dos verbetes */
   const codes: string[] = [];
@@ -385,12 +393,12 @@ async function gather(input: EngineInput): Promise<Gathered> {
     if (builtin) {
       lexicon.push({
         code,
-        source: 'léxico embutido',
-        text: `${builtin.translit ?? ''}${builtin.lemma ? ` (${builtin.lemma})` : ''}. Definição só em inglês no léxico embutido; importe um léxico em português em Configurações › Traduções para ver aqui.`,
+        source: tr('léxico embutido'),
+        text: `${builtin.translit ?? ''}${builtin.lemma ? ` (${builtin.lemma})` : ''}${tr('. Definição só em inglês no léxico embutido; importe um léxico em português em Configurações › Traduções para ver aqui.')}`,
       });
     }
   }
-  if (lexicon.length) sources.add(`léxico (${lexicon.map((l) => l.code).join(', ')})`);
+  if (lexicon.length) sources.add(`${tr('léxico')} (${lexicon.map((l) => l.code).join(', ')})`);
 
   /* família de palavras e concordância no original */
   const families: SemanticGroup[] = [];
@@ -414,9 +422,9 @@ async function gather(input: EngineInput): Promise<Gathered> {
       const o = code.startsWith('H') ? entry?.hebraico : entry?.grego;
       concord.push({ translit: o?.translit ?? code, code, total: hits.length, refs: balance(refsOf, lim.cross + 3) });
     }
-    if (concord.length) sources.add(`concordância no original (${strongBible.shortName ?? strongBible.id})`);
+    if (concord.length) sources.add(`${tr('concordância no original')} (${strongBible.shortName ?? strongBible.id})`);
   }
-  if (families.length) sources.add('famílias de palavras');
+  if (families.length) sources.add(tr('famílias de palavras'));
 
   /* o dicionário bíblico do pregador (importado) */
   const topics: Gathered['topics'] = [];
@@ -430,7 +438,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
       topics.push({ dictionary: d.dictionary, topic: d.topic, text: stripTags(d.definition).slice(0, 900) });
     }
   }
-  if (topics.length) sources.add('seu dicionário bíblico');
+  if (topics.length) sources.add(tr('seu dicionário bíblico'));
 
   /* comentários importados, no versículo principal */
   const comments: Gathered['comments'] = [];
@@ -441,7 +449,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
       const text = stripTags(c.text);
       if (text) comments.push({ name: c.commentaryName, ref: commentRef, text: text.length > 700 ? `${text.slice(0, 697)}…` : text });
     }
-    if (comments.length) sources.add('seus comentários');
+    if (comments.length) sources.add(tr('seus comentários'));
   }
 
   /* contexto canônico: referências cruzadas e tipologia */
@@ -451,7 +459,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
       const r = osisToRef(k);
       if (r) cross.push(r);
     }
-    if (cross.length) sources.add('referências cruzadas');
+    if (cross.length) sources.add(tr('referências cruzadas'));
   }
   const typeSet = new Map<string, TypologyPair>();
   for (const r of texts.filter((t) => t.verse)) {
@@ -497,7 +505,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
     }
     guides.push({ guide: g, steps });
   }
-  if (guides.length) sources.add('guias doutrinários');
+  if (guides.length) sources.add(tr('guias doutrinários'));
 
   // a base do pregador: pelas passagens do pedido (todas) e pelo tema, mesmo sem versículo
   const pack: Gathered['pack'] = [];
@@ -514,7 +522,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
         pack.push({ titulo: m.guide.titulo, conceito: s.conceito, resumo: s.resumo, explicacao: s.explicacao, aplicacao: s.aplicacao, textos: s.textos });
       }
     }
-    if (pack.length) sources.add('sua base doutrinária');
+    if (pack.length) sources.add(tr('sua base doutrinária'));
   }
 
   // pedido só por tema: os versículos da base do pregador viram os textos do estudo
@@ -595,7 +603,7 @@ function familySection(g: Gathered): string {
     for (const t of f.termos.slice(0, 6)) out.push(`- **${t.translit}** ${t.lemma} (${t.strong}): ${t.sentido}`);
   }
   for (const c of g.concord) {
-    out.push(`**Onde a Bíblia usa ${c.translit} (${c.code})** — ${c.total} ${c.total === 1 ? 'versículo' : 'versículos'}; alguns: ${c.refs.map((r) => `[${formatReference(r)}]`).join(', ')}.`);
+    out.push(`**${tr('Onde a Bíblia usa {w}', { w: `${c.translit} (${c.code})` })}** — ${c.total === 1 ? tr('1 versículo') : tr('{n} versículos', { n: c.total })}; ${tr('alguns:')} ${c.refs.map((r) => `[${formatReference(r)}]`).join(', ')}.`);
   }
   return out.join('\n');
 }
@@ -603,8 +611,8 @@ function familySection(g: Gathered): string {
 function originalSection(g: Gathered): string {
   const lines: string[] = [];
   for (const e of g.entries) {
-    if (e.hebraico) lines.push(`- **${e.hebraico.translit}** ${e.hebraico.palavra}${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''} — hebraico de "${e.termo}"`);
-    if (e.grego) lines.push(`- **${e.grego.translit}** ${e.grego.palavra}${e.grego.strong ? ` (${e.grego.strong})` : ''} — grego de "${e.termo}"`);
+    if (e.hebraico) lines.push(`- **${e.hebraico.translit}** ${e.hebraico.palavra}${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''} — ${tr('hebraico de')} "${e.termo}"`);
+    if (e.grego) lines.push(`- **${e.grego.translit}** ${e.grego.palavra}${e.grego.strong ? ` (${e.grego.strong})` : ''} — ${tr('grego de')} "${e.termo}"`);
   }
   for (const l of g.lexicon) lines.push(`- **${l.code}** (${l.source}): ${l.text}`);
   return lines.join('\n');
@@ -613,7 +621,7 @@ function originalSection(g: Gathered): string {
 function dictionarySection(g: Gathered): string {
   const own = g.entries.map((e) => [
     `**${e.termo}.** ${e.definicao}`,
-    e.distincao ? `\n**Distinção:** ${e.distincao}` : '',
+    e.distincao ? `\n**${tr('Distinção:')}** ${e.distincao}` : '',
     e.relacionados.length ? `\nVerbetes relacionados: ${e.relacionados.join(', ')}.` : '',
   ].join(''));
   const imported = (g.topics ?? []).map((t) => `**${t.topic}** (${t.dictionary}): ${t.text}`);
@@ -649,16 +657,16 @@ function packSection(g: Gathered): string {
   return g.pack
     .map((p) => {
       const refs = p.textos.slice(0, 3).map(osisToRef).filter(Boolean).map((r) => `[${formatReference(r!)}]`).join(', ');
-      return `- **${p.conceito}:** ${p.resumo} ${p.explicacao}${p.aplicacao ? `\n  *Aplicação:* ${p.aplicacao}` : ''}${refs ? `\n  Textos: ${refs}` : ''}`;
+      return `- **${p.conceito}:** ${p.resumo} ${p.explicacao}${p.aplicacao ? `\n  *${tr('Aplicação:')}* ${p.aplicacao}` : ''}${refs ? `\n  ${tr('Textos:')} ${refs}` : ''}`;
     })
     .join('\n');
 }
 
-const section = (title: string, body: string) => (body.trim() ? `## ${title}\n${body.trim()}` : '');
+const section = (title: string, body: string) => (body.trim() ? `## ${tr(title)}\n${body.trim()}` : '');
 
 /** Os temas vizinhos, numa linha: lembrados, não desenvolvidos. */
 const relatedLine = (g: Gathered) =>
-  g.related.length ? `*Assuntos ligados, que pedem um estudo próprio: ${g.related.join(', ')}.*` : '';
+  g.related.length ? `*${tr('Assuntos ligados, que pedem um estudo próprio: {list}.', { list: g.related.join(', ') })}*` : '';
 
 /* ───────────────────────────── os formatos ───────────────────────────── */
 
@@ -672,7 +680,7 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
     ['Na sua linha doutrinária', packSection(g)],
     ['Contexto', [
       anchor ? await immediateContext(t, anchor) : '',
-      g.cross.length ? `Referências cruzadas: ${g.cross.map((r) => `[${formatReference(r)}]`).join(', ')}.` : '',
+      g.cross.length ? tr('Referências cruzadas: {list}.', { list: g.cross.map((r) => `[${formatReference(r)}]`).join(', ') }) : '',
     ].filter(Boolean).join('\n\n')],
     ['Língua original', [originalSection(g), familySection(g)].filter(Boolean).join('\n\n')],
     ['O que o dicionário diz', dictionarySection(g)],
@@ -682,7 +690,7 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
   ];
   // numeradas só as que existem: sem comentários importados, não fica um buraco
   return [
-    blocks.filter(([, body]) => body.trim()).map(([title, body], i) => section(`${i + 1}. ${title}`, body)).join('\n\n'),
+    blocks.filter(([, body]) => body.trim()).map(([title, body], i) => section(`${i + 1}. ${tr(title)}`, body)).join('\n\n'),
     relatedLine(g),
   ].filter(Boolean).join('\n\n');
 }
@@ -699,8 +707,10 @@ const firstSentence = (text: string) => (text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[
  */
 function reflectQuestions(points: Array<{ concept: string; ref?: ParsedReference }>): string {
   const qs = points.slice(0, 4).map(({ concept, ref }) =>
-    ref ? `- O que [${formatReference(ref)}] ensina sobre ${concept.charAt(0).toLowerCase()}${concept.slice(1)}?` : `- O que a Escritura ensina sobre ${concept.charAt(0).toLowerCase()}${concept.slice(1)}?`);
-  qs.push('- Qual versículo desta folha você vai guardar no coração e confessar esta semana?');
+    ref
+      ? `- ${tr('O que {ref} ensina sobre {c}?', { ref: `[${formatReference(ref)}]`, c: `${concept.charAt(0).toLowerCase()}${concept.slice(1)}` })}`
+      : `- ${tr('O que a Escritura ensina sobre {c}?', { c: `${concept.charAt(0).toLowerCase()}${concept.slice(1)}` })}`);
+  qs.push(`- ${tr('Qual versículo desta folha você vai guardar no coração e confessar esta semana?')}`);
   return qs.join('\n');
 }
 
@@ -789,11 +799,11 @@ async function auditText(g: Gathered, input: EngineInput): Promise<string> {
     section('Contexto imediato', g.keyTexts.find((r) => r.verse) ? await immediateContext(t, g.keyTexts.find((r) => r.verse)!) : ''),
     section('Palavras no original', originalSection(g)),
     section('O que o dicionário diz', dictionarySection(g)),
-    section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${c}`).join('\n')),
+    section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${tr(c)}`).join('\n')),
     section('Sua conclusão', [
-      '**O que está correto:** ' + WRITE,
+      `**${tr('O que está correto:')}** ${tr(WRITE)}`,
       '**O que precisa ser ajustado:** ' + WRITE,
-      '**Por quê:** ' + WRITE,
+      `**${tr('Por quê:')}** ${tr(WRITE)}`,
       '**A leitura mais bem sustentada pelo texto:** ' + WRITE,
     ].join('\n\n')),
   ];
@@ -813,7 +823,7 @@ const NOTHING =
  */
 export async function buildStudyWithoutAi(input: EngineInput): Promise<EngineOutput> {
   const out = await assembleWithoutAi(input);
-  if (out.content === NOTHING) return out;
+  if (out.content === tr(NOTHING)) return out;
   const cited = [...new Set([...out.content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]))]
     .filter((c) => !!parseReference(c));
   const check = await engineCheck(out.content, cited, out.validRefs).catch(() => '');
@@ -829,7 +839,7 @@ async function assembleWithoutAi(input: EngineInput): Promise<EngineOutput> {
   if (input.material) return buildFromMaterial(input, input.material);
   const g = await gather(input);
   const empty = !g.keyTexts.length && !g.entries.length && !g.lexicon.length && !g.pack.length;
-  if (empty) return { content: NOTHING, validRefs: [], sources: [] };
+  if (empty) return { content: tr(NOTHING), validRefs: [], sources: [] };
 
   const body = input.mode === 'auditoria'
     ? await auditText(g, input)
@@ -839,8 +849,8 @@ async function assembleWithoutAi(input: EngineInput): Promise<EngineOutput> {
         ? await summaryText(g, input)
         : await studyText(g, input);
 
-  const note = '*Montado com os dados do seu aparelho, sem IA: os textos, o léxico e o dicionário como estão nas fontes. A interpretação e a aplicação são suas.*';
-  const title = input.mode === 'auditoria' ? 'Material para conferir' : g.title;
+  const note = `*${tr('Montado com os dados do seu aparelho, sem IA: os textos, o léxico e o dicionário como estão nas fontes. A interpretação e a aplicação são suas.')}*`;
+  const title = input.mode === 'auditoria' ? tr('Material para conferir') : g.title;
   const content = `# ${title}\n\n${note}\n\n${body}`;
   const cited = [...content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
   const validRefs = await validateReferences(input.translation, [...new Set(cited)]).catch(() => []);
@@ -873,7 +883,7 @@ const authorQuote = (s: string) => `- “${s.replace(/\[|\]/g, '')}”`;
 function partBlock(p: PartReading, n: number): string {
   const lines = [`### ${n}. ${p.title}`];
   lines.push(...p.central.map(authorQuote));
-  if (p.refs.length) lines.push(`Versículos citados: ${p.refs.slice(0, 6).map((r) => `[${r.label}]`).join(', ')}.`);
+  if (p.refs.length) lines.push(tr('Versículos citados: {list}.', { list: p.refs.slice(0, 6).map((r) => `[${r.label}]`).join(', ') }));
   if (p.terms.length) lines.push(`Doutrinas: ${p.terms.slice(0, 4).map((t) => t.entry.termo).join(', ')}.`);
   return lines.length > 1 ? lines.join('\n') : '';
 }
@@ -890,13 +900,13 @@ async function topQuotes(translation: string, refs: MaterialReading['refs'], lim
 function doctrineBlock(terms: MaterialReading['terms'], limit: number): string {
   return terms.slice(0, limit).map(({ entry: e, count }) => [
     `**${e.termo}** (aparece ${count} ${count === 1 ? 'vez' : 'vezes'}). ${e.definicao}`,
-    e.distincao ? `\n**Distinção:** ${e.distincao}` : '',
+    e.distincao ? `\n**${tr('Distinção:')}** ${e.distincao}` : '',
   ].join('')).join('\n\n');
 }
 
 function originalsBlock(r: MaterialReading): string {
   const lines = r.originals.map((o) => `- **${o.translit}** ${o.word}${o.strong ? ` (${o.strong})` : ''} — "${o.term}"`);
-  if (r.strongCodes.length) lines.push(`- Números de Strong citados: ${r.strongCodes.join(', ')}.`);
+  if (r.strongCodes.length) lines.push(`- ${tr('Números de Strong citados: {list}.', { list: r.strongCodes.join(', ') })}`);
   return lines.join('\n');
 }
 
@@ -926,13 +936,13 @@ async function buildFromMaterial(input: EngineInput, material: AssistantMaterial
 
   if (!reading.refs.length && !reading.terms.length && !partBlocks) {
     return {
-      content: 'Li o material, mas não encontrei versículos citados, doutrinas do dicionário nem frases centrais para montar o estudo. Confira se o arquivo tem texto (PDF escaneado como imagem não tem).',
+      content: tr('Li o material, mas não encontrei versículos citados, doutrinas do dicionário nem frases centrais para montar o estudo. Confira se o arquivo tem texto (PDF escaneado como imagem não tem).'),
       validRefs: [], sources: [],
     };
   }
 
   const theme = reading.terms[0]?.entry.termo ?? (reading.refs[0] ? reading.refs[0].label : '');
-  const label = focus === null ? 'estudo do material' : `parte ${focus + 1} do material`;
+  const label = focus === null ? tr('estudo do material') : tr('parte {n} do material', { n: focus + 1 });
   let title = theme ? `${theme} — ${label}` : label[0].toUpperCase() + label.slice(1);
   const outline = focus === null && reading.parts.length > 1
     ? reading.parts.slice(0, 30).map((p, i) => `${i + 1}. ${p.title}`).join('\n')
@@ -940,21 +950,21 @@ async function buildFromMaterial(input: EngineInput, material: AssistantMaterial
 
   let body: string;
   if (input.mode === 'auditoria') {
-    title = focus === null ? 'Material para conferir' : `Material para conferir — parte ${focus + 1}`;
+    title = focus === null ? tr('Material para conferir') : tr('Material para conferir — parte {n}', { n: focus + 1 });
     const claims: string[] = [];
     for (const [i, p] of parts.entries()) {
       if (!p.central.length && !p.refs.length) continue;
       const qs = await quotes(t, p.refs.slice(0, 2).map((r) => r.ref));
-      claims.push([`### ${firstNumber + i}. ${p.title}`, ...p.central.map(authorQuote), qs ? `Os textos que o autor usa, na sua Bíblia:\n\n${qs}` : ''].filter(Boolean).join('\n'));
+      claims.push([`### ${firstNumber + i}. ${p.title}`, ...p.central.map(authorQuote), qs ? `${tr('Os textos que o autor usa, na sua Bíblia:')}\n\n${qs}` : ''].filter(Boolean).join('\n'));
     }
     body = [
       section('O que o autor afirma, e os textos que usa', claims.join('\n\n')),
       section('Doutrinas em jogo', doctrineBlock(reading.terms, lim.entries)),
-      section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${c}`).join('\n')),
+      section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${tr(c)}`).join('\n')),
       section('Sua conclusão', [
-        '**O que está correto:** ' + WRITE,
+        `**${tr('O que está correto:')}** ${tr(WRITE)}`,
         '**O que precisa ser ajustado:** ' + WRITE,
-        '**Por quê:** ' + WRITE,
+        `**${tr('Por quê:')}** ${tr(WRITE)}`,
         '**A leitura mais bem sustentada pelo texto:** ' + WRITE,
       ].join('\n\n')),
     ].filter(Boolean).join('\n\n');
@@ -999,12 +1009,12 @@ async function buildFromMaterial(input: EngineInput, material: AssistantMaterial
     ].filter(Boolean).join('\n\n');
   }
 
-  const note = '*Montado com o material que você importou e os dados do aparelho, sem IA: as frases entre aspas são do autor, os versículos são da sua Bíblia. A interpretação e a aplicação são suas.*';
+  const note = `*${tr('Montado com o material que você importou e os dados do aparelho, sem IA: as frases entre aspas são do autor, os versículos são da sua Bíblia. A interpretação e a aplicação são suas.')}*`;
   const content = `# ${title}\n\n${note}\n\n${body}`;
   const cited = [...content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
   const validRefs = await validateReferences(t, [...new Set(cited)]).catch(() => []);
-  const sources = ['material importado', 'texto da Bíblia em uso'];
-  if (reading.terms.length) sources.push('dicionário teológico');
+  const sources = [tr('material importado'), tr('texto da Bíblia em uso')];
+  if (reading.terms.length) sources.push(tr('dicionário teológico'));
   if (reading.originals.length) sources.push('termos do original');
   return { content, validRefs, sources };
 }
@@ -1069,7 +1079,7 @@ async function buildFromTwoMaterials(input: EngineInput, a: AssistantMaterial, b
 
   if (!commonRefs.length && !commonTerms.length && !ra.refs.length && !rb.refs.length) {
     return {
-      content: 'Li os dois materiais, mas não encontrei versículos citados nem doutrinas do dicionário para cruzar. Confira se os arquivos têm texto (PDF escaneado como imagem não tem).',
+      content: tr('Li os dois materiais, mas não encontrei versículos citados nem doutrinas do dicionário para cruzar. Confira se os arquivos têm texto (PDF escaneado como imagem não tem).'),
       validRefs: [], sources: [],
     };
   }
@@ -1115,8 +1125,8 @@ async function buildFromTwoMaterials(input: EngineInput, a: AssistantMaterial, b
   const adds = (label: string, m: AssistantMaterial, only: CitedRef[], terms: MaterialReading['terms']) => {
     const lines: string[] = [];
     lines.push(...keySentences(m, input.depth === 'profundo' ? 4 : 2, used).map((s) => quoteFrom(label, s)));
-    if (only.length) lines.push(`Textos que só o ${label} usa: ${only.slice(0, lim.cross).map((x) => `[${x.label}]`).join(', ')}.`);
-    if (terms.length) lines.push(`Doutrinas que só o ${label} trata: ${terms.slice(0, 4).map((x) => x.entry.termo).join(', ')}.`);
+    if (only.length) lines.push(`${tr('Textos que só o {label} usa:', { label })} ${only.slice(0, lim.cross).map((x) => `[${x.label}]`).join(', ')}.`);
+    if (terms.length) lines.push(`${tr('Doutrinas que só o {label} trata:', { label })} ${terms.slice(0, 4).map((x) => x.entry.termo).join(', ')}.`);
     return lines.join('\n');
   };
 
@@ -1128,19 +1138,19 @@ async function buildFromTwoMaterials(input: EngineInput, a: AssistantMaterial, b
   const theme = top && top.weight * 2 >= totalWeight && top.weight >= 3
     ? formatReference({ book: top.book, chapter: top.chapter })
     : commonTerms[0]?.entry.termo ?? commonRefs[0]?.label ?? ra.terms[0]?.entry.termo ?? '';
-  let title = theme ? `${theme} — dois materiais` : 'Dois materiais';
+  let title = theme ? `${theme} — ${tr('dois materiais')}` : tr('Dois materiais');
   let body: string;
 
   if (input.mode === 'auditoria') {
-    title = 'Material para conferir — dois materiais';
+    title = tr('Material para conferir — dois materiais');
     body = [
       section('O mesmo texto, duas leituras', pairs.join('\n\n')),
       section('As doutrinas em comum', doctrinePairs.join('\n\n')),
-      section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${c}`).join('\n')),
+      section('Roteiro de conferência', AUDIT_CHECKS.map((c) => `- ${tr(c)}`).join('\n')),
       section('Sua conclusão', [
         '**Onde os dois concordam com o texto:** ' + WRITE,
-        '**Onde um deles vai além do texto:** ' + WRITE,
-        '**Por quê:** ' + WRITE,
+        `**${tr('Onde um deles vai além do texto:')}** ${tr(WRITE)}`,
+        `**${tr('Por quê:')}** ${tr(WRITE)}`,
         '**A leitura mais bem sustentada pelo texto:** ' + WRITE,
       ].join('\n\n')),
     ].filter(Boolean).join('\n\n');
@@ -1181,11 +1191,11 @@ async function buildFromTwoMaterials(input: EngineInput, a: AssistantMaterial, b
     const oneB = one(b);
     body = [
       section('Em comum', [
-        commonTerms.length ? `Doutrinas: ${commonTerms.slice(0, 5).map((x) => x.entry.termo).join(', ')}.` : '',
-        passageList.length ? `Textos: ${passageList.slice(0, 4).flatMap(passageRefs).map((r) => `[${formatReference(r)}]`).join(', ')}.` : '',
+        commonTerms.length ? `${tr('Doutrinas:')} ${commonTerms.slice(0, 5).map((x) => x.entry.termo).join(', ')}.` : '',
+        passageList.length ? `${tr('Textos:')} ${passageList.slice(0, 4).flatMap(passageRefs).map((r) => `[${formatReference(r)}]`).join(', ')}.` : '',
       ].filter(Boolean).join('\n\n')),
-      section(`${M1}, em uma frase`, oneA ? `“${oneA.replace(/\[|\]/g, '')}”` : ''),
-      section(`${M2}, em uma frase`, oneB ? `“${oneB.replace(/\[|\]/g, '')}”` : ''),
+      section(tr('{name}, em uma frase', { name: M1 }), oneA ? `“${oneA.replace(/\[|\]/g, '')}”` : ''),
+      section(tr('{name}, em uma frase', { name: M2 }), oneB ? `“${oneB.replace(/\[|\]/g, '')}”` : ''),
       section('Textos-chave', await commonQuotes(Math.min(4, lim.texts))),
     ].filter(Boolean).join('\n\n');
   } else {
@@ -1199,11 +1209,11 @@ async function buildFromTwoMaterials(input: EngineInput, a: AssistantMaterial, b
     ].filter(Boolean).join('\n\n');
   }
 
-  const note = '*Montado com os dois materiais que você escolheu e os dados do aparelho, sem IA: as frases entre aspas são dos autores (Material 1 e Material 2), os versículos são da sua Bíblia. Os textos citados pelos dois vêm primeiro.*';
+  const note = `*${tr('Montado com os dois materiais que você escolheu e os dados do aparelho, sem IA: as frases entre aspas são dos autores (Material 1 e Material 2), os versículos são da sua Bíblia. Os textos citados pelos dois vêm primeiro.')}*`;
   const content = `# ${title}\n\n${note}\n\n${body}`;
   const cited = [...content.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
   const validRefs = await validateReferences(t, [...new Set(cited)]).catch(() => []);
-  const sources = ['dois materiais importados', 'texto da Bíblia em uso'];
-  if (commonTerms.length || ra.terms.length) sources.push('dicionário teológico');
+  const sources = [tr('dois materiais importados'), tr('texto da Bíblia em uso')];
+  if (commonTerms.length || ra.terms.length) sources.push(tr('dicionário teológico'));
   return { content, validRefs, sources };
 }
