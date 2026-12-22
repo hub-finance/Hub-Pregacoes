@@ -23,6 +23,10 @@
  * projeto: rode com NODE_PATH apontando para onde ele está e, se preciso,
  * CHROMIUM com o caminho do navegador.
  *   NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs
+ *
+ * Com `--especial`, gera só os ícones Android da edição limitada (farol
+ * branco sobre vermelho-vinho, escolha do dono) em `android/icones-especial/`;
+ * o workflow da edição limitada copia essa pasta por cima de `res/`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,8 +38,11 @@ const SOURCE = path.join(ROOT, 'scripts', 'icon-source', 'farol-antigo.png');
 const ICONS = path.join(ROOT, 'public', 'icons');
 const MARK = path.join(ROOT, 'src', 'assets', 'farol-mark.png');
 const RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
-const BG_TOP = '#2C3548';
-const BG_BOTTOM = '#1B2130';
+const ESPECIAL = process.argv.includes('--especial');
+const RES_OUT = ESPECIAL ? path.join(ROOT, 'android', 'icones-especial') : RES;
+// a edição limitada usa um vinho chapado, sem degradê
+const BG_TOP = ESPECIAL ? '#7B0F26' : '#2C3548';
+const BG_BOTTOM = ESPECIAL ? '#7B0F26' : '#1B2130';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -85,7 +92,9 @@ async function main() {
     return c.toDataURL('image/png');
   }, { src, D, L });
   // dourado escuro → dourado claro: a cor da marca
-  const markFull = await recolor(b64(SOURCE), [184, 137, 63], [247, 230, 182]);
+  const markFull = ESPECIAL
+    ? await recolor(b64(SOURCE), [226, 222, 222], [255, 255, 255])
+    : await recolor(b64(SOURCE), [184, 137, 63], [247, 230, 182]);
 
   // 2) a marca para o menu e o painel: recortada em volta do desenho
   const crop = (src) => page.evaluate(async (src) => {
@@ -99,6 +108,7 @@ async function main() {
     c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
     return c.toDataURL('image/png');
   }, src);
+  if (!ESPECIAL) {
   fs.mkdirSync(path.dirname(MARK), { recursive: true });
   fs.writeFileSync(MARK, fromDataUrl(await crop(markFull)));
   // nos temas pretos o dourado vira marrom sobre o preto (o dono não gostou):
@@ -110,6 +120,7 @@ async function main() {
     ['lavanda', [128, 124, 176], [232, 231, 246]],
   ]) {
     fs.writeFileSync(MARK.replace('.png', `-${name}.png`), fromDataUrl(await crop(await recolor(b64(SOURCE), D, L))));
+  }
   }
 
   /**
@@ -151,21 +162,25 @@ async function main() {
     );
   const write = async (file, size, opts) => fs.writeFileSync(file, fromDataUrl(await icon(size, opts)));
 
+
   // PWA
+  if (!ESPECIAL) {
   await write(path.join(ICONS, 'icon-192.png'), 192);
   await write(path.join(ICONS, 'icon-512.png'), 512);
   await write(path.join(ICONS, 'icon-maskable-512.png'), 512, { radius: 0, scale: 0.8 });
   await write(path.join(ICONS, 'apple-touch-icon.png'), 180, { radius: 0 });
+  }
   // Android: ícone comum, redondo e a frente do ícone adaptável (área segura ≈ 66%)
   const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
   for (const [dpi, s] of Object.entries(sizes)) {
-    const dir = path.join(RES, `mipmap-${dpi}`);
+    const dir = path.join(RES_OUT, `mipmap-${dpi}`);
+    fs.mkdirSync(dir, { recursive: true });
     await write(path.join(dir, 'ic_launcher.png'), s);
     await write(path.join(dir, 'ic_launcher_round.png'), s, { radius: 0.5, scale: 0.86 });
     await write(path.join(dir, 'ic_launcher_foreground.png'), Math.round(s * 2.25), { bg: false, scale: 0.66 });
   }
   fs.writeFileSync(
-    path.join(RES, 'values', 'ic_launcher_background.xml'),
+    (fs.mkdirSync(path.join(RES_OUT, 'values'), { recursive: true }), path.join(RES_OUT, 'values', 'ic_launcher_background.xml')),
     `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${BG_BOTTOM}</color>\n</resources>\n`,
   );
   await browser.close();

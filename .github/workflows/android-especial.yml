@@ -112,6 +112,8 @@ jobs:
           HUB_BUILD: ${{ github.run_number }}
           HUB_SPECIAL: '1'
         run: |
+          # o ícone desta edição: farol branco sobre vinho (scripts/generate-icons.mjs --especial)
+          cp -r icones-especial/. app/src/main/res/
           # o nome no ícone, em inglês (o idioma de partida desta edição)
           sed -i 's|<string name="app_name">.*</string>|<string name="app_name">Lighthouse of the Word</string>|; s|<string name="title_activity_main">.*</string>|<string name="title_activity_main">Lighthouse of the Word</string>|' app/src/main/res/values/strings.xml
           chmod +x ./gradlew
