@@ -162,7 +162,7 @@ export default function SearchPage() {
     if (!p) return;
     if (kind === 'sermon') {
       const sid = await addToSermon(p, id);
-      notify(id ? t('Versículo acrescentado à mensagem.') : t('Mensagem nova criada no Gerador.'));
+      notify(id ? t('Versículo acrescentado à mensagem.') : t('Mensagem nova criada em Sermões.'));
       navigate(`/sermoes/${sid}`);
     } else {
       const st = await addToStudy(p, id);
@@ -428,7 +428,7 @@ export default function SearchPage() {
           <div className="row row-wrap" style={{ gap: 'var(--sp-2)' }}>
             <button className="btn btn-primary" onClick={() => takeTo('sermon')}>
               <Icon name="sermon" size={16} />
-              {t("Nova mensagem no Gerador")}
+              {t("Nova mensagem em Sermões")}
             </button>
             <button className="btn btn-primary" onClick={() => takeTo('study')}>
               <Icon name="folder" size={16} />

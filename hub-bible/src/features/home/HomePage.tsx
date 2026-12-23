@@ -173,7 +173,7 @@ export default function HomePage() {
             <>
               <b className="dash-tile-title">{t('Nenhuma ainda')}</b>
               <span className="dash-tile-meta">
-                <Link to="/sermoes" className="dash-link">{t('Preparar no Gerador')}</Link>
+                <Link to="/sermoes" className="dash-link">{t('Preparar em Sermões')}</Link>
               </span>
             </>
           )}

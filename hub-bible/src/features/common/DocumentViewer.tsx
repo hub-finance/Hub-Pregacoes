@@ -666,7 +666,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
             ))}
           </div>
           <button className="btn btn-primary" disabled={htmlBusy} onClick={() => makeHtml('topicos')}>
-            {htmlBusy ? t("Transformando…") : t("Mensagem por tópicos (como no Gerador)")}
+            {htmlBusy ? t("Transformando…") : t("Mensagem por tópicos (como em Sermões)")}
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('aula')}>
             {t("Aula — folha de apostila (com tópicos e cronômetro)")}

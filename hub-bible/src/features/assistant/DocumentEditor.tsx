@@ -276,7 +276,7 @@ export function DocumentEditor({
             value={htmlFormat}
             onChange={(v) => setHtmlFormat(v as HtmlFormat)}
             options={[
-              { value: 'topicos', label: t("Mensagem por tópicos (como no Gerador)") },
+              { value: 'topicos', label: t("Mensagem por tópicos (como em Sermões)") },
               { value: 'aula', label: t("Aula — folha de apostila (com tópicos e cronômetro)") },
               { value: 'a4', label: t("Apostila em página A4") },
               { value: 'painel', label: t("Estudo no estilo do app (azul-marinho e dourado)") },
@@ -302,7 +302,7 @@ export function DocumentEditor({
             onChange={(v) => setHtmlTarget(v as HtmlTarget)}
             options={[
               { value: 'estudos', label: t("Centro de Estudos") },
-              { value: 'sermoes', label: 'Gerador' },
+              { value: 'sermoes', label: t('Sermões') },
               ...(HAS_RHEMA
                 ? [{ value: 'rhema', label: 'Rhema' }, { value: 'escola', label: t("Escola de Ministros") }]
                 : []),

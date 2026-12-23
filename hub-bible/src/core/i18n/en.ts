@@ -1596,4 +1596,11 @@ export const EN: Record<string, string> = {
   "{a} e {b}": "{a} and {b}",
   "O significado de cada um": "The meaning of each one",
   "Como se ligam": "How they connect",
+  "Sermões": "Sermons",
+  "Cursos e Treinamentos": "Courses & Training",
+  "Em Sermões": "In Sermons",
+  "Mensagem nova criada em Sermões.": "New message created in Sermons.",
+  "Nova mensagem em Sermões": "New message in Sermons",
+  "Mensagem por tópicos (como em Sermões)": "Message by points (as in Sermons)",
+  "Preparar em Sermões": "Prepare in Sermons",
 };

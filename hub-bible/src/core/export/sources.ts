@@ -35,7 +35,7 @@ export interface SourceOption {
 }
 
 export const SOURCE_LABEL: Record<ExportSourceKind, string> = {
-  sermon: 'Gerador (mensagem)',
+  sermon: 'Sermões (mensagem)',
   study: 'Rhema (estudo)',
   devotional: 'Cursos e devocionais',
   doc: 'Material da biblioteca (antigo)',

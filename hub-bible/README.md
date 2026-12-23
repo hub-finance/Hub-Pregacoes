@@ -52,7 +52,7 @@ NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os
   termo destacado. Roda offline sobre o banco local (≈600 ms para toda a Bíblia).
 
 ### Ministério
-- **Favoritos** com categoria, observação, filtro e busca.
+- **Favoritos** com categoria, observação, filtro e busca (a tela saiu do menu; abre pela Ajuda e pela rota `#/favoritos`).
 - **Marcações** em 12 categorias (Promessas, Fé, Cura, Santidade, Espírito Santo, Liderança,
   Família, Salvação, Graça, Amor, Ministério, Creme) + categorias personalizadas com cor própria.
 - **Anotações** vinculadas a versículo, capítulo, livro, sermão, estudo ou devocional.
@@ -75,7 +75,7 @@ NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os
   abrem no **Modo Aula**: Bíblia à esquerda, apostila à direita, cronômetro e tela que não
   apaga. As páginas do PDF são desenhadas conforme a rolagem, então apostilas de dezenas
   de páginas abrem sem pesar na memória do aparelho.
-- **Cursos** — o material de aula que já vem pronto, importado em **PDF, Word (.docx) ou
+- **Cursos e Treinamentos** — o material de aula que já vem pronto, importado em **PDF, Word (.docx) ou
   apresentação (.pptx)**, aberto no **Modo Aula** com a Bíblia ao lado. A aba nasceu dos
   devocionais e continua guardando os que já existiam, com texto bíblico, reflexão,
   aplicação e oração.
@@ -93,7 +93,7 @@ NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os
   PDF ou Word** importados (só no aparelho): partes, versículos citados, doutrinas, termos do
   original e frases centrais do autor (`src/core/data/assistantMaterials.ts`). Um estudo
   sistemático, uma mensagem ou um resumo construído na conversa vira documento em texto
-  corrido, editável, que sai em PDF ou Word, ou segue para o Gerador, o Rhema e o Gerar e
+  corrido, editável, que sai em PDF ou Word, ou segue para Sermões, o Rhema e o Gerar e
   Exportar.
 - **Modo Pregação**: tela cheia, texto grande, navegação por passos, tela sempre ligada.
 - **Painel “Minha vida ministerial”**: sermões, estudos, devocionais, capítulos lidos,
@@ -104,7 +104,7 @@ NODE_PATH=<pasta com playwright> node scripts/generate-icons.mjs   # regenera os
   em canvas, com referência e assinatura do app.
 - Exportação rápida de sermões, estudos, devocionais e materiais em **Markdown**, **TXT** e
   **PDF** (via impressão do sistema), pelo menu "…" de cada editor.
-- **Gerar e Exportar Arquivos** (`#/exportar`): o conteúdo já escrito vira **Word (.docx)**,
+- **Gerar e Exportar Arquivos** (`#/exportar`, fora do menu; abre por "Personalizar no Gerar e Exportar" e pelos editores): o conteúdo já escrito vira **Word (.docx)**,
   **PDF** ou **Markdown**, gerados no próprio aparelho e sem internet. Categorias e modelos
   (pregações, devocionais, estudos, treinamentos, documentos institucionais), cinco modelos
   visuais, capa com logotipo, sumário, numeração, cabeçalho e rodapé; revisão com estrutura e

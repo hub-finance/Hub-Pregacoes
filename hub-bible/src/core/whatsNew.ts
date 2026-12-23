@@ -34,6 +34,41 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-23-menu-nomes',
+    title: 'Menu mais enxuto e nomes novos',
+    items: [
+      {
+        title: 'Gerador agora é Sermões',
+        text: 'A tela onde você prepara as mensagens passou a se chamar Sermões, no menu e em todo o app. Tudo o que estava lá continua igual.',
+      },
+      {
+        title: 'Cursos agora é Cursos e Treinamentos',
+        text: 'Mesmo lugar e mesmo material, com o nome novo no menu.',
+      },
+      {
+        title: 'Favoritos e Gerar e Exportar saíram do menu',
+        text: 'Nada foi apagado: a estrela na Bíblia continua guardando versículos, e "Personalizar no Gerar e Exportar", no documento do assistente, continua abrindo com capa, tema e sumário. Os favoritos abrem pela Ajuda.',
+      },
+    ],
+    en: {
+      title: 'A leaner menu and new names',
+      items: [
+        {
+          title: 'Sermon Builder is now Sermons',
+          text: 'The screen where you prepare messages is now called Sermons, in the menu and across the app. Everything that was there stays the same.',
+        },
+        {
+          title: 'Courses is now Courses & Training',
+          text: 'Same place and same material, with the new name in the menu.',
+        },
+        {
+          title: 'Favorites and Create & Export left the menu',
+          text: 'Nothing was deleted: the star in the Bible still saves verses, and "Customize in Create and Export", in the assistant\'s document, still opens with cover, theme and table of contents. Favorites open from Help.',
+        },
+      ],
+    },
+  },
+  {
     id: '2026-12-23-varios-temas',
     title: 'Assistente: vários temas, um de cada vez',
     items: [
