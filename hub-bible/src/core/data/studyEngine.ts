@@ -146,6 +146,15 @@ interface Gathered {
   /** Temas vizinhos do pedido: só citados pelo nome, sem desenvolver. */
   related: string[];
   sources: string[];
+  /**
+   * Dois ou mais temas pedidos pelo nome ("graça, verdade e poder"): o estudo
+   * dá o significado de cada um e depois trabalha um por vez.
+   */
+  multi?: boolean;
+  /** Onde os temas aparecem juntos, par a par. */
+  links?: Array<{ a: string; b: string; refs: ParsedReference[] }>;
+  /** O nome de cada tema, como o pregador pediu, na ordem de `entries`. */
+  names?: string[];
 }
 
 const testament = (r: ParsedReference) => CANON_BY_OSIS.get(r.book)?.testament ?? 'AT';
@@ -234,10 +243,61 @@ function verbEntries(dict: TheologicalEntry[], text: string): TheologicalEntry[]
     .filter((e): e is TheologicalEntry => !!e);
 }
 
+/**
+ * Os temas pedidos pelo nome, na ordem em que aparecem: o nome inteiro do
+ * verbete ("graça", "poder" em "Dynamis — poder") ou a primeira palavra dele
+ * ("amor" → "Amor de Deus"). Em cada ponto do pedido fica um verbete só — o
+ * nome mais longo ("justificação pela fé" antes de "fé").
+ */
+/** Primeiras palavras que, sozinhas, não dizem o tema ("nova vida" não é "Nova criação"). */
+const LOOSE_FIRST = new Set(['nova', 'novo', 'vida', 'nome', 'life', 'name', 'obra', 'sola', 'santa', 'segunda', 'grande', 'tipo', 'the', 'new', 'holy', 'great', 'second', 'finished']);
+
+function namedThemes(dict: TheologicalEntry[], text: string): Array<{ entry: TheologicalEntry; word: string; name: string }> {
+  const hay = ` ${plain(text)} `;
+  const found: Array<{ entry: TheologicalEntry; word: string; at: number; end: number; exact: boolean }> = [];
+  for (const e of dict) {
+    for (const v of variantsOf(e)) {
+      const first = v.split(' ')[0];
+      const exact = hay.indexOf(` ${v} `);
+      const byFirst = first !== v && first.length >= 4 && !LOOSE_FIRST.has(first) ? hay.indexOf(` ${first} `) : -1;
+      const at = exact >= 0 ? exact : byFirst;
+      if (at < 0) continue;
+      const word = exact >= 0 ? v : first;
+      found.push({ entry: e, word, at, end: at + word.length + 1, exact: exact >= 0 });
+      break;
+    }
+  }
+  found.sort((a, b) => a.at - b.at || Number(b.exact) - Number(a.exact) || (b.end - b.at) - (a.end - a.at));
+  const out: typeof found = [];
+  for (const f of found) {
+    // o mesmo trecho do pedido já tem verbete (ou está dentro de um nome mais longo)
+    if (out.some((o) => f.at < o.end && o.at < f.end)) continue;
+    out.push(f);
+  }
+  return out.map(({ entry, word }) => ({ entry, word, name: themeName(entry, word) }));
+}
+
+/** "Dynamis — poder" pedido como "poder" vira "Poder (Dynamis)": o nome que o pregador usou vem primeiro. */
+function themeName(e: TheologicalEntry, word: string): string {
+  const parts = e.termo.split(/\s+[—–-]\s+/);
+  const i = parts.findIndex((x) => plain(x) === word);
+  if (i <= 0) return e.termo;
+  const asked = parts[i];
+  return `${asked.charAt(0).toUpperCase()}${asked.slice(1)} (${parts.filter((_, k) => k !== i).join(', ')})`;
+}
+
+/**
+ * Expressões em que a palavra não é o tema: "em verdade vos digo", "achar
+ * graça aos olhos de alguém". Versículos assim não mostram os temas juntos.
+ */
+const IDIOM = /\bfe l[oa]s?\b|\bpor amor d\w*\b|\b(?:em|na|de) verdade\b|\bach\w* graca\b|\btruly\b|\bverily\b|\bfound grace\b|\bfind grace\b/;
+
 /** "Estudo sobre ouça, creia e declare" → "Ouça, creia e declare". */
 function requestTitle(text: string): string {
   const t = text.trim().replace(/\s+/g, ' ')
     .replace(/^(?:(?:um|uma|o|a)\s+)?(?:estudo|resumo|folha(?: de apoio)?|mensagem|prega[çc][ãa]o|o que a b[ií]blia diz)\s+(?:sobre|a respeito d[eoa]s?|acerca d[eoa]s?)\s+/iu, '')
+    // o mesmo em inglês: "A study on grace, truth and power"
+    .replace(/^(?:(?:a|an|the)\s+)?(?:study|summary|handout|message|sermon|what the bible says)\s+(?:on|about|regarding)\s+/iu, '')
     .replace(/[.?!]+$/, '');
   return t.length && t.length <= 70 ? t.charAt(0).toUpperCase() + t.slice(1) : '';
 }
@@ -317,8 +377,13 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
   for (const e of chapterEntries) if (!themed.includes(e) && !byVerse.includes(e)) byVerse.push(e);
   const entries = focused ? themed : byVerse;
+  // "graça, verdade e poder": cada tema pedido pelo nome entra, na ordem do pedido
+  const named = byVerb.length ? [] : namedThemes(dict, input.text).slice(0, 5);
+  const multi = named.length >= 2;
   // "ouça, creia e declare" são três assuntos do mesmo pedido: os três entram
-  const chosen = entries.slice(0, Math.max(lim.entries, Math.min(3, byVerb.length)));
+  const chosen = multi
+    ? named.map((n) => n.entry)
+    : entries.slice(0, Math.max(lim.entries, Math.min(3, byVerb.length)));
   const related = new Set<string>(focused ? byVerse.map((e) => e.termo) : []);
   const themeStem = (t: string) => {
     const h = ` ${plain(t)} `;
@@ -535,6 +600,40 @@ async function gather(input: EngineInput): Promise<Gathered> {
     }
   }
 
+  /*
+   * Vários temas: os versículos em que dois deles aparecem juntos — primeiro
+   * os que os dois verbetes já citam, depois a busca pelas duas palavras.
+   */
+  const links: NonNullable<Gathered['links']> = [];
+  if (multi) {
+    let searched = false;
+    for (let i = 0; i < named.length; i++) {
+      for (let j = i + 1; j < named.length; j++) {
+        if (links.length >= 3) break;
+        const a = named[i];
+        const b = named[j];
+        const refs: ParsedReference[] = a.entry.textos
+          .filter((k) => b.entry.textos.includes(k))
+          .map(osisToRef).filter((r): r is ParsedReference => !!r?.verse);
+        if (refs.length < 2) {
+          await ensureSearchable(input.translation).catch(() => undefined);
+          const res = await searchScripture(`${a.word} ${b.word}`, { translation: input.translation, wholeWord: true, limit: 60 })
+            .catch(() => null);
+          searched = true;
+          for (const h of res?.hits ?? []) {
+            if (refs.length >= 2) break;
+            if (IDIOM.test(plain(h.text))) continue;
+            if (!refs.some((r) => r.book === h.book && r.chapter === h.chapter && r.verse === h.verse)) {
+              refs.push({ book: h.book, chapter: h.chapter, verse: h.verse });
+            }
+          }
+        }
+        if (refs.length) links.push({ a: a.name, b: b.name, refs: refs.slice(0, 2) });
+      }
+    }
+    if (searched && links.length) sources.add(tr('busca na Bíblia pelos temas juntos'));
+  }
+
   const cited = findRequestReferences(input.text)[0] ?? null;
   // mais de um assunto pedido: o título é o próprio pedido, não só o primeiro verbete
   const askedTitle = focused && chosen.length > 1 ? requestTitle(input.text) : '';
@@ -565,6 +664,9 @@ async function gather(input: EngineInput): Promise<Gathered> {
       .filter((r, i, all) => !all.slice(0, i).some((x) => plain(r).startsWith(plain(x)) || plain(x).startsWith(plain(r))))
       .slice(0, 4),
     sources: [...sources],
+    multi,
+    links,
+    names: multi ? named.map((n) => n.name) : undefined,
   };
 }
 
@@ -670,7 +772,75 @@ const relatedLine = (g: Gathered) =>
 
 /* ───────────────────────────── os formatos ───────────────────────────── */
 
+/** O verbete fala deste tema? (pela palavra que abre o título, como na tipologia) */
+function isAbout(title: string, e: TheologicalEntry): boolean {
+  const lead = plain(title).split(' ').find((w) => !['a', 'o', 'os', 'as', 'do', 'da', 'de', 'e', 'the', 'of'].includes(w)) ?? '';
+  return variantsOf(e).some((v) => v.split(' ').some((f) => f.length >= 4 && (f === lead || (f.length >= 6 && lead.slice(0, 5) === f.slice(0, 5)))));
+}
+
+/**
+ * Vários temas (pedido do pregador): primeiro o significado de cada um, lado a
+ * lado; depois um tema por vez, cada um com os seus textos, o original, a
+ * doutrina e Cristo; no fim, onde eles aparecem juntos.
+ */
+async function multiThemeText(g: Gathered, input: EngineInput): Promise<string> {
+  const t = input.translation;
+  const perTheme = input.depth === 'objetivo' ? 2 : input.depth === 'profundo' ? 4 : 3;
+  const blocks: Array<[string, string]> = [];
+  if (g.main) blocks.push(['O texto', await quote(t, g.main)]);
+
+  const nameOf = (e: TheologicalEntry) => g.names?.[g.entries.indexOf(e)] ?? e.termo;
+  blocks.push(['O significado de cada um', g.entries.map((e) => {
+    const orig = [
+      e.hebraico ? `${tr('hebraico')} *${e.hebraico.translit}*${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''}` : '',
+      e.grego ? `${tr('grego')} *${e.grego.translit}*${e.grego.strong ? ` (${e.grego.strong})` : ''}` : '',
+    ].filter(Boolean).join('; ');
+    const key = e.textos.map(osisToRef).find((r) => r?.verse);
+    return `- **${nameOf(e)}**${orig ? ` — ${orig}` : ''}. ${firstSentence(e.definicao)}${key ? ` ${tr('Versículo-chave:')} [${formatReference(key)}].` : ''}`;
+  }).join('\n')]);
+
+  for (const e of g.entries) {
+    const parts: string[] = [];
+    parts.push(e.definicao + (e.distincao ? `\n\n**${tr('Distinção:')}** ${e.distincao}` : ''));
+    const refs = balance(e.textos.map(osisToRef).filter((r): r is ParsedReference => !!r?.verse), perTheme);
+    const texts = await quotes(t, refs);
+    if (texts) parts.push(`### ${tr('Textos')}\n${texts}`);
+    const codes = [e.hebraico?.strong, e.grego?.strong].flatMap((c) => c?.split('+').map((x) => x.trim().toUpperCase()) ?? []);
+    const orig = [
+      e.hebraico ? `- **${e.hebraico.translit}** ${e.hebraico.palavra}${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''} — ${tr('hebraico')}` : '',
+      e.grego ? `- **${e.grego.translit}** ${e.grego.palavra}${e.grego.strong ? ` (${e.grego.strong})` : ''} — ${tr('grego')}` : '',
+      ...g.lexicon.filter((l) => codes.includes(l.code)).map((l) => `- **${l.code}** (${l.source}): ${l.text}`),
+    ].filter(Boolean);
+    if (orig.length) parts.push(`### ${tr('No original')}\n${orig.join('\n')}`);
+    const steps = g.guides.flatMap((x) => x.steps.filter((s) => s.verbete === e.id)).slice(0, 3);
+    const pack = g.pack.filter((p) => isAbout(p.conceito, e) || isAbout(p.titulo, e)).slice(0, 3);
+    const doctrine = [
+      ...pack.map((p) => `- **${p.conceito}:** ${p.resumo}${p.aplicacao ? ` *${tr('Aplicação:')}* ${p.aplicacao}` : ''}`),
+      ...steps.map((s) => {
+        const r = s.textos.slice(0, 3).map(osisToRef).filter(Boolean).map((x) => `[${formatReference(x!)}]`).join(', ');
+        return `- **${s.conceito}:** ${s.resumo}${r ? ` (${r})` : ''}`;
+      }),
+    ];
+    if (doctrine.length) parts.push(`### ${tr('Na doutrina')}\n${doctrine.join('\n')}`);
+    const types = typologySection({ ...g, types: g.types.filter((ty) => isAbout(ty.titulo, e)) });
+    if (types) parts.push(`### ${tr('Cristo e a Nova Aliança')}\n${types}`);
+    blocks.push([nameOf(e), parts.join('\n\n')]);
+  }
+
+  const links: string[] = [];
+  for (const l of g.links ?? []) {
+    links.push(`**${tr('{a} e {b}', { a: l.a, b: l.b })}**\n${await quotes(t, l.refs)}`);
+  }
+  if (links.length) blocks.push(['Como se ligam', links.join('\n\n')]);
+
+  return [
+    blocks.filter(([, body]) => body.trim()).map(([title, body], i) => `## ${i + 1}. ${tr(title)}\n${body.trim()}`).join('\n\n'),
+    relatedLine(g),
+  ].filter(Boolean).join('\n\n');
+}
+
 async function studyText(g: Gathered, input: EngineInput): Promise<string> {
+  if (g.multi) return multiThemeText(g, input);
   const t = input.translation;
   const anchor = g.main?.verse ? g.main : g.keyTexts.find((r) => r.verse);
   // ordem do pregador: 1º a Bíblia, 2º a base dele, 3º o resto (contexto,
