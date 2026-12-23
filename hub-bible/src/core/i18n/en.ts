@@ -1587,4 +1587,13 @@ export const EN: Record<string, string> = {
   "Criando…": "Creating…",
   "Criar conta": "Create account",
   "As respostas novas da conversa entraram no fim do documento.": "The new answers from the conversation were added at the end of the document.",
+  "busca na Bíblia pelos temas juntos": "Bible search for the themes together",
+  "hebraico": "Hebrew",
+  "grego": "Greek",
+  "Versículo-chave:": "Key verse:",
+  "Textos": "Texts",
+  "Na doutrina": "In doctrine",
+  "{a} e {b}": "{a} and {b}",
+  "O significado de cada um": "The meaning of each one",
+  "Como se ligam": "How they connect",
 };

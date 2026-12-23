@@ -34,6 +34,25 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-23-varios-temas',
+    title: 'Assistente: vários temas, um de cada vez',
+    items: [
+      {
+        title: 'Primeiro o significado, depois cada tema',
+        text: 'Quando você pede mais de um assunto no mesmo estudo, como "graça, verdade e poder", o assistente agora começa pelo significado de cada um, com a palavra no hebraico e no grego e um versículo-chave. Depois trabalha um tema por vez, na ordem que você pediu, e fecha com "Como se ligam", trazendo versículos em que os temas aparecem juntos, como João 1:14. Vale com IA e sem IA.',
+      },
+    ],
+    en: {
+      title: 'Assistant: several themes, one at a time',
+      items: [
+        {
+          title: 'First the meaning, then each theme',
+          text: 'When you ask for more than one subject in the same study, such as "grace, truth and power", the assistant now starts with the meaning of each one, with the word in Hebrew and Greek and a key verse. Then it works through one theme at a time, in the order you asked, and closes with "How they connect", bringing verses where the themes appear together, such as John 1:14. Works with and without AI.',
+        },
+      ],
+    },
+  },
+  {
     id: '2026-12-23-documento-junta-respostas',
     title: 'Assistente: o documento junta os estudos novos',
     items: [
