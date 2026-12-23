@@ -31,18 +31,21 @@ const ALL_ITEMS: NavItem[] = [
   // no menu lateral, a busca é o campo do alto
   { to: '/busca', label: 'Buscar', icon: 'search', quick: true, group: 'ler', railHidden: true },
   { to: '/dicionario', label: 'Dicionário', icon: 'dictionary', quick: true, group: 'ler' },
-  { to: '/favoritos', label: 'Favoritos', icon: 'star', quick: true, group: 'ler' },
+  // fora do menu (o dono não usa): a estrela na Bíblia continua marcando, e a tela abre pela Ajuda
+  { to: '/favoritos', label: 'Favoritos', icon: 'star', quick: true, group: 'ler', hidden: true },
   { to: '/anotacoes', label: 'Anotações', icon: 'note', quick: true, group: 'ler' },
   { to: '/assistente', label: 'Assistente bíblico', shortLabel: 'Assistente', icon: 'bible-study', quick: true, group: 'preparar' },
   { to: '/estudos', label: 'Centro de Estudos', shortLabel: 'Estudos', icon: 'folder', quick: true, group: 'preparar' },
-  { to: '/sermoes', label: 'Gerador', icon: 'sermon', quick: true, group: 'preparar' },
+  { to: '/sermoes', label: 'Sermões', icon: 'sermon', quick: true, group: 'preparar' },
   { to: '/guias', label: 'Guias Doutrinários', shortLabel: 'Guias', icon: 'layers', quick: true, group: 'preparar' },
-  { to: '/cursos', label: 'Cursos', icon: 'library', quick: true, group: 'ensinar' },
+  { to: '/cursos', label: 'Cursos e Treinamentos', shortLabel: 'Cursos', icon: 'library', quick: true, group: 'ensinar' },
   { to: '/rhema', label: 'Rhema', icon: 'study', quick: true, group: 'ensinar' },
   { to: '/escola', label: 'Escola de Ministros', shortLabel: 'Escola', icon: 'school', quick: true, group: 'ensinar' },
   { to: '/pregacao', label: 'Modo Pregação', icon: 'preach', quick: true, group: 'pregar', hidden: true },
   { to: '/planos', label: 'Plano de leitura', icon: 'calendar', quick: true, group: 'pregar' },
-  { to: '/exportar', label: 'Gerar e Exportar', shortLabel: 'Exportar', icon: 'download', quick: true, group: 'pregar' },
+  // fora do menu: o documento do assistente já vai para os estudos ou é baixado;
+  // a tela continua para quem chega por "Personalizar no Gerar e Exportar"
+  { to: '/exportar', label: 'Gerar e Exportar', shortLabel: 'Exportar', icon: 'download', quick: true, group: 'pregar', hidden: true },
   { to: '/painel', label: 'Minha vida ministerial', icon: 'chart', group: 'sistema', hidden: true },
   // no menu lateral, as configurações ficam no cartão do perfil, embaixo
   { to: '/config', label: 'Configurações', icon: 'settings', quick: true, group: 'sistema', railHidden: true },

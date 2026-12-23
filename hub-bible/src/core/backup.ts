@@ -84,8 +84,8 @@ export interface BackupOptions {
 export type BackupPart = 'sermons' | 'courses' | 'bibles' | 'files' | 'assistant' | 'doctrinal' | 'dictionaries' | 'appearance';
 
 export const BACKUP_PARTS: Array<{ id: BackupPart; label: string; hint: string; off?: boolean }> = [
-  { id: 'sermons', label: 'Sermões (Gerador)', hint: 'Os sermões do Gerador, com os arquivos importados neles.', off: true },
-  { id: 'courses', label: 'Cursos', hint: 'Os cursos, com os arquivos de aula importados neles.', off: true },
+  { id: 'sermons', label: 'Sermões', hint: 'Os sermões, com os arquivos importados neles.', off: true },
+  { id: 'courses', label: 'Cursos e Treinamentos', hint: 'Os cursos, com os arquivos de aula importados neles.', off: true },
   { id: 'bibles', label: 'Bíblias importadas', hint: 'Todas as traduções que você importou (as que vêm com o app o outro aparelho já tem).' },
   HAS_RHEMA
     ? { id: 'files', label: 'Apostilas do Centro de Estudos, do Rhema e da Escola de Ministros (arquivos)', hint: 'Os PDF, Word e HTML das apostilas — os que abrem no Modo Aula.' }

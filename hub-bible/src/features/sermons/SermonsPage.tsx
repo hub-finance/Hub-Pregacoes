@@ -36,7 +36,7 @@ export default function SermonsPage() {
   return (
     <DocList<Sermon>
       kind="sermon"
-      title={t("Gerador")}
+      title={t("Sermões")}
       lead={t("Construa sua mensagem passo a passo, guiado pelo Espírito.")}
       icon="sermon"
       route="/sermoes"

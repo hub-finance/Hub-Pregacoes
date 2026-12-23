@@ -40,7 +40,7 @@ export default function CoursesPage() {
   return (
     <DocList<Devotional>
       kind="devotional"
-      title={t("Cursos")}
+      title={t("Cursos e Treinamentos")}
       lead={t("O material das aulas, para estudar e ensinar.")}
       icon="study"
       route="/cursos"

@@ -89,7 +89,7 @@ export const TOPICS: Topic[] = [
       'Leitura imersiva: ao começar a rolar, o menu lateral e as barras somem de cena e a tela fica só com o texto. Um toque em qualquer espaço em branco traz tudo de volta; outro toque esconde. Rolar para cima também traz. Tocar no versículo continua sendo selecionar o versículo.',
       'Sem o menu lateral, o botão de três traços no alto abre o menu inteiro. Se preferir as barras sempre à vista, desligue em "Aa" › Leitura imersiva.',
       'Leitura contínua: ligue em "Aa" › Leitura contínua. Aí é só rolar: ao chegar ao fim do capítulo o seguinte já vem logo abaixo, e no começo o anterior aparece em cima — de um livro para o outro também. O nome do capítulo, no alto, muda sozinho, e tocar num versículo do capítulo de baixo ou de cima abre aquele capítulo com o versículo marcado. Com a comparação de traduções ligada, a leitura volta a ser um capítulo por vez.',
-      'O menu segue o caminho do pregador: Ler (Bíblia, Dicionário, Favoritos, Anotações), Preparar (Assistente, Centro de Estudos, Gerador, Guias), Ensinar (Cursos, Rhema, Escola) e Pregar (Plano de leitura, Gerar e Exportar). No alto ficam a busca e "Continuar lendo"; embaixo, o seu cartão, com o tema e as configurações. No celular, o botão dourado + da barra de baixo cria uma mensagem, um estudo, uma pergunta ao assistente ou uma anotação.',
+      'O menu segue o caminho do pregador: Ler (Bíblia, Dicionário, Anotações), Preparar (Assistente, Centro de Estudos, Sermões, Guias), Ensinar (Cursos e Treinamentos, Rhema, Escola) e Pregar (Plano de leitura). No alto ficam a busca e "Continuar lendo"; embaixo, o seu cartão, com o tema e as configurações. No celular, o botão dourado + da barra de baixo cria uma mensagem, um estudo, uma pergunta ao assistente ou uma anotação.',
       'No tablet e no computador, a setinha ao lado do farol "Farol da Palavra", no alto do menu lateral, recolhe o menu e deixa só os ícones — sobra mais largura para o texto e para o painel de comentários. Pare o dedo ou o mouse sobre um ícone para ver o nome. A outra setinha abre o menu de novo, e o app lembra a sua escolha.',
       'São nove temas: Sépia, Institucional (claro com menu azul), Marinho e ouro, Vinho e mel, Ministerial (azul-marinho), Índigo noturno, Grafite e menta, Preto e Preto e amarelo. O botão de tema, no alto, passa por eles em ordem — do papel ao mais escuro. A escolha completa fica em Configurações › Aparência e leitura. O Preto é para ler à noite: fundo preto com os ícones em azul, e as letras e os botões em relevo leve. O Marinho e ouro tem a moldura em azul-marinho, o conteúdo em branco para ler e os destaques em dourado; o Vinho e mel, a moldura em vinho bordô, o conteúdo em cinza seda e os botões em amarelo mel; o Índigo noturno, fundo índigo com detalhes em lavanda e botões em coral; o Grafite e menta, fundo grafite com detalhes em cinza aço e botões em verde menta; o Preto e amarelo, fundo preto com os ícones, destaques e botões em amarelo.',
       'Nos Salmos, o título ("Salmo de Davi, quando fugia de Absalão, seu filho") aparece acima do salmo, em itálico, separado do versículo 1 — como nas Bíblias impressas. Vale também para as traduções que você importou: o app separa o título sozinho, uma vez, sem mexer no texto.',
@@ -102,7 +102,7 @@ export const TOPICS: Topic[] = [
     icon: 'search',
     title: 'Buscar no texto',
     steps: [
-      'Toque num resultado para ver o capítulo: o versículo encontrado já vem marcado, e você pode tocar em outros para juntar. Embaixo: Copiar, Enviar e "Levar para mensagem ou estudo" (mensagem nova no Gerador, estudo novo no Centro de Estudos, ou acrescentar a um que você já tem). O texto vem da sua Bíblia.',
+      'Toque num resultado para ver o capítulo: o versículo encontrado já vem marcado, e você pode tocar em outros para juntar. Embaixo: Copiar, Enviar e "Levar para mensagem ou estudo" (mensagem nova em Sermões, estudo novo no Centro de Estudos, ou acrescentar a um que você já tem). O texto vem da sua Bíblia.',
       'Palavra solta: encontra todos os versículos que a contenham.',
       'Várias palavras: traz os versículos em que todas aparecem.',
       'Expressão exata: coloque entre aspas — "não temas" — ou ligue o filtro "Frase exata".',
@@ -115,7 +115,7 @@ export const TOPICS: Topic[] = [
     title: 'Marcações, favoritos e anotações',
     steps: [
       'Marcações são grifos coloridos por tema: Promessas, Fé, Cura, Liderança, Creme e outros. Você pode criar categorias suas em Configurações.',
-      'Favoritos guardam o versículo com categoria e uma observação sua.',
+      'Favoritos guardam o versículo com categoria e uma observação sua. A tela de Favoritos saiu do menu; ela abre pelo botão abaixo.',
       'Ao compartilhar um versículo como imagem, escolha o formato acima da prévia: Quadrado (WhatsApp e feed) ou Story (vertical, para o status e o story). Logo abaixo da prévia ficam a cor do fundo (Noite, Papel, Sépia, Marinho e ouro, Preto e amarelo, Azul, Oliveira, Púrpura ou Vinho) e a cor do farol em marca d\'água: Dourado, Cor do realce, Branco, Prata, Preto ou Sem farol. As escolhas ficam guardadas para as próximas.',
       'Anotações podem nascer de um versículo ou ser livres, e ficam ligadas ao texto para sempre.',
       'Na Bíblia, o botão redondo no canto inferior direito abre o bloco de anotações flutuante: uma janelinha por cima do texto, para escrever enquanto ouve a pregação sem sair do capítulo. Arraste pela barra do alto, puxe o canto para aumentar, e feche no X.',
@@ -125,9 +125,9 @@ export const TOPICS: Topic[] = [
   },
   {
     icon: 'sermon',
-    title: 'Gerador — preparar um sermão',
+    title: 'Sermões — preparar um sermão',
     steps: [
-      'O Gerador (antigo "Sermões") é o espaço de preparação ministerial. O sermão é montado em blocos: Seção (o subtítulo com o filete), Parágrafo, Destaque (o quadro que chama a atenção), Citação bíblica e Lista.',
+      'Sermões é o espaço de preparação ministerial. O sermão é montado em blocos: Seção (o subtítulo com o filete), Parágrafo, Destaque (o quadro que chama a atenção), Citação bíblica e Lista.',
       'O sermão novo abre em branco. Toque em "Acrescentar" e escolha o que vai usar: Texto principal, Introdução, Desenvolvimento, Aplicações, Conclusão, Apelo — ou um bloco solto. Nada vem pronto na tela, e o sermão que não tem introdução não fica com uma caixa vazia.',
       'A barra no alto formata o trecho que você selecionou: negrito, itálico, sublinhado e cor. O botão de girar limpa a formatação.',
       'Cada bloco tem os seus botões: trocar o tipo, subir, descer, inserir outro abaixo e excluir. No fim da página, a barra acrescenta um bloco novo do tipo que você escolher.',
@@ -146,7 +146,7 @@ export const TOPICS: Topic[] = [
     steps: [
       'PDF ou Word já guardado vira HTML: abra o arquivo e toque em "HTML", na barra dele. Escolha as cores (Azul e dourado, Vermelho e preto, Vinho e creme ou Preto e dourado — escuro, com o botão ◐ na folha de apostila para trocar entre claro e escuro; impresso sai sempre claro) e o formato: mensagem por tópicos, Aula — folha de apostila (a folha corrida com relógio, cronômetro 40/45/50, tópicos, marcar onde parou e A−/A+) ou apostila A4. Os títulos do arquivo viram os tópicos e os subtítulos, os assuntos de cada um (no PDF, pelo tamanho e pelo negrito da letra; no Word, por Título 1 e Título 2 ou pelo negrito) — o texto continua o seu, e o HTML entra como um item novo na mesma aba; o original fica onde estava. PDF escaneado (foto da página) não tem texto para transformar.',
       'Na mensagem em HTML, A− e A+ mudam o texto, o título e os tópicos juntos. O cronômetro abre com a meta do Modo Pregação (a mesma do "45 min ▾").',
-      'Mensagem em HTML: o Gerador, o Centro de Estudos, o Rhema, Cursos e a Escola de Ministros também aceitam a mensagem montada em HTML — por tópicos (com menu, "Próximo", marcar onde parou e cronômetro) ou como página A4. Ela abre e funciona dentro do app, também no Modo Aula: toque e vá aonde quiser na mensagem. A marca de onde parou vale enquanto a mensagem está aberta.',
+      'Mensagem em HTML: Sermões, o Centro de Estudos, o Rhema, Cursos e Treinamentos e a Escola de Ministros também aceitam a mensagem montada em HTML — por tópicos (com menu, "Próximo", marcar onde parou e cronômetro) ou como página A4. Ela abre e funciona dentro do app, também no Modo Aula: toque e vá aonde quiser na mensagem. A marca de onde parou vale enquanto a mensagem está aberta.',
       'Marca-texto na mensagem em HTML: selecione um trecho com o dedo ou a caneta e toque numa cor (amarelo, verde, azul ou rosa). Tocar num trecho marcado deixa trocar a cor ou apagar. As marcas ficam guardadas à parte — o arquivo não muda —, voltam ao abrir a mensagem (também no Modo Pregação), entram no backup e passam para os outros aparelhos da conta. Se o trecho for mudado depois, a marca dele some.',
       'Ouvir em voz alta: na mensagem em HTML, "Ouvir" (na barra de cima) lê a mensagem inteira; "Parar" interrompe. Para ouvir só um trecho, selecione-o e toque no alto-falante da barra do marca-texto. A voz é a do próprio aparelho, em português.',
       'Para imprimir ou levar em PDF: na barra do arquivo, "PDF" monta o arquivo em azul-marinho e dourado, um tópico por página (no aplicativo Android ele vai para a pasta Documentos). No navegador há também "Imprimir", com o visual de impressão da própria mensagem.',
@@ -194,18 +194,18 @@ export const TOPICS: Topic[] = [
     icon: 'folder',
     title: 'Centro de Estudos — material de apoio',
     steps: [
-      'O Centro de Estudos, acima de Cursos, guarda o material de apoio para estudar e preparar a pregação: apostilas, estudos e mensagens prontas.',
+      'O Centro de Estudos, acima de Cursos e Treinamentos, guarda o material de apoio para estudar e preparar a pregação: apostilas, estudos e mensagens prontas.',
       'Centro de Estudos › Importar › escolha o arquivo. Aceita PDF, Word e HTML (por tópicos ou página A4). Ou toque em "Novo" e escreva o estudo no app.',
-      'Com o material aberto, a lupa procura dentro dele, e "Modo Aula" abre em tela cheia com a Bíblia ao lado, como no Gerador e nos Cursos.',
-      'O que está no Centro de Estudos fica só nele: não se mistura com os Cursos nem com as outras abas.',
+      'Com o material aberto, a lupa procura dentro dele, e "Modo Aula" abre em tela cheia com a Bíblia ao lado, como em Sermões e em Cursos e Treinamentos.',
+      'O que está no Centro de Estudos fica só nele: não se mistura com Cursos e Treinamentos nem com as outras abas.',
     ],
   },
   {
     icon: 'library',
-    title: 'Cursos — o material das aulas',
+    title: 'Cursos e Treinamentos — o material das aulas',
     steps: [
-      'A aba Cursos guarda o material de aula que você já tem pronto: importe e ensine a partir dele, com a Bíblia ao lado.',
-      'Cursos › Importar › escolha o arquivo. Aceita PDF, Word (.docx) e apresentação do PowerPoint (.pptx), até 35 MB cada.',
+      'A aba Cursos e Treinamentos guarda o material de aula que você já tem pronto: importe e ensine a partir dele, com a Bíblia ao lado.',
+      'Cursos e Treinamentos › Importar › escolha o arquivo. Aceita PDF, Word (.docx) e apresentação do PowerPoint (.pptx), até 35 MB cada.',
       'Com o material aberto, a lupa na barra do arquivo procura dentro dele. Numa apostila de sessenta páginas, ela lista os trechos com o número da página — toque num deles e a apostila salta até lá. Acentos não atrapalham: "oracao" acha "oração".',
       'O botão "Modo Aula" abre o material em tela cheia com a Bíblia à esquerda — com cronômetro, divisão arrastável e a tela que não apaga.',
       'Sobre as apresentações: o PDF e o Word saem idênticos ao original. O .pptx é reconstruído pelo aplicativo e chega perto, mas pode escorregar em algum detalhe de desenho. Se algum slide sair diferente, salve a apresentação como PDF no PowerPoint — sai igualzinho.',
@@ -289,9 +289,9 @@ export const TOPICS: Topic[] = [
       'No documento você vê como fica, edita o texto de cima a baixo num campo só e pode pedir um ajuste à IA ("deixe a introdução mais curta"). Se quiser juntar várias respostas num texto corrido, toque em "Redigir com a IA". "Desfazer" volta a versão anterior.',
       'Para levar para fora: Baixar PDF, Compartilhar PDF (WhatsApp, e-mail, Drive) ou Word. No APK o arquivo fica em Documentos. Os versículos citados podem entrar no fim com o texto da sua Bíblia. O arquivo sai limpo, só com o seu título e o seu texto.',
       HAS_RHEMA
-        ? 'O documento também segue para o Gerador (mensagem) ou para o Rhema (estudo), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.'
-        : 'O documento também segue para o Gerador (mensagem), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.',
-      'Gerar em HTML, no fim do documento: escolha as cores (Azul e dourado, Vermelho e preto, Vinho e creme ou Preto e dourado — escuro, com o botão ◐ na folha de apostila para trocar entre claro e escuro; impresso sai sempre claro) e o formato — mensagem por tópicos (como no Gerador), Aula — folha de apostila (folha corrida com relógio, cronômetro e tópicos) ou apostila em página A4 — e toque em "Gerar e abrir". Ela vai para o Centro de Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados entram logo depois de onde são citados, com o texto da sua Bíblia. "Baixar HTML" guarda o arquivo para enviar.',
+        ? 'O documento também segue para Sermões (mensagem) ou para o Rhema (estudo), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.'
+        : 'O documento também segue para Sermões (mensagem), e "Personalizar no Gerar e Exportar" abre com capa, tema e sumário.',
+      'Gerar em HTML, no fim do documento: escolha as cores (Azul e dourado, Vermelho e preto, Vinho e creme ou Preto e dourado — escuro, com o botão ◐ na folha de apostila para trocar entre claro e escuro; impresso sai sempre claro) e o formato — mensagem por tópicos (como em Sermões), Aula — folha de apostila (folha corrida com relógio, cronômetro e tópicos) ou apostila em página A4 — e toque em "Gerar e abrir". Ela vai para o Centro de Estudos (ou para a aba que você escolher) e abre no Modo Pregação e no Modo Aula, com a Bíblia ao lado. Os versículos marcados entram logo depois de onde são citados, com o texto da sua Bíblia. "Baixar HTML" guarda o arquivo para enviar.',
       'A letra das respostas e do documento se escolhe em "Letra", no alto da tela do assistente (ou em Configurações): as mesmas quatro opções da leitura, separadas dela.',
       'Dá para continuar a conversa: cada nova pergunta leva as respostas anteriores. As conversas ficam salvas no aparelho, em "Conversas". Para guardar de vez, use "Salvar como anotação" — a anotação entra no backup.',
       'As referências da resposta só viram toque quando existem de fato na sua tradução; o toque abre o versículo ao lado (tablet) ou embaixo (celular). Referência que não existe aparece como texto comum.',
@@ -368,7 +368,7 @@ export const TOPICS: Topic[] = [
       '"Baixar o arquivo" guarda no próprio aparelho: no navegador vai para a pasta Download; no aplicativo Android vai para a pasta Documentos, e o aviso na tela diz onde ficou.',
       'O app também guarda sozinho as últimas seis cópias, uma a cada poucos dias. Elas servem para desfazer um engano — apagar um sermão sem querer — e ficam dentro do próprio app: no navegador somem se você limpar os dados dele; no aplicativo Android somem se você desinstalar. Nenhuma das duas substitui a cópia no Drive.',
       'Para restaurar: pelo botão Restaurar de uma cópia da lista, ou em "Restaurar de um arquivo". Nos dois casos o estado atual é gravado antes, para haver caminho de volta.',
-      `Em "O que levar na cópia" você escolhe item por item: Sermões (Gerador), Cursos, Bíblias importadas, ${HAS_RHEMA ? 'apostilas do Rhema (arquivos)' : 'arquivos importados (PDF, Word)'}, Assistente bíblico, base doutrinária, dicionários e comentários importados e configurações. Sermões e Cursos vêm desmarcados; os demais, marcados. ${HAS_RHEMA ? 'Rhema, anotações' : 'Anotações'}, marcações, planos e histórico vão sempre. Restaurar um arquivo sem sermões ou cursos não apaga os que já estão no outro aparelho. Cada item mostra o que tem e quanto ocupa, e o app lembra a sua escolha para a próxima vez.`,
+      `Em "O que levar na cópia" você escolhe item por item: Sermões, Cursos e Treinamentos, Bíblias importadas, ${HAS_RHEMA ? 'apostilas do Rhema (arquivos)' : 'arquivos importados (PDF, Word)'}, Assistente bíblico, base doutrinária, dicionários e comentários importados e configurações. Sermões e Cursos vêm desmarcados; os demais, marcados. ${HAS_RHEMA ? 'Rhema, anotações' : 'Anotações'}, marcações, planos e histórico vão sempre. Restaurar um arquivo sem sermões ou cursos não apaga os que já estão no outro aparelho. Cada item mostra o que tem e quanto ocupa, e o app lembra a sua escolha para a próxima vez.`,
       'Para passar ao notebook: deixe tudo marcado; no tablet, "Baixar o arquivo" (ou "Salvar no Google Drive"); no notebook, abra o Farol da Palavra no navegador, vá em Configurações › Backup e privacidade e toque em "Restaurar de um arquivo". As chaves de IA não vão no arquivo: digite-as de novo no notebook.',
     ],
   },
