@@ -41,7 +41,7 @@ import {
   renameMaterial,
   type MaterialSummary,
 } from '../../core/data/assistantMaterials';
-import { documentFromAnswers, GOAL_LABEL, splitTitle, type AssistantDocument, type AssistantGoal } from '../../core/ai/assistantDocument';
+import { documentFromAnswers, withNewAnswers, GOAL_LABEL, splitTitle, type AssistantDocument, type AssistantGoal } from '../../core/ai/assistantDocument';
 import { locale } from '../../core/i18n';
 import { t } from '../../core/i18n';
 
@@ -377,6 +377,8 @@ export default function AssistantPage() {
         includeVerses: base.manual ? true : base.includeVerses,
         manual: false,
         revision: out.revision,
+        // a IA redigiu a partir da conversa inteira
+        answers: convRef.current.messages.filter((m) => m.role === 'assistant').length,
         updatedAt: Date.now(),
       });
     } catch (err) {
@@ -418,7 +420,15 @@ export default function AssistantPage() {
   const openDocument = async () => {
     setPreview(null);
     setView('documento');
-    if (conv.document) return;
+    if (conv.document) {
+      // respostas que chegaram depois de o documento ser montado entram no fim
+      const next = withNewAnswers(conv.document, conv.messages);
+      if (next) {
+        await commitDocument(next);
+        if (next.text !== conv.document.text) notify(t("As respostas novas da conversa entraram no fim do documento."));
+      }
+      return;
+    }
     // o texto da conversa, como está: o pregador achou o que já veio bom e não
     // quer a IA reescrevendo (e gastando) só para montar o arquivo. Redigir de
     // novo fica como escolha dele, no documento, com Desfazer.

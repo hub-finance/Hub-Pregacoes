@@ -86,6 +86,8 @@ export interface AssistantDocument {
   manual?: boolean;
   /** Parecer do revisor doutrinário sobre o texto que a IA redigiu ou ajustou. */
   revision?: Revision;
+  /** Quantas respostas da conversa já estão no texto: as que vierem depois entram no fim. */
+  answers?: number;
   updatedAt: number;
 }
 
@@ -103,16 +105,19 @@ export function splitTitle(text: string): { title: string; body: string } {
 const ENGINE_NOTE = /^\*Montado com os dados do seu aparelho[^\n]*\*\s*$/m;
 
 /** Sem IA: as respostas da conversa, na ordem, num texto só. */
+const answerPart = (m: AssistantMessage, asSection: boolean): string => {
+  const { title: t, body } = splitTitle(m.content);
+  const clean = body.replace(ENGINE_NOTE, '').trim();
+  return asSection && t ? `## ${t}\n\n${clean}` : clean;
+};
+
 export function documentFromAnswers(title: string, goal: AssistantGoal, messages: AssistantMessage[]): AssistantDocument {
   const answers = messages.filter((m) => m.role === 'assistant');
   const first = splitTitle(answers[0]?.content ?? '');
-  const parts = answers.map((m, i) => {
-    const { title: t, body } = splitTitle(m.content);
-    const clean = body.replace(ENGINE_NOTE, '').trim();
-    // a primeira resposta dá o título; as seguintes viram partes do mesmo texto
-    return i === 0 ? clean : `${t ? `## ${t}\n\n` : ''}${clean}`;
-  });
+  // a primeira resposta dá o título; as seguintes viram partes do mesmo texto
+  const parts = answers.map((m, i) => answerPart(m, i > 0));
   return {
+    answers: answers.length,
     title: first.title || title || GOAL_LABEL[documentGoal(goal)],
     goal: documentGoal(goal),
     text: parts.join('\n\n'),
@@ -120,6 +125,45 @@ export function documentFromAnswers(title: string, goal: AssistantGoal, messages
     // o estudo sem IA já traz os versículos no corpo; o da IA só cita a referência
     includeVerses: answers.some((m) => m.engine !== 'aparelho'),
     manual: true,
+    updatedAt: now(),
+  };
+}
+
+/** Um trecho do começo da resposta, para saber se ela já está no texto. */
+function opening(m: AssistantMessage): string {
+  const line = answerPart(m, false).split('\n').map((l) => l.trim()).find((l) => l.length >= 20) ?? '';
+  return line.slice(0, 60);
+}
+
+/**
+ * O documento é montado na primeira vez que se abre; o que a conversa ganhou
+ * depois (outro estudo, outra pergunta) entra no fim, como parte nova, sem
+ * mexer no que o pregador já editou. Devolve null quando não há nada novo.
+ */
+export function withNewAnswers(doc: AssistantDocument, messages: AssistantMessage[]): AssistantDocument | null {
+  const answers = messages.filter((m) => m.role === 'assistant');
+  let fresh: AssistantMessage[];
+  if (doc.answers !== undefined) {
+    fresh = answers.slice(doc.answers);
+  } else if (doc.manual) {
+    // documentos de antes desta contagem: a resposta entra se o começo dela não está no texto
+    fresh = answers.filter((m) => { const o = opening(m); return o !== '' && !doc.text.includes(o); });
+  } else {
+    // texto redigido pela IA: só o que chegou depois da última mudança
+    fresh = answers.filter((m) => m.at > doc.updatedAt);
+  }
+  if (fresh.length === 0) {
+    return doc.answers === answers.length ? null : { ...doc, answers: answers.length };
+  }
+  const added = fresh.map((m) => answerPart(m, true)).join('\n\n');
+  return {
+    ...doc,
+    text: doc.text.trim() ? `${doc.text.trim()}\n\n${added}` : added,
+    previousText: doc.text,
+    validRefs: [...new Set([...doc.validRefs, ...fresh.flatMap((m) => m.validRefs ?? [])])],
+    includeVerses: doc.includeVerses || fresh.some((m) => m.engine !== 'aparelho'),
+    revision: undefined,
+    answers: answers.length,
     updatedAt: now(),
   };
 }
