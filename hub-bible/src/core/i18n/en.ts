@@ -1586,4 +1586,5 @@ export const EN: Record<string, string> = {
   "Entrar": "Sign in",
   "Criando…": "Creating…",
   "Criar conta": "Create account",
+  "As respostas novas da conversa entraram no fim do documento.": "The new answers from the conversation were added at the end of the document.",
 };

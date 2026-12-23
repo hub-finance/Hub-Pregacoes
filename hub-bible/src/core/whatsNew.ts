@@ -34,6 +34,25 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-23-documento-junta-respostas',
+    title: 'Assistente: o documento junta os estudos novos',
+    items: [
+      {
+        title: 'Nenhuma resposta fica de fora',
+        text: 'Se você já tinha montado o documento e depois pediu outro estudo na mesma conversa, ele ficava só com o primeiro. Agora, ao tocar em "Abrir documento", as respostas novas entram no fim, cada uma com o seu título, e o que você já tinha editado continua igual. Se não quiser, toque em Desfazer. Depois é só gerar o HTML, o Word ou o PDF.',
+      },
+    ],
+    en: {
+      title: 'Assistant: the document picks up new studies',
+      items: [
+        {
+          title: 'No answer is left out',
+          text: 'If you had already built the document and then asked for another study in the same conversation, it kept only the first one. Now, when you tap "Open document", the new answers go at the end, each with its own title, and what you had already edited stays the same. If you don\'t want them, tap Undo. Then generate the HTML, Word or PDF as usual.',
+        },
+      ],
+    },
+  },
+  {
     id: '2026-12-21-edicao-limitada',
     special: true,
     title: 'Limited Edition',
