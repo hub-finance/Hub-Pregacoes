@@ -34,6 +34,33 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-24-estudos-menos-engessados',
+    title: 'Assistente: estudos que ensinam, não fichas',
+    items: [
+      {
+        title: 'A pergunta decide a forma',
+        text: 'Com a IA, o estudo e a folha de apoio deixam de seguir sempre o mesmo molde. Quando você faz uma pergunta, como "como saber se estou na fé?", a resposta vem logo no começo, e o resto se organiza em volta dela. O texto fala com você, cresce de um ponto para o outro, responde à dúvida que o ouvinte teria, corrige um equívoco comum de leitura e traz aplicação concreta para a semana. A régua: um membro novo entende, e um pastor aprende algo novo. Vale também para as respostas da conversa.',
+      },
+      {
+        title: 'Arquivos mais limpos',
+        text: 'No PDF e no Word, as referências vão entre parênteses no fim da frase, e a folha de apoio sai com linhas de verdade para anotar.',
+      },
+    ],
+    en: {
+      title: 'Assistant: studies that teach, not reference sheets',
+      items: [
+        {
+          title: 'The question shapes the study',
+          text: 'With AI, the study and the handout no longer always follow the same mould. When you ask a question, such as "how do I know I am in the faith?", the answer comes right at the start, and the rest is organised around it. The text speaks to you, builds from one point to the next, answers the doubt a listener would have, corrects a common misreading and gives a concrete application for the week. The rule: a new member understands it, and a pastor learns something new. This also applies to answers in the conversation.',
+        },
+        {
+          title: 'Cleaner files',
+          text: 'In PDF and Word, references go in parentheses at the end of the sentence, and the handout comes with real lines for notes.',
+        },
+      ],
+    },
+  },
+  {
     id: '2026-12-23-menu-nomes',
     title: 'Menu mais enxuto e nomes novos',
     items: [

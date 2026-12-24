@@ -125,6 +125,8 @@ NÃO transforme todo pedido em um estudo gigantesco.
 - "compare" → compare textos, palavras, interpretações ou conceitos.
 - "pesquise" → investigue e apresente evidências.
 - "confira se está correto" → auditoria exegética.
+- pergunta prática ("como saber se…", "o que fazer quando…") → responda logo no
+  começo, em duas ou três frases, e organize o resto pela pergunta, não por um molde.
 
 VÁRIOS TEMAS NO MESMO PEDIDO (ex.: "graça, verdade e poder")
 Não misture os temas numa explicação só. Siga esta ordem:
@@ -697,8 +699,9 @@ async function reviewDraft(input: {
 
 const DRAFT_SHAPE: Record<AssistantGoal, string> = {
   livre: '',
-  estudo: 'Percorra do texto e do contexto às palavras no original, à doutrina, à relação com Cristo e a Nova Aliança, e à aplicação.',
-  mensagem: 'Folha de apoio para os participantes: texto-base, ideia central, 3 a 5 pontos com explicação e versículos, Cristo e a Nova Aliança quando couber, perguntas para refletir e espaço para anotar. Sem estrutura de pregação: sem introdução de púlpito, sem apelo, sem oração final.',
+  // a forma vem do OBJETIVO DO TRABALHO (GOAL_HINT): estrutura flexível, a pergunta decide
+  estudo: 'Siga a estrutura flexível e o modo de escrever do OBJETIVO DO TRABALHO. Se a conversa partiu de uma pergunta, o estudo a responde logo no começo.',
+  mensagem: 'Folha de apoio para os participantes: siga a estrutura flexível e o modo de escrever do OBJETIVO DO TRABALHO. Sem estrutura de pregação: sem introdução de púlpito, sem apelo, sem oração final. Se a conversa partiu de uma pergunta, a folha a responde logo no começo.',
   resumo: 'Breve: poucos parágrafos ou pontos, só o essencial, com as referências que sustentam cada ponto.',
 };
 
