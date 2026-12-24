@@ -1603,4 +1603,6 @@ export const EN: Record<string, string> = {
   "Nova mensagem em Sermões": "New message in Sermons",
   "Mensagem por tópicos (como em Sermões)": "Message by points (as in Sermons)",
   "Preparar em Sermões": "Prepare in Sermons",
+  "Ligações na Bíblia": "Links across the Bible",
+  "Para ensinar": "To teach",
 };

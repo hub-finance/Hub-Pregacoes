@@ -34,12 +34,48 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-24-analise-capitulo',
+    title: 'Análise do versículo lendo o capítulo',
+    items: [
+      {
+        title: 'O contexto do capítulo entra sempre',
+        text: 'Na Bíblia, a Análise e o Assistente agora mandam para a IA o capítulo inteiro do versículo, com o trecho marcado, para a interpretação nascer do contexto e não do versículo solto. O texto vem da sua Bíblia.',
+      },
+      {
+        title: 'Vários versículos de uma vez',
+        text: 'Selecione um trecho (por exemplo, Provérbios 16:1-3) e toque em Análise: a análise vale para o trecho todo.',
+      },
+      {
+        title: 'Análises novas e sem molde',
+        text: 'Temas e Referências cruzadas viraram "Ligações na Bíblia", que explica por que cada texto se liga. Entrou "Para ensinar": ideia central, poucos pontos, a dúvida do ouvinte e um equívoco comum. A Exegese e a Estrutura de estudo se adaptam ao tipo de texto.',
+      },
+      {
+        title: 'Sem aplicação',
+        text: 'Estudos, folhas de apoio, análises e respostas não trazem mais seção de aplicação: ficam no texto, no sentido e na doutrina. Se quiser aplicação, peça com essas palavras.',
+      },
+      {
+        title: 'Painel do versículo no tablet',
+        text: 'Com letra grande, as abas do painel não empurram mais a página para o lado.',
+      },
+    ],
+    en: {
+      title: 'Verse analysis that reads the chapter',
+      items: [
+        { title: 'The chapter context always goes along', text: 'In the Bible, Analysis and the Assistant now send the AI the whole chapter of the verse, with the passage marked, so the interpretation comes from the context, not from the verse alone. The text comes from your Bible.' },
+        { title: 'Several verses at once', text: 'Select a passage (for example, Proverbs 16:1-3) and tap Analysis: it covers the whole passage.' },
+        { title: 'New analyses, no fixed mould', text: 'Themes and Cross references became "Links across the Bible", which explains why each text connects. "To teach" is new: central idea, a few points, the listener\'s doubt and a common misreading. Exegesis and Study outline adapt to the kind of text.' },
+        { title: 'No application', text: 'Studies, handouts, analyses and answers no longer include an application section: they stay with the text, its meaning and doctrine. If you want application, ask for it in those words.' },
+        { title: 'Verse panel on tablets', text: 'With large text, the panel tabs no longer push the page sideways.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-24-estudos-menos-engessados',
     title: 'Assistente: estudos que ensinam, não fichas',
     items: [
       {
         title: 'A pergunta decide a forma',
-        text: 'Com a IA, o estudo e a folha de apoio deixam de seguir sempre o mesmo molde. Quando você faz uma pergunta, como "como saber se estou na fé?", a resposta vem logo no começo, e o resto se organiza em volta dela. O texto fala com você, cresce de um ponto para o outro, responde à dúvida que o ouvinte teria, corrige um equívoco comum de leitura e traz aplicação concreta para a semana. A régua: um membro novo entende, e um pastor aprende algo novo. Vale também para as respostas da conversa.',
+        text: 'Com a IA, o estudo e a folha de apoio deixam de seguir sempre o mesmo molde. Quando você faz uma pergunta, como "como saber se estou na fé?", a resposta vem logo no começo, e o resto se organiza em volta dela. O texto fala com você, cresce de um ponto para o outro, responde à dúvida que o ouvinte teria, corrige um equívoco comum de leitura e traz aplicação que nasce do texto. A régua: um membro novo entende, e um pastor aprende algo novo. Vale também para as respostas da conversa.',
       },
       {
         title: 'Arquivos mais limpos',
@@ -51,7 +87,7 @@ const ENTRIES: WhatsNewEntry[] = [
       items: [
         {
           title: 'The question shapes the study',
-          text: 'With AI, the study and the handout no longer always follow the same mould. When you ask a question, such as "how do I know I am in the faith?", the answer comes right at the start, and the rest is organised around it. The text speaks to you, builds from one point to the next, answers the doubt a listener would have, corrects a common misreading and gives a concrete application for the week. The rule: a new member understands it, and a pastor learns something new. This also applies to answers in the conversation.',
+          text: 'With AI, the study and the handout no longer always follow the same mould. When you ask a question, such as "how do I know I am in the faith?", the answer comes right at the start, and the rest is organised around it. The text speaks to you, builds from one point to the next, answers the doubt a listener would have, corrects a common misreading and gives an application drawn from the text. The rule: a new member understands it, and a pastor learns something new. This also applies to answers in the conversation.',
         },
         {
           title: 'Cleaner files',

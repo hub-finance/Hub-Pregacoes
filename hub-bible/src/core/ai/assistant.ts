@@ -12,6 +12,7 @@
 import { chatComplete, extractReferences, SYSTEM_PROMPT, type ChatTurn } from './chatProvider';
 import { validateReferences } from './provider';
 import { getChapter } from '../bible/repository';
+import { chapterContext } from '../bible/chapterContext';
 import { findInlineReferences, formatReference, parseReference, type ParsedReference } from '../bible/reference';
 import { bookName, findBook, normalize } from '../bible/canon';
 import { findByTransliteration } from '../bible/lexicon';
@@ -37,7 +38,7 @@ import { materialForAi, type AssistantMaterial } from '../data/assistantMaterial
  */
 const MATERIAL_RULES = `MATERIAL IMPORTADO PELO PREGADOR (texto de outro autor; não é Escritura).
 - Trabalhe a partir do material, mas com a régua do prompt: a Escritura julga o material, nunca o contrário.
-- Separe com clareza: O QUE O AUTOR ESCREVEU (cite entre aspas, literal), A ANÁLISE e A APLICAÇÃO.
+- Separe com clareza: O QUE O AUTOR ESCREVEU (cite entre aspas, literal) e A ANÁLISE.
 - Ao conferir, aponte onde o autor está bem sustentado pelo texto e onde força uma palavra, tira do contexto ou conclui além do texto.
 - Não escreva o nome do material, da instituição nem do autor no texto final, a não ser que o pregador peça; diga "o material" ou "o autor".
 - Se o pedido falar de uma parte que não veio abaixo, diga que ela ficou de fora e peça para escolher a parte.`;
@@ -89,7 +90,7 @@ export function quotedFocusRule(text: string): string {
   return [
     `FOCO MARCADO ENTRE ASPAS: o pregador pôs ${list} entre aspas no pedido ("${request}").`,
     `As aspas dizem de quem ou de quê o assunto trata e são o centro obrigatório: o estudo inteiro é sobre o pedido APLICADO a ${list} — o acontecimento, a pessoa ou o conceito marcado, nele mesmo.`,
-    'Cada seção, inclusive as do molde (contexto, original, doutrina, Cristo e a Nova Aliança, aplicação), começa no que está entre aspas e volta a ele; os versículos escolhidos tratam diretamente disso.',
+    'Cada seção, inclusive as do molde (contexto, original, doutrina, Cristo e a Nova Aliança), começa no que está entre aspas e volta a ele; os versículos escolhidos tratam diretamente disso.',
     'O que passa para outro sujeito ou tema (o crente, a Igreja, a autoridade, outros assuntos) só entra como consequência, em uma ou duas frases, nunca como seção, tópico ou parágrafo próprio.',
   ].join(' ');
 }
@@ -118,7 +119,7 @@ palavra hebraica ou grega, correlação AT/NT, investigação teológica, revis�
 interpretação ou análise de mensagem pronta. Adapte a profundidade ao pedido.
 NÃO transforme todo pedido em um estudo gigantesco.
 - "explique" → claro e objetivo.
-- "estude profundamente" → exegese, léxico, contexto, teologia e aplicação.
+- "estude profundamente" → exegese, léxico, contexto e teologia.
 - "qual o significado da palavra" → léxico e contexto.
 - "pregação" → estrutura homilética, desenvolvimento, textos e aplicações (o pregador continua autor).
 - "doutrina" → construa a partir de vários textos e da teologia bíblica.
@@ -135,14 +136,15 @@ Não misture os temas numa explicação só. Siga esta ordem:
    sentido e um versículo-chave.
 2. Depois, UM tema por vez, na ordem do pedido, cada um com o seu título (##):
    o sentido no contexto, os textos principais, a relação com Cristo e a Nova
-   Aliança e a aplicação.
+   Aliança.
 3. "Como se ligam": síntese curta, com textos em que os temas aparecem juntos.
 Seja breve nos significados; o aprofundamento fica na seção de cada tema. Um
 pedido de um tema só segue o formato normal.
 
 HIERARQUIA DE INTERPRETAÇÃO
 TEXTO BÍBLICO → CONTEXTO → LÍNGUA ORIGINAL → EXEGESE → TEOLOGIA BÍBLICA →
-RELAÇÃO COM CRISTO → NOVA ALIANÇA → DOUTRINA → APLICAÇÃO.
+RELAÇÃO COM CRISTO → NOVA ALIANÇA → DOUTRINA. (Aplicação só quando o pregador
+pedir com essas palavras ou pedir uma pregação.)
 Não pule de uma palavra direto para uma conclusão doutrinária.
 
 DOUTRINA BASE
@@ -171,7 +173,7 @@ pelo autor, no livro, no NT e na LXX. Strong não substitui exegese. Uma palavra
 carrega todos os sentidos possíveis em todas as passagens.
 
 DICIONÁRIO BÍBLICO: definição, origem, contexto, usos, sentido teológico, textos,
-AT, NT, relação com Cristo e com a Nova Aliança, aplicação — só a profundidade necessária.
+AT, NT, relação com Cristo e com a Nova Aliança — só a profundidade necessária.
 
 AT E NT: promessa/cumprimento, profecia/cumprimento, tipo/antítipo, sombra/realidade,
 antiga e Nova Aliança, lei e graça, sacerdócio levítico e de Cristo, sacrifícios e o
@@ -274,7 +276,7 @@ COMO ESTA ABA FUNCIONA (regras do aplicativo)
 const DEPTH_HINT: Record<AssistantDepth, string> = {
   auto: '',
   objetivo: 'PROFUNDIDADE PEDIDA: objetiva — vá direto ao essencial, em poucos parágrafos.',
-  profundo: 'PROFUNDIDADE PEDIDA: profunda — exegese, léxico, contexto, teologia bíblica, relação com Cristo e Nova Aliança, doutrina e aplicação.',
+  profundo: 'PROFUNDIDADE PEDIDA: profunda — exegese, léxico, contexto, teologia bíblica, relação com Cristo e Nova Aliança, e doutrina.',
 };
 
 /**
@@ -293,7 +295,7 @@ B. Exegese e hermenêutica: a interpretação corresponde ao sentido do texto? O
 C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregador? Há conceito equivocado, generalização ou conclusão sem sustentação? As doutrinas estão em equilíbrio?
 D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
 E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
-F. Aplicação ministerial: a aplicação é coerente com o texto, clara e preserva o sentido bíblico? Edifica e forma maturidade?
+F. Aplicação: o estudo NÃO deve ter seção de aplicação (pedido do pregador); se houver, aponte para tirar. Não cobre aplicação ausente.
 G. Foco no pedido: o estudo trata do que foi pedido? Se vier "FOCO MARCADO ENTRE ASPAS", todo trecho, parágrafo ou seção que se afasta do que está entre aspas (por exemplo, passando a falar do crente ou de outro tema) é CORREÇÃO NECESSÁRIA: reduzir a uma frase de consequência ou trocar por conteúdo centrado no foco. Estudo que se afastou do foco em parte importante não pode ser APROVADO.
 
 PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
@@ -434,6 +436,10 @@ export async function buildAssistantContext(
   if (texts.length) {
     sections.push(`TEXTO BÍBLICO (tradução em uso: ${translation}):\n${texts.join('\n\n')}`);
     hasBible = true;
+    // pedido do pregador: a passagem principal é lida dentro do capítulo dela
+    const anchor = unique.find((r) => r.verse);
+    const context = anchor ? await chapterContext(translation, anchor).catch(() => '') : '';
+    if (context) sections.push(context);
     sources.push(`${texts.length} ${texts.length === 1 ? 'passagem' : 'passagens'} da Bíblia`);
   }
 

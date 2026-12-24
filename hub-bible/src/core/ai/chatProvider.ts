@@ -12,8 +12,10 @@ import { loadAiConfig, saveGroqModels, type AiProviderId } from './config';
 import { activeSwaps, simplifyWords, vocabularyRule } from './plainWords';
 import { loadAvailableTranslations, getChapter } from '../bible/repository';
 import { parseReference } from '../bible/reference';
+import { chapterContext } from '../bible/chapterContext';
 import { bookName } from '../bible/canon';
 import { getLang, t } from '../i18n';
+import { parenthesizeRefs } from './refStyle';
 import { buildDoctrinalSection, findGuidesForPassage, getDoctrinalPack } from '../bible/doctrinalPack';
 
 /* ──────────────────── comparação multi-tradução ──────────────────── */
@@ -76,18 +78,35 @@ temas comuns e progressão teológica entre elas. Cite referências entre colche
 Para cada tema, sugira outras passagens bíblicas relacionadas. Cite referências entre colchetes.`,
 
   'perguntas-de-estudo': `Crie perguntas de estudo bíblico sobre a passagem fornecida.
-Inclua perguntas de observação (o que o texto diz), interpretação (o que significa) e aplicação (como aplicar).
+Inclua perguntas de observação (o que o texto diz) e de interpretação (o que significa, por que o autor disse assim, como se liga ao resto da Bíblia).
+Perguntas abertas, que não se respondam só com "sim" ou "não". Sem perguntas de aplicação.
 Cite referências entre colchetes.`,
 
-  'estrutura-de-estudo': `Sugira uma estrutura de estudo bíblico para a passagem fornecida.
-Inclua: introdução, divisão do texto, pontos principais, aplicações práticas e conclusão.
+  'estrutura-de-estudo': `Sugira uma estrutura de estudo bíblico para a passagem fornecida, sem molde fixo.
+Comece pela ideia central do texto em uma frase. Depois, os pontos que o próprio texto oferece (quantos ele pedir), na ordem dele, cada um com título que diga algo e os versículos que o sustentam.
+Adapte ao tipo de texto: um provérbio, um salmo, uma narrativa e uma carta se estudam de jeitos diferentes. Sem seção de aplicação.
 Cite referências entre colchetes.`,
+
+  'para-ensinar': `Prepare um roteiro curto para ensinar a passagem fornecida, sem molde fixo e sem seção de aplicação:
+- a ideia central do texto em uma frase;
+- 2 ou 3 pontos que o próprio texto sustenta, cada um com os versículos e o porquê de importar;
+- a dúvida ou objeção que o ouvinte teria, com a resposta pelo texto;
+- um equívoco comum de leitura desta passagem e por que não se sustenta.
+Curto e claro: um membro novo entende, e um pastor aprende algo novo. Cite referências entre colchetes.`,
+
+  'ligacoes': `Mostre como a passagem fornecida se liga ao resto da Bíblia: os temas que ela traz e os textos que conversam com ela.
+Agrupe por tema (poucos e bem escolhidos). Para cada texto, diga em uma frase POR QUE ele se liga — mesma palavra no original, mesmo conceito, citação ou alusão, promessa e cumprimento, ou mesmo contexto — e o que ele acrescenta ao entendimento.
+Não force ligações: semelhança de assunto não é tipologia. Cite referências entre colchetes.`,
 
   'referencias-cruzadas': `Liste as referências cruzadas mais importantes para a passagem fornecida.
 Para cada uma, explique brevemente a conexão temática ou textual. Cite referências entre colchetes.`,
 
-  'exegese': `Realize uma exegese bíblica completa e estruturada da passagem fornecida.
-Siga rigorosamente este protocolo:
+  'exegese': `Realize uma exegese bíblica da passagem fornecida, sem engessar.
+Comece pelo sentido do texto em uma ou duas frases. As seções abaixo são um roteiro, não um molde:
+use só as que iluminam ESTE texto, na ordem que fizer sentido, e adapte ao gênero (um provérbio
+não se estuda como uma carta de Paulo). Leia a passagem dentro do CONTEXTO IMEDIATO enviado.
+Sem seção de aplicação.
+Roteiro:
 
 ═══════════════════════════════════════════════
 1. TEXTO E TRADUÇÕES
@@ -155,14 +174,7 @@ Seção própria, SEPARADA da exegese acima: aqui é leitura doutrinária, não 
 - Deixe claro o que é dito pelo texto e o que é leitura doutrinária.
 
 ═══════════════════════════════════════════════
-9. APLICAÇÃO PASTORAL
-═══════════════════════════════════════════════
-- Aplicação prática para a vida da igreja hoje.
-- Perguntas para reflexão pessoal e em grupo.
-- Conexões com desafios contemporâneos que a congregação enfrenta.
-
-═══════════════════════════════════════════════
-10. REFERÊNCIAS CRUZADAS
+9. REFERÊNCIAS CRUZADAS
 ═══════════════════════════════════════════════
 - Liste as passagens paralelas e referências cruzadas mais importantes.
 - Para cada uma, explique a conexão temática ou textual.
@@ -230,14 +242,12 @@ Seção própria, SEPARADA da exegese acima: aqui é leitura doutrinária, não 
 7. VERSÍCULOS-CHAVE
 ═══════════════════════════════════════════════
 - Liste os 3-5 versículos mais importantes do capítulo e por que são centrais.
-- Análise breve de cada um: o que diz, o que significa, como se aplica.
+- Análise breve de cada um: o que diz e o que significa.
 
 ═══════════════════════════════════════════════
-8. APLICAÇÃO PASTORAL
+8. SUGESTÕES DE TEMAS PARA ESTUDO OU PREGAÇÃO
 ═══════════════════════════════════════════════
-- Aplicação prática para a vida da igreja hoje.
-- Sugestões de temas de pregação a partir do capítulo.
-- Perguntas para reflexão pessoal e em grupo.
+- Poucos temas, cada um com os versículos do capítulo que o sustentam.
 
 ═══════════════════════════════════════════════
 9. REFERÊNCIAS CRUZADAS
@@ -294,7 +304,7 @@ Prático, objetivo e direto — mas consistente e profundo. Menos extenso, mais 
   sem frases de efeito, sem adjetivos de enfeite. Termo técnico só quando
   necessário, e explicado na hora.
 - Profundidade é conteúdo, não tamanho: cada parágrafo traz um dado do texto,
-  uma explicação ou uma aplicação. Corte o que não acrescenta e não repita em
+  uma explicação ou uma ligação doutrinária. Corte o que não acrescenta e não repita em
   uma seção o que já disse em outra.
 - Frases curtas. Um assunto por parágrafo. Títulos "## " claros e listas quando
   ajudarem a ler.
@@ -306,10 +316,12 @@ Prático, objetivo e direto — mas consistente e profundo. Menos extenso, mais 
 - Cada ponto diz, em uma frase, por que importa: o que muda na vida de quem crê.
 - Quando ajudar, responda à dúvida ou objeção que o ouvinte teria e mostre um
   equívoco comum de leitura do texto e por que não se sustenta (uma vez só).
-- Aplicação concreta, não genérica: em vez de "ore mais" ou "confie em Deus",
-  diga o que fazer, quando e em que situação da semana.
+- SEM APLICAÇÃO (pedido do pregador): não escreva seção, ponto nem parágrafo
+  de aplicação em estudos, folhas, análises e respostas. Fique no texto, no
+  sentido e na doutrina; a aplicação é do pregador. Só traga aplicação se ele
+  pedir com essas palavras ou pedir uma pregação.
 - Palavra do hebraico ou do grego só quando muda o entendimento, dizendo o que muda.
-- Termine no que é útil — a conclusão ou a aplicação —, sem fecho decorativo e
+- Termine no que é útil — a conclusão —, sem fecho decorativo e
   sem oferecer mais ajuda no fim.
 
 ═══════════════════════════════════════════════
@@ -503,7 +515,7 @@ EXPLORAR — contexto (autor, destinatários, período, contexto histórico/cult
 PESQUISAR — por palavra, frase, tema, passagem, personagem, lugar, acontecimento, doutrina, idioma original
 EXAMINAR — analise afirmações com classificação de confiança, discorde quando fundado
 CONECTAR — rede de conhecimento (passagem → palavras → temas → personagens → eventos → livros → outros textos)
-ORGANIZAR — identifique tema, ideia central, argumentos, textos relacionados, aplicações
+ORGANIZAR — identifique tema, ideia central, argumentos e textos relacionados
 DESENVOLVER — apoie o fluxo IDEIA → ESTUDO → ARGUMENTAÇÃO → ESBOÇO → SERMÃO
 RECUPERAR — resgate conexões entre o acervo pessoal do usuário e a passagem`;
 
@@ -518,7 +530,7 @@ export function extractReferences(text: string): string[] {
 }
 
 function cleanResponse(text: string): AiSegment[] {
-  const cleaned = text.replace(/\[([^\]]+)\]/g, '$1');
+  const cleaned = parenthesizeRefs(text).replace(/\[([^\]]+)\]/g, '$1');
   const paragraphs = cleaned.split(/\n\n+/).filter((p) => p.trim());
   return paragraphs.map((p) => ({
     kind: 'ai-comment' as const,
@@ -666,6 +678,7 @@ function buildPrompt(request: AiRequest, comparison?: string): string {
 function maxTokensForTask(task: AiTaskKind): number {
   if (task === 'exegese-capitulo') return 12288;
   if (task === 'exegese') return 8192;
+  if (task === 'ligacoes' || task === 'para-ensinar' || task === 'estrutura-de-estudo') return 3072;
   return 2048;
 }
 
@@ -694,6 +707,10 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
       }
       // a base vai em toda tarefa, logo depois da passagem: 1º Bíblia, 2º base, 3º o resto
       const doctrinal = await buildDoctrinalContext(request);
+      // pedido do pregador: interpretar dentro do capítulo, não o versículo solto
+      const parsedRef = request.task !== 'exegese-capitulo' && request.reference ? parseReference(request.reference) : null;
+      const context = parsedRef ? await chapterContext(request.translation, parsedRef).catch(() => '') : '';
+      if (context) comparison = comparison ? `${comparison}\n\n${context}` : context;
 
       const taskPrompt = TASK_PROMPTS[request.task];
       const userPrompt = `${taskPrompt}\n\n${buildPrompt(request, comparison)}${doctrinal ? `\n\n${doctrinal.trim()}` : ''}`;
