@@ -70,7 +70,7 @@ export const TEACHING_STYLE = [
   "- Régua de leitura: um membro novo entende tudo, e um pastor aprende algo novo.",
   '- Cada ponto diz, em uma frase, por que importa: o que muda na vida de quem crê.',
   '- Responda à dúvida ou objeção que o ouvinte teria (por exemplo: "e se eu me examinar e achar falhas?") e mostre um equívoco comum de leitura do texto e por que não se sustenta — uma vez cada.',
-  '- Aplicação concreta, não genérica: em vez de "ore mais" ou "confie em Deus", diga o que fazer, quando e em que situação da semana.',
+  '- Aplicação que nasce do texto, clara e prática; nada de conselho genérico como "ore mais" ou "confie em Deus".',
   '- Referências no fim da frase, entre parênteses e com os colchetes por dentro: ([Romanos 5:1]). Várias juntas: ([Romanos 8:9]; [Gálatas 2:20]).',
   '- A obra consumada de Cristo atravessa o ensino; a seção sobre o que Cristo já fez mostra como isso muda a nossa resposta, sem virar um bloco solto.',
   '- Título curto, tirado da pergunta ou do tema ("Como saber se estou na fé"). Nunca o versículo inteiro como título.',
@@ -87,7 +87,7 @@ export const GOAL_HINT: Record<AssistantGoal, string> = {
     'O que é obrigatório é responder bem ao pedido, com título curto e as partes ligadas num argumento só. ' +
     'Partes que costumam servir — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
     'texto-base; abertura; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
-    'aplicação concreta para esta semana; perguntas que não se respondam só com "sim" ou "não"; declaração de fé e oração curtas. ' +
+    'aplicação; perguntas que não se respondam só com "sim" ou "não"; declaração de fé e oração curtas. ' +
     'Uma pergunta simples pode virar poucos parágrafos; um estudo de passagem pode seguir o próprio texto, versículo a versículo.\n' + TEACHING_STYLE,
   mensagem:
     'OBJETIVO DO TRABALHO: folha de apoio — material para acompanhar a aula ou o estudo, entregue aos participantes. ' +
@@ -95,7 +95,7 @@ export const GOAL_HINT: Record<AssistantGoal, string> = {
     'NÃO ENGESSE: não existe molde. O que é obrigatório é responder bem ao pedido, com título curto. ' +
     'Partes que costumam servir numa folha — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
     'texto-base; ideia central em uma frase; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
-    'para esta semana; perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
+    'aplicação; perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
     'Se quiser espaço para os participantes escreverem, termine com "## Para anotar", só o título — o aplicativo põe as linhas.\n' + TEACHING_STYLE,
   resumo:
     'OBJETIVO DO TRABALHO: resumo. Condense o essencial em poucos pontos bem escolhidos, com títulos "## " curtos e as referências que sustentam cada ponto. ' +

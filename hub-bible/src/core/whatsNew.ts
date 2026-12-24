@@ -39,7 +39,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       {
         title: 'A pergunta decide a forma',
-        text: 'Com a IA, o estudo e a folha de apoio deixam de seguir sempre o mesmo molde. Quando você faz uma pergunta, como "como saber se estou na fé?", a resposta vem logo no começo, e o resto se organiza em volta dela. O texto fala com você, cresce de um ponto para o outro, responde à dúvida que o ouvinte teria, corrige um equívoco comum de leitura e traz aplicação concreta para a semana. A régua: um membro novo entende, e um pastor aprende algo novo. Vale também para as respostas da conversa.',
+        text: 'Com a IA, o estudo e a folha de apoio deixam de seguir sempre o mesmo molde. Quando você faz uma pergunta, como "como saber se estou na fé?", a resposta vem logo no começo, e o resto se organiza em volta dela. O texto fala com você, cresce de um ponto para o outro, responde à dúvida que o ouvinte teria, corrige um equívoco comum de leitura e traz aplicação que nasce do texto. A régua: um membro novo entende, e um pastor aprende algo novo. Vale também para as respostas da conversa.',
       },
       {
         title: 'Arquivos mais limpos',
@@ -51,7 +51,7 @@ const ENTRIES: WhatsNewEntry[] = [
       items: [
         {
           title: 'The question shapes the study',
-          text: 'With AI, the study and the handout no longer always follow the same mould. When you ask a question, such as "how do I know I am in the faith?", the answer comes right at the start, and the rest is organised around it. The text speaks to you, builds from one point to the next, answers the doubt a listener would have, corrects a common misreading and gives a concrete application for the week. The rule: a new member understands it, and a pastor learns something new. This also applies to answers in the conversation.',
+          text: 'With AI, the study and the handout no longer always follow the same mould. When you ask a question, such as "how do I know I am in the faith?", the answer comes right at the start, and the rest is organised around it. The text speaks to you, builds from one point to the next, answers the doubt a listener would have, corrects a common misreading and gives an application drawn from the text. The rule: a new member understands it, and a pastor learns something new. This also applies to answers in the conversation.',
         },
         {
           title: 'Cleaner files',

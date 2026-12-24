@@ -306,8 +306,8 @@ Prático, objetivo e direto — mas consistente e profundo. Menos extenso, mais 
 - Cada ponto diz, em uma frase, por que importa: o que muda na vida de quem crê.
 - Quando ajudar, responda à dúvida ou objeção que o ouvinte teria e mostre um
   equívoco comum de leitura do texto e por que não se sustenta (uma vez só).
-- Aplicação concreta, não genérica: em vez de "ore mais" ou "confie em Deus",
-  diga o que fazer, quando e em que situação da semana.
+- Aplicação que nasce do texto, clara e prática; nada de conselho genérico
+  como "ore mais" ou "confie em Deus".
 - Palavra do hebraico ou do grego só quando muda o entendimento, dizendo o que muda.
 - Termine no que é útil — a conclusão ou a aplicação —, sem fecho decorativo e
   sem oferecer mais ajuda no fim.

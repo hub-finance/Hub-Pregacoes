@@ -1240,6 +1240,8 @@
   flex-direction: column;
   width: clamp(320px, 36vw, 440px);
   flex-shrink: 0;
+  min-width: 0;
+  overflow-x: hidden;
   border-left: 1px solid var(--border);
   background: var(--bg-elevated);
   height: calc(100dvh - var(--topbar-h) - var(--status-h, env(safe-area-inset-top, 0px)));
@@ -1286,13 +1288,19 @@
   gap: 0;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-  padding: 0 var(--sp-3);
+  padding: 0 var(--sp-2);
+  /* com a aba Original e letra grande, as quatro abas não cabem numa linha:
+     passam para a linha de baixo em vez de empurrar a página para o lado */
+  flex-wrap: wrap;
 }
 .verse-panel-tab {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  white-space: nowrap;
   gap: 6px;
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-2);
   min-height: var(--tap);
   border: none;
   border-bottom: 2px solid transparent;
