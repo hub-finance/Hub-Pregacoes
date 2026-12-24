@@ -17,8 +17,9 @@ import { t as tr } from '../../core/i18n';
 const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
   { id: 'exegese', label: 'Exegese', icon: '🔬' },
   { id: 'contexto-historico', label: 'Contexto histórico', icon: '📜' },
-  { id: 'temas-relacionados', label: 'Temas relacionados', icon: '🔗' },
-  { id: 'referencias-cruzadas', label: 'Referências cruzadas', icon: '📖' },
+  // temas e referências cruzadas viraram uma só: a aba Referências já traz as do aparelho
+  { id: 'ligacoes', label: 'Ligações na Bíblia', icon: '🔗' },
+  { id: 'para-ensinar', label: 'Para ensinar', icon: '🎓' },
   { id: 'perguntas-de-estudo', label: 'Perguntas de estudo', icon: '❓' },
   { id: 'estrutura-de-estudo', label: 'Estrutura de estudo', icon: '📋' },
 ];
@@ -26,7 +27,7 @@ const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
 const CHAPTER_TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
   { id: 'exegese-capitulo', label: 'Exegese do capítulo', icon: '📖' },
   { id: 'contexto-historico', label: 'Contexto histórico', icon: '📜' },
-  { id: 'temas-relacionados', label: 'Temas relacionados', icon: '🔗' },
+  { id: 'ligacoes', label: 'Ligações na Bíblia', icon: '🔗' },
   { id: 'estrutura-de-estudo', label: 'Estrutura de estudo', icon: '📋' },
 ];
 

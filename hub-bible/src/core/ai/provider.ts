@@ -19,6 +19,8 @@ export type AiTaskKind =
   | 'contexto-historico'
   | 'comparar-passagens'
   | 'temas-relacionados'
+  | 'ligacoes'
+  | 'para-ensinar'
   | 'perguntas-de-estudo'
   | 'estrutura-de-estudo'
   | 'referencias-cruzadas'

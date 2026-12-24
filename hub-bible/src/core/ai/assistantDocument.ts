@@ -70,7 +70,6 @@ export const TEACHING_STYLE = [
   "- Régua de leitura: um membro novo entende tudo, e um pastor aprende algo novo.",
   '- Cada ponto diz, em uma frase, por que importa: o que muda na vida de quem crê.',
   '- Responda à dúvida ou objeção que o ouvinte teria (por exemplo: "e se eu me examinar e achar falhas?") e mostre um equívoco comum de leitura do texto e por que não se sustenta — uma vez cada.',
-  '- Aplicação que nasce do texto, clara e prática; nada de conselho genérico como "ore mais" ou "confie em Deus".',
   '- Referências no fim da frase, entre parênteses e com os colchetes por dentro: ([Romanos 5:1]). Várias juntas: ([Romanos 8:9]; [Gálatas 2:20]).',
   '- A obra consumada de Cristo atravessa o ensino; a seção sobre o que Cristo já fez mostra como isso muda a nossa resposta, sem virar um bloco solto.',
   '- Título curto, tirado da pergunta ou do tema ("Como saber se estou na fé"). Nunca o versículo inteiro como título.',
@@ -87,7 +86,8 @@ export const GOAL_HINT: Record<AssistantGoal, string> = {
     'O que é obrigatório é responder bem ao pedido, com título curto e as partes ligadas num argumento só. ' +
     'Partes que costumam servir — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
     'texto-base; abertura; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
-    'aplicação; perguntas que não se respondam só com "sim" ou "não"; declaração de fé e oração curtas. ' +
+    'perguntas que não se respondam só com "sim" ou "não"; declaração de fé e oração curtas. ' +
+    'Sem seção de aplicação (pedido do pregador): a aplicação é dele. ' +
     'Uma pergunta simples pode virar poucos parágrafos; um estudo de passagem pode seguir o próprio texto, versículo a versículo.\n' + TEACHING_STYLE,
   mensagem:
     'OBJETIVO DO TRABALHO: folha de apoio — material para acompanhar a aula ou o estudo, entregue aos participantes. ' +
@@ -95,7 +95,8 @@ export const GOAL_HINT: Record<AssistantGoal, string> = {
     'NÃO ENGESSE: não existe molde. O que é obrigatório é responder bem ao pedido, com título curto. ' +
     'Partes que costumam servir numa folha — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
     'texto-base; ideia central em uma frase; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
-    'aplicação; perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
+    'perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
+    'Sem seção de aplicação (pedido do pregador). ' +
     'Se quiser espaço para os participantes escreverem, termine com "## Para anotar", só o título — o aplicativo põe as linhas.\n' + TEACHING_STYLE,
   resumo:
     'OBJETIVO DO TRABALHO: resumo. Condense o essencial em poucos pontos bem escolhidos, com títulos "## " curtos e as referências que sustentam cada ponto. ' +
@@ -307,19 +308,8 @@ function withoutNotesSection(text: string): { text: string; notes: boolean } {
   return { text: out.join('\n'), notes };
 }
 
-/**
- * Referência solta no fim da frase ("…com a verdade Gálatas 6:4.") vai para
- * dentro de parênteses: "…com a verdade (Gálatas 6:4)." Listas de textos
- * ("Textos: [a], [b]") ficam como estão.
- */
-export function parenthesizeRefs(text: string): string {
-  return text.replace(/([\p{L}\d"”’'*?!.])([ \t]+)((?:\[[^\]]+\][,;]?[ \t]*)+)/gu, (all, before: string, space: string, chain: string) => {
-    const refs = [...chain.matchAll(/\[([^\]]+)\]/g)].map((m) => `[${m[1]}]`);
-    if (!refs.length) return all;
-    const trailing = /[ \t]+$/.exec(chain)?.[0] ?? '';
-    return `${before}${space}(${refs.join('; ')})${trailing}`;
-  });
-}
+export { parenthesizeRefs } from './refStyle';
+import { parenthesizeRefs } from './refStyle';
 
 /** O documento nos blocos do app — os mesmos do Gerador e do Gerar e Exportar. */
 export async function documentContent(

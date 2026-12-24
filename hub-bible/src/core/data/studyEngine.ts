@@ -759,7 +759,7 @@ function packSection(g: Gathered): string {
   return g.pack
     .map((p) => {
       const refs = p.textos.slice(0, 3).map(osisToRef).filter(Boolean).map((r) => `[${formatReference(r!)}]`).join(', ');
-      return `- **${p.conceito}:** ${p.resumo} ${p.explicacao}${p.aplicacao ? `\n  *${tr('Aplicação:')}* ${p.aplicacao}` : ''}${refs ? `\n  ${tr('Textos:')} ${refs}` : ''}`;
+      return `- **${p.conceito}:** ${p.resumo} ${p.explicacao}${refs ? `\n  ${tr('Textos:')} ${refs}` : ''}`;
     })
     .join('\n');
 }
@@ -815,7 +815,7 @@ async function multiThemeText(g: Gathered, input: EngineInput): Promise<string> 
     const steps = g.guides.flatMap((x) => x.steps.filter((s) => s.verbete === e.id)).slice(0, 3);
     const pack = g.pack.filter((p) => isAbout(p.conceito, e) || isAbout(p.titulo, e)).slice(0, 3);
     const doctrine = [
-      ...pack.map((p) => `- **${p.conceito}:** ${p.resumo}${p.aplicacao ? ` *${tr('Aplicação:')}* ${p.aplicacao}` : ''}`),
+      ...pack.map((p) => `- **${p.conceito}:** ${p.resumo}`),
       ...steps.map((s) => {
         const r = s.textos.slice(0, 3).map(osisToRef).filter(Boolean).map((x) => `[${formatReference(x!)}]`).join(', ');
         return `- **${s.conceito}:** ${s.resumo}${r ? ` (${r})` : ''}`;

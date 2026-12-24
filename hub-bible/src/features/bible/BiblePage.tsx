@@ -992,9 +992,8 @@ export default function BiblePage() {
             ...(selection.length === 1
               ? [{ id: 'commentary', icon: 'book' as const, label: tr('Comentários'), onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('commentary'); } else setCommentaryOpen(true); } }]
               : []),
-            ...(selection.length === 1
-              ? [{ id: 'ai', icon: 'sparkle' as const, label: tr('Análise'), onClick: () => { if (isWide) { setVersePanelOpen(true); setPanelTab('ai'); } else setAiOpen(true); } }]
-              : []),
+            // a análise vale também para vários versículos (o trecho inteiro)
+            { id: 'ai', icon: 'sparkle' as const, label: tr('Análise'), onClick: () => { if (isWide && selection.length === 1) { setVersePanelOpen(true); setPanelTab('ai'); } else setAiOpen(true); } },
             { id: 'share', icon: 'share', label: 'Compartilhar', onClick: () => setShareOpen(true) },
             {
               id: 'copy',
@@ -1070,18 +1069,21 @@ export default function BiblePage() {
             reference={selectionReference}
             translation={translation}
           />
-          <AiSheet
-            open={aiOpen}
-            onClose={() => setAiOpen(false)}
-            book={book}
-            chapter={chapter}
-            verse={selection[0]}
-            reference={selectionReference}
-            passage={selectionText}
-            translation={translation}
-            onNavigate={() => { setAiOpen(false); setSelection([]); }}
-          />
         </>
+      )}
+
+      {selection.length > 0 && (!isWide || selection.length > 1) && (
+        <AiSheet
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          book={book}
+          chapter={chapter}
+          verse={selection[0]}
+          reference={selectionReference}
+          passage={selectionText}
+          translation={translation}
+          onNavigate={() => { setAiOpen(false); setSelection([]); }}
+        />
       )}
 
       <ReaderScrollbar />

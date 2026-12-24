@@ -34,6 +34,42 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-24-analise-capitulo',
+    title: 'Análise do versículo lendo o capítulo',
+    items: [
+      {
+        title: 'O contexto do capítulo entra sempre',
+        text: 'Na Bíblia, a Análise e o Assistente agora mandam para a IA o capítulo inteiro do versículo, com o trecho marcado, para a interpretação nascer do contexto e não do versículo solto. O texto vem da sua Bíblia.',
+      },
+      {
+        title: 'Vários versículos de uma vez',
+        text: 'Selecione um trecho (por exemplo, Provérbios 16:1-3) e toque em Análise: a análise vale para o trecho todo.',
+      },
+      {
+        title: 'Análises novas e sem molde',
+        text: 'Temas e Referências cruzadas viraram "Ligações na Bíblia", que explica por que cada texto se liga. Entrou "Para ensinar": ideia central, poucos pontos, a dúvida do ouvinte e um equívoco comum. A Exegese e a Estrutura de estudo se adaptam ao tipo de texto.',
+      },
+      {
+        title: 'Sem aplicação',
+        text: 'Estudos, folhas de apoio, análises e respostas não trazem mais seção de aplicação: ficam no texto, no sentido e na doutrina. Se quiser aplicação, peça com essas palavras.',
+      },
+      {
+        title: 'Painel do versículo no tablet',
+        text: 'Com letra grande, as abas do painel não empurram mais a página para o lado.',
+      },
+    ],
+    en: {
+      title: 'Verse analysis that reads the chapter',
+      items: [
+        { title: 'The chapter context always goes along', text: 'In the Bible, Analysis and the Assistant now send the AI the whole chapter of the verse, with the passage marked, so the interpretation comes from the context, not from the verse alone. The text comes from your Bible.' },
+        { title: 'Several verses at once', text: 'Select a passage (for example, Proverbs 16:1-3) and tap Analysis: it covers the whole passage.' },
+        { title: 'New analyses, no fixed mould', text: 'Themes and Cross references became "Links across the Bible", which explains why each text connects. "To teach" is new: central idea, a few points, the listener\'s doubt and a common misreading. Exegesis and Study outline adapt to the kind of text.' },
+        { title: 'No application', text: 'Studies, handouts, analyses and answers no longer include an application section: they stay with the text, its meaning and doctrine. If you want application, ask for it in those words.' },
+        { title: 'Verse panel on tablets', text: 'With large text, the panel tabs no longer push the page sideways.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-24-estudos-menos-engessados',
     title: 'Assistente: estudos que ensinam, não fichas',
     items: [
