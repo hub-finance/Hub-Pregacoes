@@ -47,20 +47,52 @@ export const GOAL_TITLE_LABEL: Record<AssistantGoal, string> = {
   resumo: 'Título do resumo',
 };
 
+/**
+ * Como escrever o estudo e a folha (pedido do pregador): os estudos saíam
+ * todos com a mesma cara — o molde preenchido na mesma ordem, a pergunta sem
+ * resposta, todos os pontos com definição, grego, versículo e aplicação. A
+ * pergunta decide a forma; o texto soa como um pastor ensinando pessoas.
+ */
+export const TEACHING_STYLE = [
+  'ANTES DE ESCREVER:',
+  '1. Veja o que o pregador quer: responder uma pergunta prática, explicar uma passagem, uma palavra ou uma doutrina. A pergunta decide a estrutura: as partes sugeridas são ingredientes, não uma ordem obrigatória, e dois estudos seguidos não precisam ter a mesma cara.',
+  '2. Leia o capítulo inteiro do texto-base: quem fala, com quem fala e que problema está tratando.',
+  '3. Resuma a mensagem numa única frase; tudo no texto serve a essa frase.',
+  '4. Confira se cada versículo, no contexto dele, sustenta o que você afirma. O que não sustenta fica de fora.',
+  'COMO ESCREVER (um pastor ensinando pessoas, não uma ficha de consulta):',
+  '- Se o pedido é uma pergunta ("como saber se…", "o que fazer quando…"), responda já no começo, em duas ou três frases claras, e depois desenvolva. A pergunta tem de sair respondida.',
+  '- Abra com uma cena, uma pergunta ou o conflito do próprio texto, nunca com uma definição.',
+  '- A ideia cresce: cada ponto nasce do anterior e traz algo novo. Títulos dos pontos que digam algo.',
+  '- Fale com "você" e "nós"; "o crente" só de vez em quando.',
+  '- Varie o tamanho das frases, a abertura dos parágrafos e a forma dos pontos (sinais com o versículo de cada um, passos, perguntas de autoexame, comparação…). Parágrafos curtos. Lista só quando houver passos ou itens de verdade.',
+  '- Uma ou duas ilustrações do cotidiano, no máximo. Nunca invente testemunhos, histórias nem fatos.',
+  '- No máximo duas palavras do hebraico ou do grego, e só se mudarem o entendimento do texto.',
+  '- Referências no fim da frase, entre parênteses e com os colchetes por dentro: ([Romanos 5:1]). Várias juntas: ([Romanos 8:9]; [Gálatas 2:20]).',
+  '- A obra consumada de Cristo atravessa o ensino; a seção sobre o que Cristo já fez mostra como isso muda a nossa resposta, sem virar um bloco solto.',
+  '- Título curto, tirado da pergunta ou do tema ("Como saber se estou na fé"). Nunca o versículo inteiro como título.',
+  'LINHA DA PALAVRA DA FÉ, no próprio ensino (nunca escreva "na perspectiva da Palavra da Fé"): obra consumada de Cristo, nova criação, justiça recebida, autoridade da Palavra e vida no Espírito; leve a crer no coração, declarar com a boca e agir conforme a Palavra. Mantenha o peso dos alertas bíblicos; não negue a dor, não culpe quem sofre e não trate a fé como fórmula para obrigar Deus a agir.',
+  'EVITE: a construção "não é X, mas Y" mais de uma vez; repetir a mesma ideia com outras palavras; dar a todos os pontos a mesma sequência (definição, grego, versículo, aplicação); frases de efeito, clichês e linguagem de autoajuda.',
+  'REVISÃO: releia como se fosse falar em voz alta; corte repetições e reescreva o que soar automático.',
+].join('\n');
+
 /** O que o objetivo pede da IA, conforme o Prompt Mestre (seção 16). */
 export const GOAL_HINT: Record<AssistantGoal, string> = {
   livre: '',
   estudo:
-    'OBJETIVO DO TRABALHO: estudo sistemático. O pregador está construindo um estudo que será exportado. ' +
-    'Construa a doutrina a partir de vários textos e da teologia bíblica, seguindo a hierarquia de interpretação. ' +
-    'Organize em seções com títulos "## " claros (por exemplo: texto e contexto, palavras no original, desenvolvimento doutrinário, relação com Cristo e a Nova Aliança, aplicação), ' +
-    'com as partes ligadas umas às outras: o estudo é um argumento só.',
+    'OBJETIVO DO TRABALHO: estudo, que será exportado e usado para ensinar. NÃO ENGESSE: não existe molde. ' +
+    'O que é obrigatório é responder bem ao pedido, com título curto e as partes ligadas num argumento só. ' +
+    'Partes que costumam servir — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
+    'texto-base; abertura; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
+    'aplicação concreta para esta semana; perguntas que não se respondam só com "sim" ou "não"; declaração de fé e oração curtas. ' +
+    'Uma pergunta simples pode virar poucos parágrafos; um estudo de passagem pode seguir o próprio texto, versículo a versículo.\n' + TEACHING_STYLE,
   mensagem:
     'OBJETIVO DO TRABALHO: folha de apoio — material para acompanhar a aula ou o estudo, entregue aos participantes. ' +
-    'Mantenha a profundidade e a qualidade de sempre (texto, contexto, original, doutrina, Cristo), mas NÃO use estrutura de pregação: ' +
-    'nada de introdução de sermão, apelo, chamada à frente, oração final, ilustrações de púlpito nem frases de oratória. ' +
-    'Organize com títulos "## ": Texto-base; Ideia central (uma ou duas frases); 3 a 5 pontos, cada um com a explicação e os versículos que o sustentam; ' +
-    'Cristo e a Nova Aliança, quando couber; Para refletir (3 a 5 perguntas objetivas sobre o texto); Para anotar. Linguagem clara e didática.',
+    'NÃO use estrutura de pregação: nada de introdução de sermão, apelo, chamada à frente, oração final nem frases de oratória. ' +
+    'NÃO ENGESSE: não existe molde. O que é obrigatório é responder bem ao pedido, com título curto. ' +
+    'Partes que costumam servir numa folha — use só as que o pedido pedir, na ordem que fizer sentido, com os títulos "## " que o assunto sugerir: ' +
+    'texto-base; ideia central em uma frase; pontos (quantos o texto pedir); o que Cristo já fez e como isso muda a nossa resposta; ' +
+    'para esta semana; perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
+    'Se quiser espaço para os participantes escreverem, termine com "## Para anotar", só o título — o aplicativo põe as linhas.\n' + TEACHING_STYLE,
   resumo:
     'OBJETIVO DO TRABALHO: resumo. Condense o essencial em poucos pontos bem escolhidos, com títulos "## " curtos e as referências que sustentam cada ponto. ' +
     'Qualidade, não quantidade.',
@@ -251,6 +283,38 @@ function citedReferences(text: string, valid: Set<string>): string[] {
 export interface DocumentContent {
   blocks: SermonBlock[];
   subheadings: string[];
+  /** O texto tinha "Para anotar": o arquivo leva as linhas para escrever. */
+  notes?: boolean;
+}
+
+/** A seção de anotar: o arquivo desenha as linhas no lugar do que a IA escreveu ali. */
+const NOTES_HEADING = /^#{1,4}\s+(?:para anotar|anota[çc][õo]es|for your notes|notes)\s*#*\s*$/i;
+
+function withoutNotesSection(text: string): { text: string; notes: boolean } {
+  const lines = text.split('\n');
+  const out: string[] = [];
+  let skipping = false;
+  let notes = false;
+  for (const line of lines) {
+    if (NOTES_HEADING.test(line.trim())) { skipping = true; notes = true; continue; }
+    if (skipping && /^#{1,4}\s+/.test(line.trim())) skipping = false;
+    if (!skipping) out.push(line);
+  }
+  return { text: out.join('\n'), notes };
+}
+
+/**
+ * Referência solta no fim da frase ("…com a verdade Gálatas 6:4.") vai para
+ * dentro de parênteses: "…com a verdade (Gálatas 6:4)." Listas de textos
+ * ("Textos: [a], [b]") ficam como estão.
+ */
+export function parenthesizeRefs(text: string): string {
+  return text.replace(/([\p{L}\d"”’'*?!.])([ \t]+)((?:\[[^\]]+\][,;]?[ \t]*)+)/gu, (all, before: string, space: string, chain: string) => {
+    const refs = [...chain.matchAll(/\[([^\]]+)\]/g)].map((m) => `[${m[1]}]`);
+    if (!refs.length) return all;
+    const trailing = /[ \t]+$/.exec(chain)?.[0] ?? '';
+    return `${before}${space}(${refs.join('; ')})${trailing}`;
+  });
 }
 
 /** O documento nos blocos do app — os mesmos do Gerador e do Gerar e Exportar. */
@@ -263,7 +327,8 @@ export async function documentContent(
   // o arquivo é do pregador: sem faixa "Preparado com…" no alto (pedido dele).
   // Dentro do app, cada resposta continua com o selo "Comentário da IA".
   const blocks: SermonBlock[] = [];
-  blocks.push(...markdownToBlocks(splitTitle(doc.text).body || doc.text, subheadings));
+  const { text: body, notes } = withoutNotesSection(splitTitle(doc.text).body || doc.text);
+  blocks.push(...markdownToBlocks(parenthesizeRefs(body), subheadings));
 
   if (doc.includeVerses) {
     const valid = new Set([...doc.validRefs, ...messages.flatMap((m) => m.validRefs ?? [])]);
@@ -289,7 +354,7 @@ export async function documentContent(
     }
     if (quotes.length) blocks.push(newBlock('section', 'Textos bíblicos citados'), ...quotes);
   }
-  return { blocks, subheadings };
+  return { blocks, subheadings, notes };
 }
 
 /* ─────────────────────────────── saídas ─────────────────────────────── */
@@ -311,13 +376,15 @@ export async function exportDocument(
   format: ExportFormat,
   author: string,
 ): Promise<{ blob: Blob; filename: string }> {
-  const { blocks, subheadings } = await documentContent(doc, messages, translation);
+  const { blocks, subheadings, notes } = await documentContent(doc, messages, translation);
   const preferred = await getPreferredLayout().catch(() => null);
   const layout: ExportLayout = normalizeLayout({
     ...BASE_LAYOUT,
     ...(preferred ?? {}),
     cover: false,
     toc: false,
+    // a folha de apoio sai com linhas para escrever
+    notesSpace: notes || doc.goal === 'mensagem' || !!preferred?.notesSpace,
     subtitle: GOAL_LABEL[doc.goal],
     author: preferred?.author || author,
     dateLabel: new Date().toLocaleDateString(locale()),
