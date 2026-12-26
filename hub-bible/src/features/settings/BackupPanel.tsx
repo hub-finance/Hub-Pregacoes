@@ -192,9 +192,9 @@ export function BackupPanel() {
             className={`btn${target.id === 'share' ? ' btn-primary' : ''}`}
             disabled={!!busy}
             onClick={() => send(target.id)}
-            title={target.hint}
+            title={t(target.hint)}
           >
-            {busy === target.id ? 'Preparando…' : target.label}
+            {busy === target.id ? t('Preparando…') : t(target.label)}
           </button>
         ))}
         <button className="btn btn-ghost" disabled={!!busy} onClick={() => restoreInput.current?.click()}>
@@ -339,7 +339,7 @@ export function BackupPanel() {
             const total = Object.values(result.restored).reduce((a, b) => a + b, 0);
             // tema, letra e tamanho do outro aparelho: o notebook fica igual ao tablet
             if (result.settings && typeof result.settings === 'object') update(result.settings as Partial<typeof settings>);
-            notify(`Backup restaurado: ${total.toLocaleString(locale())} registros.`);
+            notify(t('Backup restaurado: {n} registros.', { n: total.toLocaleString(locale()) }));
             await refresh();
           } catch (err) {
             notify((err as Error).message, 'error');

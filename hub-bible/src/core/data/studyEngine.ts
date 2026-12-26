@@ -32,7 +32,7 @@ import {
   type TheologicalEntry,
   type TypologyPair,
 } from '../bible/reference-data';
-import { findGuidesForRequest, getDoctrinalPack } from '../bible/doctrinalPack';
+import { findGuidesForRequest, getDoctrinalPack, type OriginalTerm } from '../bible/doctrinalPack';
 import { engineCheck } from './engineCheck';
 import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
@@ -133,7 +133,7 @@ interface Gathered {
   types: TypologyPair[];
   /** `partial`: guia de outro assunto, do qual só entram os passos do tema. */
   guides: Array<{ guide: DoctrinalGuide; steps: DoctrinalGuide['passos']; partial?: boolean }>;
-  pack: Array<{ titulo: string; conceito: string; resumo: string; explicacao: string; aplicacao?: string; textos: string[] }>;
+  pack: Array<{ titulo: string; conceito: string; resumo: string; explicacao: string; aplicacao?: string; textos: string[]; original?: OriginalTerm[] }>;
   searchTerm: string;
   /** Família de palavras do original (sentido em português). */
   families: SemanticGroup[];
@@ -584,7 +584,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
           related.add(s.conceito);
           continue;
         }
-        pack.push({ titulo: m.guide.titulo, conceito: s.conceito, resumo: s.resumo, explicacao: s.explicacao, aplicacao: s.aplicacao, textos: s.textos });
+        pack.push({ titulo: m.guide.titulo, conceito: s.conceito, resumo: s.resumo, explicacao: s.explicacao, aplicacao: s.aplicacao, textos: s.textos, original: s.original });
       }
     }
     if (pack.length) sources.add(tr('sua base doutrinária'));
@@ -712,9 +712,20 @@ function familySection(g: Gathered): string {
 
 function originalSection(g: Gathered): string {
   const lines: string[] = [];
+  // as palavras do original que a base do pregador explica vêm antes das do
+  // dicionário: é a leitura da linha dele (sem repetir a mesma palavra)
+  const seen = new Set<string>();
+  for (const p of g.pack) {
+    for (const o of p.original ?? []) {
+      const key = plain(o.transliteracao || o.termo);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      lines.push(`- **${o.transliteracao || o.termo}**${o.transliteracao && o.termo !== o.transliteracao ? ` ${o.termo}` : ''} — ${o.significado} *(${tr('na sua base:')} ${p.conceito})*`);
+    }
+  }
   for (const e of g.entries) {
-    if (e.hebraico) lines.push(`- **${e.hebraico.translit}** ${e.hebraico.palavra}${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''} — ${tr('hebraico de')} "${e.termo}"`);
-    if (e.grego) lines.push(`- **${e.grego.translit}** ${e.grego.palavra}${e.grego.strong ? ` (${e.grego.strong})` : ''} — ${tr('grego de')} "${e.termo}"`);
+    if (e.hebraico && !seen.has(plain(e.hebraico.translit))) lines.push(`- **${e.hebraico.translit}** ${e.hebraico.palavra}${e.hebraico.strong ? ` (${e.hebraico.strong})` : ''} — ${tr('hebraico de')} "${e.termo}"`);
+    if (e.grego && !seen.has(plain(e.grego.translit))) lines.push(`- **${e.grego.translit}** ${e.grego.palavra}${e.grego.strong ? ` (${e.grego.strong})` : ''} — ${tr('grego de')} "${e.termo}"`);
   }
   for (const l of g.lexicon) lines.push(`- **${l.code}** (${l.source}): ${l.text}`);
   return lines.join('\n');

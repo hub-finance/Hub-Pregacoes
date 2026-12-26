@@ -1605,4 +1605,11 @@ export const EN: Record<string, string> = {
   "Preparar em Sermões": "Prepare in Sermons",
   "Ligações na Bíblia": "Links across the Bible",
   "Para ensinar": "To teach",
+  "Salvar no Google Drive": "Save to Google Drive",
+  "Abre a folha de compartilhamento: escolha Drive, e-mail ou o que preferir.": "Opens the share sheet: choose Drive, email or whatever you prefer.",
+  "Baixar o arquivo": "Download the file",
+  "Guarda na pasta Download, para você mover para onde quiser.": "Saves to the Download folder, so you can move it wherever you like.",
+  "Backup restaurado: {n} registros.": "Backup restored: {n} records.",
+  "da sua base, sem IA": "from your base, without AI",
+  "na sua base:": "in your base:",
 };

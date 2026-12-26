@@ -1674,3 +1674,7 @@
   border-left: 3px solid var(--rs-gold);
   padding-left: var(--sp-4);
 }
+
+/* A base doutrinária do pregador na aba Análise, sem IA */
+.base-line { padding: var(--sp-3); border-left: 3px solid var(--accent); }
+.base-line > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1); }
