@@ -12,6 +12,7 @@ import { useToast } from '../../components/Toast';
 import { SelectInput } from '../../components/ui';
 import { Markdown } from '../assistant/Markdown';
 import { previewLabel } from './VersePreview';
+import { BaseLine } from './BaseLine';
 import { t as tr } from '../../core/i18n';
 
 const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
@@ -420,6 +421,8 @@ export function AiContent({
       <p className="small dim" style={{ margin: 0 }}>
         {tr("Escolha uma análise para")} <strong>{reference}</strong>
       </p>
+
+      <BaseLine reference={reference} chapterMode={chapterMode} />
 
       <div className="stack" style={{ gap: 'var(--sp-1)' }}>
         {taskList.map((task) => (

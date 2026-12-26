@@ -34,6 +34,23 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-26-base-na-biblia',
+    title: 'A sua base doutrinária na Bíblia',
+    items: [
+      { title: 'Na aba Análise, sem IA', text: 'Toque num versículo › Análise. Se o texto aparece num guia da sua base, o cartão "Na sua linha doutrinária" abre em cima, mesmo sem chave de IA e sem internet: o passo do guia, a explicação, as palavras do original e os textos.' },
+      { title: 'Estudo sem IA mais rico', text: 'No Assistente sem IA, as palavras do original que a sua base explica entram primeiro em "Língua original".' },
+      { title: 'Ajuda', text: 'Em Ajuda › Guias doutrinários está explicado para que serve a base e como ela é usada com IA e sem IA.' },
+    ],
+    en: {
+      title: 'Your doctrinal base in the Bible',
+      items: [
+        { title: 'In the Analysis tab, without AI', text: 'Tap a verse › Analysis. If the text appears in one of your base\'s guides, the "In your doctrinal line" card opens at the top, even without an AI key or internet: the guide step, the explanation, the original words and the texts.' },
+        { title: 'Richer study without AI', text: 'In the Assistant without AI, the original words your base explains come first under "Original language".' },
+        { title: 'Help', text: 'Help › Doctrinal guides now explains what the base is for and how it is used with and without AI.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-26-backup-ingles',
     title: 'Backup em inglês',
     items: [
