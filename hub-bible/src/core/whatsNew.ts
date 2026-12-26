@@ -34,6 +34,25 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-26-biblia-jerusalem',
+    title: 'Bíblia de Jerusalém no catálogo',
+    items: [
+      {
+        title: 'Em português e em inglês',
+        text: 'A Bíblia de Jerusalém (BJ) e a New Jerusalem Bible (NJB) estão no catálogo de traduções, como as outras protegidas por direitos autorais. Toque na tradução e importe a sua cópia (arquivo JSON ou módulo MyBible). O texto fica só no seu aparelho e não sincroniza. Os livros que não estão nos 66 ficam de fora.',
+      },
+    ],
+    en: {
+      title: 'Jerusalem Bible in the catalog',
+      items: [
+        {
+          title: 'In Portuguese and English',
+          text: 'The Bíblia de Jerusalém (BJ) and the New Jerusalem Bible (NJB) are in the translation catalog, like the other copyrighted ones. Tap the translation and import your own copy (JSON file or MyBible module). The text stays on your device only and does not sync. Books outside the 66 are left out.',
+        },
+      ],
+    },
+  },
+  {
     id: '2026-12-24-analise-capitulo',
     title: 'Análise do versículo lendo o capítulo',
     items: [

@@ -249,6 +249,20 @@
     "requiresLicense": true
   },
   {
+    "id": "pt_bj",
+    "name": "Bíblia de Jerusalém",
+    "shortName": "BJ",
+    "abbrev": "BJ",
+    "language": "pt-BR",
+    "languageLabel": "Português",
+    "year": 2002,
+    "publisher": "Paulus Editora",
+    "license": "Direitos reservados da editora",
+    "bundled": false,
+    "default": false,
+    "requiresLicense": true
+  },
+  {
     "id": "pt_kja",
     "name": "King James Atualizada",
     "shortName": "KJA",
@@ -425,6 +439,20 @@
     "languageLabel": "Inglês",
     "year": 2016,
     "publisher": "Crossway",
+    "license": "Direitos reservados da editora",
+    "bundled": false,
+    "default": false,
+    "requiresLicense": true
+  },
+  {
+    "id": "en_njb",
+    "name": "New Jerusalem Bible",
+    "shortName": "NJB",
+    "abbrev": "NJB",
+    "language": "en",
+    "languageLabel": "Inglês",
+    "year": 1985,
+    "publisher": "Darton, Longman & Todd / Doubleday",
     "license": "Direitos reservados da editora",
     "bundled": false,
     "default": false,
