@@ -34,6 +34,19 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-26-backup-ingles',
+    title: 'Backup em inglês',
+    items: [
+      { title: 'Botões traduzidos', text: 'Com o app em inglês, os botões do backup (Salvar no Google Drive, Baixar o arquivo) e o aviso de backup restaurado aparecem em inglês.' },
+    ],
+    en: {
+      title: 'Backup in English',
+      items: [
+        { title: 'Translated buttons', text: 'With the app in English, the backup buttons (Save to Google Drive, Download the file) and the backup restored notice now appear in English.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-26-biblia-jerusalem',
     title: 'Bíblia de Jerusalém no catálogo',
     items: [

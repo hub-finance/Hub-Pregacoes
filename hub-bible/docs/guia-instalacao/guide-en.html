@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lighthouse of the Word — Install and restore your backup</title>
+<style>
+@font-face { font-family: 'Source Sans'; src: url(../../public/fonts/SourceSans3-Regular.ttf); font-weight: 400; }
+@font-face { font-family: 'Source Sans'; src: url(../../public/fonts/SourceSans3-Bold.ttf); font-weight: 700; }
+@font-face { font-family: 'Source Sans'; src: url(../../public/fonts/SourceSans3-Italic.ttf); font-style: italic; }
+@font-face { font-family: 'Lora'; src: url(../../public/fonts/Lora-Bold.ttf); font-weight: 700; }
+@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 11.5pt/1.5 'Source Sans', sans-serif; color: #1c2430; }
+.brand { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 3px solid #1f4373; }
+.brand img { width: 46px; height: 46px; border-radius: 11px; background: #7B0F26; }
+.brand .name { font: 700 20pt/1.1 'Lora', serif; color: #1f4373; }
+.brand .sub { color: #5a6676; font-size: 11pt; }
+h1 { font: 700 19pt/1.2 'Lora', serif; color: #1f4373; margin: 16px 0 4px; }
+.lead { margin: 0 0 12px; color: #39424e; }
+h2 { font: 700 13.5pt/1.25 'Lora', serif; color: #1f4373; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #c9d4e3; }
+.top { display: grid; grid-template-columns: 1fr 175px; gap: 16px; align-items: start; }
+.qr { text-align: center; border: 1px solid #c9d4e3; border-radius: 10px; padding: 8px; background: #fff; }
+.qr img { width: 130px; height: 130px; }
+.qr .addr { font-weight: 700; color: #1f4373; font-size: 9pt; white-space: nowrap; }
+.qr .hint { font-size: 8.5pt; color: #5a6676; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 8px 38px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: #1f4373; color: #fff; font-weight: 700; display: grid; place-content: center; font-size: 11pt; }
+.where { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 2px; }
+.where div { background: #eef3f9; border-left: 3px solid #1f4373; border-radius: 6px; padding: 6px 10px; font-size: 10.5pt; }
+.icon { display: inline-block; vertical-align: -3px; width: 15px; height: 16px; }
+.path { font-weight: 700; color: #1f4373; }
+.where .path { white-space: nowrap; }
+.note { background: #fff8e6; border-left: 3px solid #c9962b; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 10.5pt; }
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+td { border-top: 1px solid #dde4ee; padding: 6px 8px; vertical-align: top; }
+td:first-child { width: 38%; font-weight: 700; color: #1f4373; }
+ul { margin: 0; padding-left: 18px; }
+li + li { margin-top: 3px; }
+.page2 { break-before: page; }
+footer { margin-top: 14px; font-size: 9pt; color: #6b7685; border-top: 1px solid #dde4ee; padding-top: 6px; }
+</style></head><body>
+
+<div class="brand">
+  <img src="../../android/icones-especial/mipmap-xxxhdpi/ic_launcher.png" alt="">
+  <div><div class="name">Lighthouse of the Word</div><div class="sub">Limited Edition — quick guide: install and restore your backup</div></div>
+</div>
+
+<h1>Install on your Android phone or tablet</h1>
+<p class="lead">The Limited Edition comes as an <strong>APK file</strong> — the complete app, for Android. It is not on the Play Store, so it is installed straight from the file. No sign-up and no password.</p>
+
+<h2>Install the APK</h2>
+<ol class="steps">
+  <li>Tap the file <strong>lighthouse-limited-edition.apk</strong> you received (by WhatsApp, email or link). If it downloads, open the notification or the <span class="path">Downloads</span> folder.</li>
+  <li>If Android says <strong>“Install blocked”</strong> or asks for permission, tap <strong>Settings</strong> and turn on <strong>“Allow from this source”</strong> for the app that opened the file (WhatsApp, Chrome, Files). Then go back.</li>
+  <li>Tap <strong>Install</strong>. If Google Play Protect asks, tap <strong>“Install anyway”</strong> — the warning appears only because the app is not on the Play Store.</li>
+  <li>Tap <strong>Open</strong>. The lighthouse icon (white on wine red) stays on your home screen.</li>
+</ol>
+<div class="note"><strong>To update:</strong> just install the new APK over the old one. Your data stays.</div>
+
+<h2>Right after installing</h2>
+<ol class="steps">
+  <li>The app opens in <strong>English</strong>. To switch to Portuguese, tap the <strong>Brazilian flag</strong> at the top; the US flag brings English back.</li>
+  <li><strong>AI key (if you use one):</strong> enter it in <span class="path">Settings › AI — API keys</span>. It is never included in a backup, for safety.</li>
+</ol>
+
+<h2>Bibles in the app — 30 versions</h2>
+<table>
+  <tr><td>9 come with the app<br><span style="font-weight:400;color:#5a6676">ready, no internet needed</span></td><td><strong>English (5):</strong> KJV, WEB, ASV, YLT, BBE.<br><strong>Portuguese (4):</strong> Almeida (AL), Bíblia Livre (BL), Tradução Brasileira (TB), Almeida 1911.</td></tr>
+  <tr><td>21 in the catalog, to import<br><span style="font-weight:400;color:#5a6676">copyrighted: use your own copy</span></td><td><strong>English (5):</strong> NIV, NKJV, ESV, New Jerusalem Bible, GNT.<br><strong>Portuguese (16):</strong> ACF, ARA, ARC, AS21, Almeida Atualizada, Bíblia de Jerusalém, KJA, KJF, NAA, NBV, NTLH, NVI, NVT, O Livro, A Mensagem, VFL.</td></tr>
+</table>
+<p style="margin:6px 0 0;font-size:10.5pt">To import: in the Bible, tap <strong>Change translation</strong> › <strong>Import</strong> and choose the file (JSON or MyBible module). The text stays on your device only.</p>
+
+<div class="page2"></div>
+<h2>Bring your backup</h2>
+<p class="lead">A backup is a <strong>.json</strong> file with your notes, highlights, studies, plans and anything else you chose to include.</p>
+
+<h2>1. On the old device — make the copy</h2>
+<ol class="steps">
+  <li>Open the app and tap the <strong>gear</strong> (Settings) at the top of the screen.</li>
+  <li>Scroll to <span class="path">Backup and privacy</span>. Under <strong>“What to include in the backup”</strong>, tick what you want to bring (Sermons, Courses, imported Bibles…).</li>
+  <li>Tap <strong>“Save to Google Drive”</strong> and keep the file somewhere the other device can reach: Google Drive, WhatsApp to yourself or email.</li>
+</ol>
+
+<h2>2. On the new device — restore</h2>
+<ol class="steps">
+  <li>Download the backup file to the device (from Drive, WhatsApp or email).</li>
+  <li>In the app: <span class="path">Settings › Backup and privacy › Restore from a file</span>.</li>
+  <li>Choose the <strong>.json</strong> file. In a few seconds you will see <strong>“Backup restored”</strong> with the number of records.</li>
+</ol>
+<div class="note"><strong>No worries:</strong> restoring <strong>does not erase</strong> what is already on the device — it merges with what came in. Before restoring, the app also keeps a copy of the current state. Theme, font and size come along.</div>
+
+<h2>If something does not work</h2>
+<table>
+  <tr><td>The APK will not install</td><td>The “Allow from this source” permission is missing (step 2 above). Also check there is free space on the device.</td></tr>
+  <tr><td>The backup file does not show up</td><td>Download the file to the device first; it must end in <strong>.json</strong>.</td></tr>
+  <tr><td>The AI key is missing</td><td>For safety it is not in the backup: enter it again in <span class="path">Settings</span>.</td></tr>
+  <tr><td>The app is in Portuguese</td><td>Tap the <strong>US flag</strong> at the top.</td></tr>
+</table>
+
+<footer>Lighthouse of the Word — Limited Edition. Your data stays on your device.</footer>
+</body></html>
