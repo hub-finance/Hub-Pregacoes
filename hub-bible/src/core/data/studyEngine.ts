@@ -33,6 +33,7 @@ import {
   type TypologyPair,
 } from '../bible/reference-data';
 import { findGuidesForRequest, getDoctrinalPack, type OriginalTerm } from '../bible/doctrinalPack';
+import { findInHandouts, type HandoutPassage } from './handouts';
 import { engineCheck } from './engineCheck';
 import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
@@ -133,6 +134,8 @@ interface Gathered {
   types: TypologyPair[];
   /** `partial`: guia de outro assunto, do qual só entram os passos do tema. */
   guides: Array<{ guide: DoctrinalGuide; steps: DoctrinalGuide['passos']; partial?: boolean }>;
+  /** Trechos das apostilas do módulo Rhema (2º na ordem do pregador). */
+  handouts?: HandoutPassage[];
   pack: Array<{ titulo: string; conceito: string; resumo: string; explicacao: string; aplicacao?: string; textos: string[]; original?: OriginalTerm[] }>;
   searchTerm: string;
   /** Família de palavras do original (sentido em português). */
@@ -590,6 +593,10 @@ async function gather(input: EngineInput): Promise<Gathered> {
     if (pack.length) sources.add(tr('sua base doutrinária'));
   }
 
+  // as apostilas do Rhema: 2º na ordem do pregador, antes da base (os livros)
+  const handouts = await findInHandouts(input.text, [...(anchor ? [anchor] : []), ...texts], 3).catch(() => []);
+  if (handouts.length) sources.add(tr('apostilas'));
+
   // pedido só por tema: os versículos da base do pregador viram os textos do estudo
   if (!texts.length && pack.length) {
     const seen = new Set<string>();
@@ -653,6 +660,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
     types,
     guides,
     pack,
+    handouts,
     searchTerm,
     families,
     concord,
@@ -765,6 +773,13 @@ function guidesSection(g: Gathered): string {
   return lines.join('\n');
 }
 
+/** Os trechos das apostilas, como estão no texto delas — sem o nome da apostila. */
+function handoutSection(g: Gathered): string {
+  return (g.handouts ?? [])
+    .map((h) => `> ${h.text}\n\n*— ${tr('a apostila')}${h.part ? `, ${h.part}` : ''}*`)
+    .join('\n\n');
+}
+
 /** A linha doutrinária do pregador (a base que ele importou), na ordem de prioridade dela. */
 function packSection(g: Gathered): string {
   return g.pack
@@ -854,10 +869,11 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
   if (g.multi) return multiThemeText(g, input);
   const t = input.translation;
   const anchor = g.main?.verse ? g.main : g.keyTexts.find((r) => r.verse);
-  // ordem do pregador: 1º a Bíblia, 2º a base dele, 3º o resto (contexto,
-  // original, dicionário, comentários) dentro da linha da Palavra da Fé
+  // ordem do pregador: 1º a Bíblia, 2º as apostilas, 3º a base (os livros),
+  // 4º o resto (contexto, original, dicionário, comentários)
   const blocks: Array<[string, string]> = [
     ['O texto', await quotesByTestament(t, g.keyTexts)],
+    ['Nas apostilas', handoutSection(g)],
     ['Na sua linha doutrinária', packSection(g)],
     ['Contexto', [
       anchor ? await immediateContext(t, anchor) : '',

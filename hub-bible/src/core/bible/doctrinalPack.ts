@@ -208,7 +208,7 @@ const STOP = new Set(
 /** Palavras curtas que são temas por si: "fé", "amor", "cura", "paz". */
 const SHORT_THEMES = new Set(['fe', 'amor', 'cura', 'paz', 'graca', 'lei', 'ceu', 'uncao', 'ira']);
 
-function themeStems(text: string): string[] {
+export function themeStems(text: string): string[] {
   const words = (text.match(/[\p{L}]+/gu) ?? []).map(foldWord);
   return [...new Set(words.filter((w) => (w.length >= 5 || SHORT_THEMES.has(w)) && !STOP.has(w)).map(stem))];
 }

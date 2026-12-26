@@ -12,6 +12,7 @@
 import { chatComplete, extractReferences, SYSTEM_PROMPT, type ChatTurn } from './chatProvider';
 import { validateReferences } from './provider';
 import { getChapter } from '../bible/repository';
+import { findInHandouts, handoutsBlock } from '../data/handouts';
 import { chapterContext } from '../bible/chapterContext';
 import { findInlineReferences, formatReference, parseReference, type ParsedReference } from '../bible/reference';
 import { bookName, findBook, normalize } from '../bible/canon';
@@ -254,11 +255,13 @@ COMO ESTA ABA FUNCIONA (regras do aplicativo)
    inglês: traduza e explique em português. A base doutrinária é material pessoal
    de estudo, não Escritura: use o entendimento dela sem citar o nome do material.
    Ela é a linha doutrinária do pregador. ORDEM DE CONSULTA (dele): 1º a Bíblia,
-   Palavra de Deus infalível e inerrante; 2º a base doutrinária; 3º os outros
-   dados do aparelho e o conhecimento geral, sempre dentro da linha da Palavra
-   da Fé e da base. Interprete dentro da base e use o vocabulário dela; havendo
-   mais de um guia, o que vem primeiro tem prioridade. Se uma fonte do 3º nível
-   divergir da base, siga a base. Se o texto bíblico não sustentar algo da base,
+   Palavra de Deus infalível e inerrante; 2º as APOSTILAS DE FORMAÇÃO (trechos
+   que vêm no bloco próprio); 3º a base doutrinária, escrita a partir dos livros
+   da Palavra da Fé; 4º os outros dados do aparelho e o conhecimento geral,
+   sempre dentro dessa linha. Interprete dentro das apostilas e da base e use o
+   vocabulário delas; havendo mais de um guia, o que vem primeiro tem
+   prioridade. Se uma fonte de nível mais baixo divergir de uma de nível mais
+   alto, siga a de nível mais alto. Se o texto bíblico não sustentar algo,
    a Bíblia prevalece: diga isso com respeito e mostre o texto.
 2. Não há acesso à internet. Se pedirem "pesquise fontes", investigue a partir do
    texto bíblico, dos dados do aparelho e do conhecimento geral reconhecido, e diga
@@ -287,7 +290,7 @@ const DEPTH_HINT: Record<AssistantDepth, string> = {
 const REVIEW_PROMPT = `TAREFA: AGENTE REVISOR DOUTRINÁRIO.
 Atue como teólogo, exegeta, pesquisador das Escrituras e revisor doutrinário sênior, na linha da Palavra da Fé. Você NÃO é o autor do estudo: é o agente que avalia, aperfeiçoa e valida. O estudo a revisar vem em "ESTUDO A REVISAR".
 
-FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final); 2º a base doutrinária do pregador (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier); 3º as apostilas de formação e 4º os livros da biblioteca que vierem como MATERIAL DE CONSULTA, só quando agregarem; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
+FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final); 2º as apostilas de formação (bloco APOSTILAS DE FORMAÇÃO DO PREGADOR ou MATERIAL DE CONSULTA); 3º a base doutrinária do pregador, feita dos livros (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier) e os livros que vierem como MATERIAL DE CONSULTA; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
 
 O QUE EXAMINAR
 A. Fidelidade bíblica: as afirmações têm base nas Escrituras? Os versículos foram usados corretamente e no contexto histórico, literário e bíblico?
@@ -507,8 +510,8 @@ export async function buildAssistantContext(
   }
 
   /* 5. base doutrinária importada pelo pregador (fica só no aparelho dele).
-     Ordem do pregador: 1º a Bíblia, 2º a base, 3º o resto na linha da Palavra
-     da Fé — por isso a base entra logo depois do texto bíblico. */
+     Ordem do pregador: 1º a Bíblia, 2º as apostilas, 3º a base (os livros),
+     depois o resto na linha da Palavra da Fé. */
   {
     const pack = await getDoctrinalPack().catch(() => null);
     if (pack) {
@@ -518,6 +521,17 @@ export async function buildAssistantContext(
         sections.splice(hasBible ? 1 : 0, 0, section);
         sources.splice(hasBible ? 1 : 0, 0, 'sua base doutrinária');
       }
+    }
+  }
+
+  /* 6. apostilas do módulo Rhema: 2º na ordem do pregador, então entram logo
+     depois do texto bíblico, antes da base (que veio dos livros) */
+  {
+    const passages = await findInHandouts(text, unique).catch(() => []);
+    const block = handoutsBlock(passages);
+    if (block) {
+      sections.splice(hasBible ? 1 : 0, 0, block);
+      sources.splice(hasBible ? 1 : 0, 0, `apostilas (${passages.length} ${passages.length === 1 ? 'trecho' : 'trechos'})`);
     }
   }
 

@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { prepareHandouts } from '../../core/data/handouts';
 import { mainTextOf } from '../../core/data/studySections';
 import { DocList } from '../common/DocList';
 import { newStudy, saveDoc } from '../../core/data/documents';
@@ -22,6 +24,12 @@ import { t } from '../../core/i18n';
  */
 export default function RhemaPage() {
   const navigate = useNavigate();
+  // as apostilas são lidas aos poucos, sem travar a tela, para o Assistente
+  // consultá-las depois sem esperar
+  useEffect(() => {
+    const id = window.setTimeout(() => { void prepareHandouts(); }, 2500);
+    return () => window.clearTimeout(id);
+  }, []);
 
   /** Apostila pronta em PDF ou Word: entra inteira e é exibida como está. */
   const importFile = async (file: File) => {

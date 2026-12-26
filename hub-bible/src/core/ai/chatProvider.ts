@@ -6,6 +6,7 @@
  * outro lugar que não a API escolhida.
  */
 
+import { findInHandouts, handoutsBlock } from '../data/handouts';
 import type { AiProvider, AiRequest, AiResponse, AiSegment, AiTaskKind } from './provider';
 import { AI_DISCLAIMER, validateReferences } from './provider';
 import { loadAiConfig, saveGroqModels, type AiProviderId } from './config';
@@ -379,7 +380,7 @@ REGRAS OBRIGATÓRIAS
 8. Se há debate acadêmico sobre uma interpretação, apresente as principais posições e indique qual tem maior sustentação textual.
 9. NUNCA apresente sugestões como: Escritura, revelação divina, doutrina bíblica inequívoca, conclusão obrigatória ou orientação pastoral definitiva.
 10. Você está AUTORIZADO a discordar do usuário quando houver fundamento bíblico. Nunca simplesmente diga "Sim, está correto" — examine com honestidade.
-11. ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia, Palavra de Deus infalível e inerrante; 2º a BASE DOUTRINÁRIA DO PREGADOR, quando vier no pedido; 3º os demais dados e o conhecimento geral, sempre dentro da linha da Palavra da Fé e da base. Se algo do 3º nível divergir da base, siga a base; se o texto bíblico não sustentar algo da base, a Bíblia prevalece. Não cite o nome do material.
+11. ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia, Palavra de Deus infalível e inerrante; 2º as APOSTILAS DE FORMAÇÃO, quando vierem no pedido; 3º a BASE DOUTRINÁRIA DO PREGADOR (feita dos livros da Palavra da Fé), quando vier; 4º os demais dados e o conhecimento geral, sempre dentro dessa linha. Se uma fonte de nível mais baixo divergir de uma de nível mais alto, siga a de nível mais alto; se o texto bíblico não sustentar algo, a Bíblia prevalece. Não cite o nome do material.
 
 ═══════════════════════════════════════════════
 LIMITES DA PESQUISA — SÃ DOUTRINA (OBRIGATÓRIO)
@@ -705,8 +706,12 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
           request.reference,
         );
       }
-      // a base vai em toda tarefa, logo depois da passagem: 1º Bíblia, 2º base, 3º o resto
-      const doctrinal = await buildDoctrinalContext(request);
+      // ordem do pregador: 1º Bíblia, 2º apostilas, 3º base (os livros), 4º o resto
+      const parsedForHandouts = request.reference ? parseReference(request.reference) : null;
+      const handouts = handoutsBlock(
+        await findInHandouts(request.reference ?? '', parsedForHandouts ? [parsedForHandouts] : [], 3).catch(() => []),
+      );
+      const doctrinal = `${handouts ? `\n\n${handouts}` : ''}${await buildDoctrinalContext(request)}`;
       // pedido do pregador: interpretar dentro do capítulo, não o versículo solto
       const parsedRef = request.task !== 'exegese-capitulo' && request.reference ? parseReference(request.reference) : null;
       const context = parsedRef ? await chapterContext(request.translation, parsedRef).catch(() => '') : '';
