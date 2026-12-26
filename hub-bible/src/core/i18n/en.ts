@@ -1615,4 +1615,6 @@ export const EN: Record<string, string> = {
   "Nas apostilas": "In the handouts",
   "a apostila": "the handout",
   "apostilas": "handouts",
+  "{n} guias na sua base. Orientam a Análise da Bíblia e os estudos; com a Sincronização, chegam aos seus outros aparelhos.": "{n} guides in your base. They guide the Bible Analysis and the studies; with Sync, they reach your other devices.",
+  "Importe o arquivo da sua base doutrinária. Ela fica no seu aparelho (e nos outros, com a Sincronização) e orienta a Análise e os estudos.": "Import your doctrinal base file. It stays on your device (and on your others, with Sync) and guides the Analysis and the studies.",
 };

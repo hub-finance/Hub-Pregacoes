@@ -298,6 +298,8 @@ export interface ReadingEvent {
 export interface KeyValue<T = unknown> {
   key: string;
   value: T;
+  /** Só nas chaves que sincronizam (a base doutrinária): decide qual versão vale. */
+  updatedAt?: number;
 }
 
 export type DocMarkColor = 'amarelo' | 'verde' | 'azul' | 'rosa';

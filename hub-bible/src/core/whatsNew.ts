@@ -34,6 +34,19 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-27-base-sincroniza',
+    title: 'A base doutrinária sincroniza',
+    items: [
+      { title: 'Em todos os seus aparelhos', text: 'Com a conta ligada em Configurações › Sincronização, a sua base doutrinária vai para a sua área privada e chega sozinha aos outros aparelhos. Acrescente os livros num aparelho só.' },
+    ],
+    en: {
+      title: 'The doctrinal base syncs',
+      items: [
+        { title: 'On all your devices', text: 'With your account on in Settings › Sync, your doctrinal base goes to your private area and reaches your other devices on its own. Add books on one device only.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-26-apostilas-no-motor',
     title: 'As apostilas entram no estudo',
     items: [

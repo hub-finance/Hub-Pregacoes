@@ -11,7 +11,9 @@ import { CANON_BY_OSIS } from './canon';
 import type { ParsedReference } from './reference';
 
 export const PACK_FORMAT = 'hub-bible/base-doutrinaria';
-const STORAGE_KEY = 'doctrinal-pack';
+/** Chave da base no aparelho; a sincronização também a usa. */
+export const DOCTRINAL_PACK_KEY = 'doctrinal-pack';
+const STORAGE_KEY = DOCTRINAL_PACK_KEY;
 
 export interface OriginalTerm {
   termo: string;
@@ -113,7 +115,7 @@ export async function importDoctrinalPack(file: File): Promise<PackImport> {
   const incoming = validatePack(raw);
   const current = await getDoctrinalPack();
   if (!current) {
-    await db.settings.put({ key: STORAGE_KEY, value: incoming });
+    await db.settings.put({ key: STORAGE_KEY, value: incoming, updatedAt: Date.now() });
     return { pack: incoming, added: incoming.guias.length, updated: 0 };
   }
   const guias = [...current.guias];
@@ -130,7 +132,7 @@ export async function importDoctrinalPack(file: File): Promise<PackImport> {
     }
   }
   const pack: DoctrinalPack = { ...current, versao: Math.max(current.versao, incoming.versao), guias };
-  await db.settings.put({ key: STORAGE_KEY, value: pack });
+  await db.settings.put({ key: STORAGE_KEY, value: pack, updatedAt: Date.now() });
   return { pack, added, updated };
 }
 
@@ -139,7 +141,7 @@ export async function removePackGuide(id: string): Promise<void> {
   const current = await getDoctrinalPack();
   if (!current) return;
   const guias = current.guias.filter((g) => g.id !== id);
-  if (guias.length) await db.settings.put({ key: STORAGE_KEY, value: { ...current, guias } });
+  if (guias.length) await db.settings.put({ key: STORAGE_KEY, value: { ...current, guias }, updatedAt: Date.now() });
   else await removeDoctrinalPack();
 }
 

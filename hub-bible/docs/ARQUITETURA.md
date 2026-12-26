@@ -106,7 +106,7 @@ Opcional, por conta (e-mail e senha). Sem entrar, nada sai do aparelho.
 - **Servidor:** projeto Supabase `tklvhvbucoqaakellwln` (sa-east-1). Tabela
   `public.farol_sync` (`user_id`, `tbl`, `id`, `data` jsonb, `updated_at`,
   `deleted`, `server_seq`), com RLS `user_id = auth.uid()`; função
-  `farol_push(rows jsonb)`, que grava só o que for mais novo; bucket privado
+  `farol_push(rows jsonb)`, que grava só o que for mais novo (da tabela `settings`, só a chave `doctrinal-pack`, a base doutrinária, sobe; o resto dos ajustes fica no aparelho); bucket privado
   `farol-arquivos`, uma pasta por conta (`<user_id>/<id do anexo>`).
 - **App:** `core/sync/supabase.ts` fala com a API REST (login, envio,
   recebimento, arquivos) sem a biblioteca do Supabase. `core/sync/syncAdapter.ts`
