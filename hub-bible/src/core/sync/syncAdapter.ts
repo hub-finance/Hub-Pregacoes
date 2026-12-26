@@ -11,12 +11,15 @@
  *
  * O texto bíblico (`books`) nunca sobe: as traduções protegidas são
  * importadas pelo próprio usuário e não podem ir para servidor nenhum. As
- * chaves de IA e os ajustes do aparelho também ficam só nele. As apostilas do
+ * chaves de IA e os ajustes do aparelho também ficam só nele. Da tabela de
+ * ajustes, só a base doutrinária sincroniza (pedido do dono: os livros
+ * transformados em guias chegam sozinhos aos outros aparelhos). As apostilas do
  * Rhema e da Escola sincronizam (decisão do dono), na área privada da conta.
  */
 
 import { db } from '../db/db';
 import * as api from './supabase';
+import { DOCTRINAL_PACK_KEY } from '../bible/doctrinalPack';
 
 export const SYNCABLE_TABLES = [
   'favorites',
@@ -31,8 +34,11 @@ export const SYNCABLE_TABLES = [
   'docMarks',
 ] as const;
 
-export type SyncTable = (typeof SYNCABLE_TABLES)[number];
-const isSyncTable = (t: string): t is SyncTable => (SYNCABLE_TABLES as readonly string[]).includes(t);
+/** Das chaves de `settings`, as que sincronizam; o resto é do aparelho (chaves de IA, tema). */
+const SYNCABLE_SETTINGS = new Set<string>([DOCTRINAL_PACK_KEY]);
+
+export type SyncTable = (typeof SYNCABLE_TABLES)[number] | 'settings';
+const isSyncTable = (t: string): t is SyncTable => t === 'settings' || (SYNCABLE_TABLES as readonly string[]).includes(t);
 
 /* ------------------------------ estado ------------------------------ */
 
@@ -127,6 +133,14 @@ function installHooks() {
       if (!remote(tx)) mark(name, key);
     });
   }
+  const settings = db.table('settings');
+  const remote = (tx: unknown) => !!(tx as Record<string, unknown> | undefined)?.[REMOTE];
+  const markSetting = (key: unknown, tx: unknown) => {
+    if (!remote(tx) && typeof key === 'string' && SYNCABLE_SETTINGS.has(key)) mark('settings', key);
+  };
+  settings.hook('creating', (key, obj, tx) => markSetting(key ?? (obj as { key?: string }).key, tx));
+  settings.hook('updating', (_mods, key, _obj, tx) => markSetting(key, tx));
+  settings.hook('deleting', (key, _obj, tx) => markSetting(key, tx));
 }
 
 /** Ao entrar na conta: tudo o que já existe no aparelho vai para a fila, com a data da última mudança de cada um. */
@@ -137,6 +151,10 @@ async function enqueueAll() {
       const key = outboxKey(name, row.id);
       outbox[key] = Math.max(outbox[key] ?? 0, row.updatedAt ?? row.createdAt ?? 1);
     }
+  }
+  for (const k of SYNCABLE_SETTINGS) {
+    const row = (await db.settings.get(k)) as { updatedAt?: number } | undefined;
+    if (row) outbox[outboxKey('settings', k)] = Math.max(outbox[outboxKey('settings', k)] ?? 0, row.updatedAt ?? 1);
   }
   saveOutbox();
 }
@@ -168,7 +186,7 @@ async function pushPending(s: api.SyncSession) {
     const cut = key.indexOf(':');
     const tbl = key.slice(0, cut);
     const id = key.slice(cut + 1);
-    if (!isSyncTable(tbl)) {
+    if (!isSyncTable(tbl) || (tbl === 'settings' && !SYNCABLE_SETTINGS.has(id))) {
       delete outbox[key];
       continue;
     }
@@ -201,7 +219,7 @@ const APPLIED_EVENT = 'farol:sync-applied';
 async function applyRows(s: api.SyncSession, rows: api.RemoteRow[]): Promise<number> {
   let applied = 0;
   const byTable = new Map<SyncTable, api.RemoteRow[]>();
-  for (const r of rows) if (isSyncTable(r.tbl)) byTable.set(r.tbl, [...(byTable.get(r.tbl) ?? []), r]);
+  for (const r of rows) if (isSyncTable(r.tbl) && (r.tbl !== 'settings' || SYNCABLE_SETTINGS.has(r.id))) byTable.set(r.tbl, [...(byTable.get(r.tbl) ?? []), r]);
 
   for (const [tbl, list] of byTable) {
     const table = db.table(tbl);
@@ -351,7 +369,24 @@ export function startSync() {
   setInterval(() => {
     if (document.visibilityState === 'visible') scheduleSync(0);
   }, 5 * 60_000);
-  if (session) scheduleSync(1500);
+  if (session) {
+    void queueSettingsOnce().finally(() => scheduleSync(1500));
+  }
+}
+
+/**
+ * Quem já estava na conta antes de a base sincronizar não passa de novo pelo
+ * login: a base que já está no aparelho entra na fila uma vez, aqui.
+ */
+const SETTINGS_QUEUED_KEY = 'hub-bible:sync:settings-v1';
+async function queueSettingsOnce() {
+  if (readLs(SETTINGS_QUEUED_KEY)) return;
+  for (const k of SYNCABLE_SETTINGS) {
+    const row = (await db.settings.get(k).catch(() => undefined)) as { updatedAt?: number } | undefined;
+    if (row) outbox[outboxKey('settings', k)] = Math.max(outbox[outboxKey('settings', k)] ?? 0, row.updatedAt ?? 1);
+  }
+  saveOutbox();
+  writeLs(SETTINGS_QUEUED_KEY, '1');
 }
 
 export const SYNC_APPLIED_EVENT = APPLIED_EVENT;

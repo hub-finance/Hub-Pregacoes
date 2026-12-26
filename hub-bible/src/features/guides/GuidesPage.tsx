@@ -267,8 +267,8 @@ export default function GuidesPage() {
             <span className="list-title">{pack.data ? pack.data.nome : tr('Base doutrinária')}</span>
             <span className="list-meta">
               {pack.data
-                ? tr('{n} guias, só neste aparelho. Também orientam a seção "Leitura na linha da fé" da exegese.', { n: pack.data.guias.length })
-                : tr('Importe o arquivo da sua base doutrinária. Ela fica só neste aparelho e orienta a exegese.')}
+                ? tr('{n} guias na sua base. Orientam a Análise da Bíblia e os estudos; com a Sincronização, chegam aos seus outros aparelhos.', { n: pack.data.guias.length })
+                : tr('Importe o arquivo da sua base doutrinária. Ela fica no seu aparelho (e nos outros, com a Sincronização) e orienta a Análise e os estudos.')}
             </span>
           </span>
         </div>
