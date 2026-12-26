@@ -1612,4 +1612,7 @@ export const EN: Record<string, string> = {
   "Backup restaurado: {n} registros.": "Backup restored: {n} records.",
   "da sua base, sem IA": "from your base, without AI",
   "na sua base:": "in your base:",
+  "Nas apostilas": "In the handouts",
+  "a apostila": "the handout",
+  "apostilas": "handouts",
 };

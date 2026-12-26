@@ -34,6 +34,23 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-26-apostilas-no-motor',
+    title: 'As apostilas entram no estudo',
+    items: [
+      { title: 'Ordem do pregador', text: 'Os estudos e as análises consultam: 1º a Bíblia, 2º as apostilas do Rhema, 3º a sua base doutrinária (os livros), depois o resto.', full: true },
+      { title: 'Sozinhas, sem escolher', text: 'O app procura nas apostilas em PDF ou Word guardadas no Rhema os trechos sobre o seu pedido. Sem IA, eles aparecem em "Nas apostilas"; com IA, vão junto. O nome da apostila nunca aparece.', full: true },
+      { title: 'Primeira leitura', text: 'Ao abrir o Rhema, o app lê as apostilas aos poucos. A primeira vez pode levar um pouco; depois é imediato.', full: true },
+    ],
+    en: {
+      title: 'Handouts now feed the study',
+      items: [
+        { title: 'The preacher\'s order', text: 'Studies and analyses consult: 1st the Bible, 2nd the Rhema handouts, 3rd your doctrinal base (the books), then everything else.', full: true },
+        { title: 'On their own, no choosing', text: 'The app searches the PDF or Word handouts stored in Rhema for passages about your request. Without AI they appear under "In the handouts"; with AI they go along. The handout\'s name never appears.', full: true },
+        { title: 'First reading', text: 'When you open Rhema, the app reads the handouts little by little. The first time may take a moment; after that it is immediate.', full: true },
+      ],
+    },
+  },
+  {
     id: '2026-12-26-base-na-biblia',
     title: 'A sua base doutrinária na Bíblia',
     items: [

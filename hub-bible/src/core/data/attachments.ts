@@ -111,12 +111,15 @@ export const getAttachment = (id: string) => db.attachments.get(id);
 export async function removeAttachment(id: string): Promise<void> {
   await db.attachments.delete(id);
   await removeDocMarksOf([id]);
+  // o texto lido para o estudo sai junto: apostila apagada não é mais consultada
+  await db.settings.delete(`handout:text:${id}`);
 }
 
 export async function removeAttachmentsOf(docId: string): Promise<void> {
   const ids = (await db.attachments.where('docId').equals(docId).primaryKeys()) as string[];
   await db.attachments.where('docId').equals(docId).delete();
   await removeDocMarksOf(ids);
+  await db.settings.bulkDelete(ids.map((id) => `handout:text:${id}`));
 }
 
 /**
