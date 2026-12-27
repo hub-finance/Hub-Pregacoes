@@ -361,6 +361,9 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
   for (const r of keyTexts) seenRef.add(refKey(r));
   const anchor = keyTexts.find((r) => r.verse) ?? null;
+  // os capítulos pedidos inteiros, antes de virarem versículos-chave: as apostilas
+  // precisam saber que o pedido é o capítulo, para não puxar trecho que só o cita
+  const wholeChapters = refs.filter((r) => !r.verse);
 
   /*
    * Verbetes do dicionário: pelo tema escrito e pelo versículo. Pedido do
@@ -594,7 +597,7 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
 
   // as apostilas do Rhema: 2º na ordem do pregador, antes da base (os livros)
-  const handouts = await findInHandouts(input.text, [...(anchor ? [anchor] : []), ...texts], 3).catch(() => []);
+  const handouts = await findInHandouts(input.text, [...wholeChapters, ...(anchor ? [anchor] : []), ...texts], 3).catch(() => []);
   if (handouts.length) sources.add(tr('apostilas'));
 
   // pedido só por tema: os versículos da base do pregador viram os textos do estudo
