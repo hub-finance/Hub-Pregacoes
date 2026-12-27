@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { bookName } from '../../core/bible/canon';
 import { parseReference } from '../../core/bible/reference';
 import {
-  findGuidesForPassage, getDoctrinalPack, parseOsisText, type GuideMatch,
+  chapterWords, findGuidesForPassage, getDoctrinalPack, parseOsisText, type GuideMatch,
 } from '../../core/bible/doctrinalPack';
 import { t as tr } from '../../core/i18n';
 
@@ -25,9 +25,10 @@ export function BaseLine({ reference, chapterMode }: { reference: string; chapte
     let alive = true;
     const parsed = parseReference(reference);
     if (!parsed) return;
-    getDoctrinalPack()
-      .then((pack) => {
-        if (alive && pack) setMatches(findGuidesForPassage(pack, parsed, !!chapterMode || !parsed.verse, 2));
+    const whole = !!chapterMode || !parsed.verse;
+    Promise.all([getDoctrinalPack(), whole ? chapterWords(parsed.book, parsed.chapter) : undefined])
+      .then(([pack, words]) => {
+        if (alive && pack) setMatches(findGuidesForPassage(pack, parsed, whole, 2, words));
       })
       .catch(() => { /* sem base: nada a mostrar */ });
     return () => { alive = false; };

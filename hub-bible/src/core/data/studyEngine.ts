@@ -597,7 +597,12 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
 
   // as apostilas do Rhema: 2º na ordem do pregador, antes da base (os livros)
-  const handouts = await findInHandouts(input.text, [...wholeChapters, ...(anchor ? [anchor] : []), ...texts], 3).catch(() => []);
+  const handouts = await findInHandouts(input.text, [
+    ...wholeChapters,
+    // os versículos-chave que o motor escolheu dentro do capítulo pedido não foram pedidos:
+    // contam pelo capítulo, com a conferência do texto em volta
+    ...[...(anchor ? [anchor] : []), ...texts].filter((r) => !wholeChapters.some((c) => c.book === r.book && c.chapter === r.chapter)),
+  ], 3).catch(() => []);
   if (handouts.length) sources.add(tr('apostilas'));
 
   // pedido só por tema: os versículos da base do pregador viram os textos do estudo

@@ -15,8 +15,7 @@ import { db } from '../db/db';
 import { HAS_RHEMA } from '../edition';
 import { LOCAL_USER, type Study } from '../db/types';
 import { findInlineReferences, type ParsedReference } from '../bible/reference';
-import { themeStems } from '../bible/doctrinalPack';
-import { getChapter } from '../bible/repository';
+import { AROUND_MIN, chapterWords, hitsAround, themeStems, type ChapterWords } from '../bible/doctrinalPack';
 import { withoutInstitution } from './assistantMaterials';
 import { readMaterialFile, type MaterialPart } from './materialImport';
 
@@ -106,24 +105,6 @@ function paragraphs(text: string): string[] {
 }
 
 /**
- * As palavras-chave dos capítulos pedidos inteiros (referência sem versículo),
- * lidas da Almeida embutida: as que voltam em mais de um versículo dizem do
- * que o capítulo trata ("sacrifício", "pecados", "sangue" em Hebreus 10).
- * Servem para saber se um trecho trata do capítulo ou só o cita de passagem.
- */
-async function chapterStems(refs: ParsedReference[]): Promise<Set<string>> {
-  const out = new Set<string>();
-  for (const r of refs) {
-    if (r.verse) continue;
-    const verses = await getChapter('pt_almeida', r.book, r.chapter).catch(() => [] as string[]);
-    const count = new Map<string, number>();
-    for (const v of verses) for (const s of themeStems(v)) count.set(s, (count.get(s) ?? 0) + 1);
-    for (const [s, n] of count) if (n >= 2) out.add(s);
-  }
-  return out;
-}
-
-/**
  * Os trechos das apostilas que tratam do pedido, os mais ligados primeiro.
  * Uma passagem citada vale mais que uma palavra do tema; sem nenhuma das duas,
  * o trecho não entra.
@@ -139,7 +120,9 @@ export async function findInHandouts(
   const stems = themeStems(request);
   if (!stems.length && !refs.length) return [];
 
-  const chapterWords = await chapterStems(refs);
+  // capítulos pedidos inteiros: as palavras de cada versículo, para conferir o trecho
+  const chapters = new Map<string, ChapterWords>();
+  for (const r of refs) if (!r.verse) chapters.set(`${r.book}.${r.chapter}`, await chapterWords(r.book, r.chapter));
 
   const scored: Array<HandoutPassage & { score: number }> = [];
   for (const h of list) {
@@ -150,22 +133,19 @@ export async function findInHandouts(
         let matching = cited.filter((c) => refs.some((r) => sameVerse(c, r)));
         const words = new Set(themeStems(p));
         const themeHits = stems.filter((s) => words.has(s)).length;
-        let chapterHits = 0;
-        if (chapterWords.size && matching.length) {
-          // capítulo inteiro: citar um versículo dele de passagem não basta (uma lição
-          // de cura que cita Hb 10.12 não trata de Hebreus 10). O trecho precisa citar
-          // vários versículos do capítulo ou falar do que o capítulo fala.
-          const viaChapter = matching.filter((c) => refs.some((r) => !r.verse && sameVerse(c, r)));
-          chapterHits = [...words].filter((w) => chapterWords.has(w)).length;
-          const verses = new Set(viaChapter.map((c) => `${c.book}.${c.chapter}.${c.verse ?? 0}`));
-          const aboutChapter = chapterHits >= 4 && chapterHits >= words.size * 0.25;
-          if (viaChapter.length && verses.size < 2 && !aboutChapter) {
-            matching = matching.filter((c) => !viaChapter.includes(c));
-          }
+        // capítulo inteiro: citar um versículo dele de passagem não basta (uma lição
+        // de cura que cita Hb 10.12 não trata de Hebreus 10). O trecho precisa citar
+        // dois versículos do capítulo ou falar do que o texto em volta do citado fala.
+        for (const [key, verses] of chapters) {
+          const inChapter = matching.filter((c) => `${c.book}.${c.chapter}` === key && c.verse);
+          if (!inChapter.length || new Set(inChapter.map((c) => c.verse)).size >= 2) continue;
+          const asked = refs.some((r) => r.verse && inChapter.some((c) => sameVerse(c, r)));
+          const around = inChapter.map((c) => ({ verse: c.verse!, verseEnd: c.verseEnd }));
+          if (!asked && hitsAround(p, verses, around) < AROUND_MIN) matching = matching.filter((c) => !inChapter.includes(c));
         }
         // uma palavra só do tema, sem passagem, é fraca demais ("vida", "graça" soltas)
         if (!matching.length && themeHits < Math.min(2, stems.length)) continue;
-        scored.push({ part: partTitle(part.title, h.name), text: p, refs: matching, score: matching.length * 4 + themeHits * 2 + chapterHits });
+        scored.push({ part: partTitle(part.title, h.name), text: p, refs: matching, score: matching.length * 4 + themeHits * 2 });
       }
     }
   }
