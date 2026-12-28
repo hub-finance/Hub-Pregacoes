@@ -87,6 +87,40 @@ export const TOPICS_EN: Topic[] = [
     ],
   },
   {
+    icon: 'home',
+    title: 'Home — your dashboard',
+    steps: [
+      'The Home screen gathers what you use every day: the verse of the day (read the chapter, take it to a message, share or favorite it), "Keep reading" with the place where you stopped, your reading plan, the next sermon and "Everything in the Lighthouse", with the messages, studies and courses you touched last.',
+      'Each card takes you straight to the right screen. With no plan started, the plan card offers "Choose a plan".',
+    ],
+  },
+  {
+    icon: 'calendar',
+    title: 'Reading plans',
+    steps: [
+      'Menu › Reading Plan. Choose a ready plan — Bible in 1 year, New Testament in 90 days, Gospels in 30 days, Psalms and Proverbs, Old Testament in 180 days — or build a custom plan with the books and length you want.',
+      'Each day shows the chapters: "Read now" opens the Bible at the right place and "Mark as read" records your progress. The schedule shows the days done and the days left.',
+      '"Generate plan file" creates the schedule to print or send to someone.',
+      { to: '/planos', label: 'Open the plans', text: 'You can have more than one plan going.' },
+    ],
+  },
+  {
+    icon: 'swap',
+    title: 'Portuguese or English',
+    steps: [
+      'At the top of the screen are the two flags: Brazil and the United States. One tap switches the whole app — menus, Help, analyses and AI answers.',
+      'The Bible is never translated by AI: in English you read the English translations installed on the device. Your notes, studies and sermons stay as you wrote them.',
+    ],
+  },
+  {
+    icon: 'sparkle',
+    title: "What's new",
+    steps: [
+      "After each update, the What's new screen opens once by itself with what changed and where to tap to use it.",
+      { to: '/novidades', label: "See what's new", text: 'You can open it again any time from the menu.' },
+    ],
+  },
+  {
     icon: 'search',
     title: 'Search the text',
     steps: [
@@ -246,8 +280,8 @@ export const TOPICS_EN: Topic[] = [
       'The order of authority is always this: first Scripture, then your discernment and your responsibility as a preacher, then the context of your church. What AI writes is a suggestion, never revelation, settled doctrine or final pastoral guidance.',
       'AI can be wrong. Check every statement against the biblical text before taking it to the pulpit, especially what it says about Hebrew and Greek words.',
       'AI is instructed to stay within the Bible and sound doctrine: it does not use books outside the canon as a basis, does not speculate about the spiritual world beyond what the text says and does not go into numerology, hidden codes, mysticism or baseless theories. Where Scripture is silent, it should say so. If something strange still appears, discard it and tap "Generate again".',
-      'The available analyses are: verse exegesis, whole-chapter exegesis, historical context, related themes, cross-references, study questions and study outline.',
-      'Exegesis is the most complete: it compares the text across the translations you have installed, brings the key words in the original (with transliteration and Strong\'s number), the grammar, the literary structure, the historical and literary context, biblical theology and suggestions for pastoral application.',
+      'The available analyses are: verse exegesis, whole-chapter exegesis, historical context, Connections in the Bible, For teaching, study questions and study outline. Above them, without AI, you see the book card (author, first readers, date, genre and purpose) and what your doctrinal base says about the passage.',
+      'Exegesis is the most complete: it compares the text across the translations you have installed, brings the key words in the original (with transliteration and Strong\'s number), the grammar, the literary structure, the historical and literary context and the author\'s purpose, biblical theology, Christ and the New Covenant, and the reading in the line of faith. It keeps apart what the text says, what it means and what Scripture allows us to conclude; application is up to you.',
       'With original words, AI is instructed not to draw doctrine from the root of a word alone: meaning comes from use in context. In cross-references, it explains why each text connects to the other.',
       'When scholars debate or there is uncertainty, it is instructed to say so, and it may disagree with a statement of yours when there is biblical ground for it.',
       'The Bible text shown always comes from the local repository (the translation you are reading), never from the model. Every generated comment is identified as such and visually separated from the sacred text. With the app in English, AI answers in English and quotes verses only from your Bible — it never translates a verse by itself.',
@@ -267,12 +301,12 @@ export const TOPICS_EN: Topic[] = [
     title: 'Bible Assistant',
     steps: [
       'A study conversation with AI, in the line of the Word of Faith: you write what you want ("Analyze Romans 5:1", "What does pistis mean?", "Prepare a sermon on righteousness by faith") and it chooses the path — short explanation, word study, exegesis, doctrine, comparison or sermon outline.',
-      'Scripture comes first. AI follows the order text → context → original language → exegesis → biblical theology → Christ → New Covenant → doctrine → application, distinguishes justification, sanctification and glorification, and separates what the text says, what interpretation suggests, what doctrine concludes and what application proposes.',
+      'Scripture comes first. The order of sources is: 1st the Bible, with the Hebrew, Aramaic and Greek; 2nd the handouts; 3rd your doctrinal base (the books); 4th the tools — lexicon, dictionary, commentaries — as instruments for reading the text. AI follows the order text → context → original language → exegesis → biblical theology → Christ → New Covenant → doctrine → application, distinguishes justification, sanctification and glorification, and separates what the text says, what interpretation suggests, what doctrine concludes and what application proposes.',
       'Along with the request, the app sends AI what is already on the device: the Bible text of the passages cited, Strong\'s lexicon (including those you imported), the theological dictionary, typology, cross-references and, if you have one, your doctrinal base. So it works on material you can check, not from memory.',
       '"Check interpretation" does an exegetical review: paste an interpretation or a passage of your message and the answer comes in four parts — what is correct, what needs adjusting, why, and the reading best supported by the text.',
       'Depth can be automatic or chosen: concise or in-depth. The passage in focus is optional; "Where I stopped" uses the chapter where you stopped reading.',
       'Straight from the reader: tap the verse › Analysis › "Go deeper in the assistant". The assistant opens with the passage, the request and the systematic study already chosen; check it and tap Study.',
-      'To build a piece of work, choose at the start what you will do: systematic study, support sheet or summary. The support sheet is for following a class: base text, central idea, points with verses, Christ and the New Covenant, questions to reflect on and space for notes — no sermon structure, no appeal. Talk and refine; when it is good, tap "Build document": it uses the conversation text as it is, without calling AI again, so nothing good is lost.',
+      'To build a piece of work, choose at the start what you will do: systematic study, support sheet or summary. The inspiration and the preaching are yours: the assistant does not write sermons; it gives you the study to prepare your message. A systematic study with In-depth depth follows the in-depth study standard, in 14 parts, from the theme to a ministry outline, and is the only one that includes application. The support sheet is for following a class: base text, central idea, points with verses, Christ and the New Covenant, questions to reflect on and space for notes — no sermon structure, no appeal. Talk and refine; when it is good, tap "Build document": it uses the conversation text as it is, without calling AI again, so nothing good is lost.',
       'In the document you see how it looks, edit the text from top to bottom in a single field and can ask AI for an adjustment ("make the introduction shorter"). To join several answers into one running text, tap "Write with AI". "Undo" goes back to the previous version.',
       'To take it out: Download PDF, Share PDF (WhatsApp, email, Drive) or Word. In the APK the file goes to Documents. Quoted verses can be added at the end with the text of your Bible. The file comes out clean, with only your title and your text.',
       HAS_RHEMA

@@ -34,6 +34,29 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-28-regra-mestra',
+    title: 'Estudo pela regra-mestra',
+    items: [
+      { title: 'A pregação é sua', text: 'O assistente entrega estudos, folhas de apoio e resumos. A inspiração e a pregação são do pregador: a IA não escreve pregação.' },
+      { title: 'Estudo aprofundado', text: 'Estudo sistemático com profundidade Profunda segue 14 partes, do tema e do texto até a síntese das conclusões. É o único estudo com aplicação.' },
+      { title: 'A ficha do livro', text: 'Autor, destinatários, data, gênero e propósito dos 66 livros, sem IA: na aba Análise ("O livro de…") e no Contexto dos estudos.' },
+      { title: 'Análise do capítulo mais fiel', text: 'Sem IA, o estudo de um capítulo inteiro só traz trechos das apostilas e da sua base que tratam do assunto dele — não mais o que só cita um versículo de passagem.' },
+      { title: 'A IA segue as suas regras', text: 'Quatro níveis (o que o texto diz, o que significa, o que se conclui, a aplicação), nenhum versículo isolado, Cristo e a Nova Aliança em toda exegese, e a ordem: Bíblia e originais, apostilas, sua base, depois as ferramentas.' },
+      { title: 'Ajuda', text: 'Novos tópicos: Início, Planos de leitura, Português ou inglês e Novidades.' },
+    ],
+    en: {
+      title: 'Study by the master rule',
+      items: [
+        { title: 'The sermon is yours', text: 'The assistant gives studies, support sheets and summaries. The inspiration and the preaching belong to the preacher: AI does not write sermons.' },
+        { title: 'In-depth study', text: 'A systematic study with In-depth depth follows 14 parts, from the theme and text to a summary of conclusions. It is the only study with application.' },
+        { title: 'The book card', text: 'Author, first readers, date, genre and purpose of all 66 books, without AI: in the Analysis tab ("The book of…") and in the Context of studies.' },
+        { title: 'More faithful chapter analysis', text: 'Without AI, a whole-chapter study only brings handout passages and base steps that deal with its subject — no longer those that merely cite one verse in passing.' },
+        { title: 'AI follows your rules', text: 'Four levels (what the text says, what it means, what we conclude, the application), no verse in isolation, Christ and the New Covenant in every exegesis, and the order: Bible and originals, handouts, your base, then the tools.' },
+        { title: 'Help', text: 'New topics: Home, Reading plans, Portuguese or English and What\'s new.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-27-base-sincroniza',
     title: 'A base doutrinária sincroniza',
     items: [

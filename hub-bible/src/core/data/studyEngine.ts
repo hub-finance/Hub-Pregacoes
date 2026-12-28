@@ -994,35 +994,6 @@ async function messageText(g: Gathered, input: EngineInput): Promise<string> {
   return parts.filter(Boolean).join('\n\n');
 }
 
-/**
- * Pregação sem IA: a estrutura homilética da regra-mestra do pregador, com o
- * que o aparelho tem (texto-base, pontos da base e do dicionário, textos de
- * apoio, Cristo e a Nova Aliança) e o resto em branco para ele escrever — o
- * pregador é o autor da mensagem.
- */
-async function sermonText(g: Gathered, input: EngineInput): Promise<string> {
-  const t = input.translation;
-  const { main, points } = await messagePoints(g, input);
-  const support = balance(g.keyTexts.filter((r) => !main || refKey(r) !== refKey(main)), 3);
-  const proposal = g.pack[0] ? g.pack[0].resumo : g.entries[0] ? firstSentence(g.entries[0].definicao) : '';
-  const parts = [
-    section('Tema', g.title),
-    section('Texto-base', main ? await quote(t, main) : ''),
-    section('Título', WRITE),
-    section('Introdução', WRITE),
-    section('Contextualização', [bookLine(g), main ? await immediateContext(t, main) : '', WRITE].filter(Boolean).join('\n\n')),
-    section('Proposição', proposal ? `${proposal}\n\n*${tr('Sugestão da sua base ou do dicionário: escreva a verdade central com as suas palavras.')}*` : WRITE),
-    section('Desenvolvimento', points.join('\n\n')),
-    section('Fundamentação', support.length ? await quotes(t, support) : ''),
-    section('Cristo e a Nova Aliança', typologySection(g)),
-    section('Ilustrações', WRITE),
-    section('Aplicação', WRITE),
-    section('Conclusão', WRITE),
-    section('Apelo', WRITE),
-  ];
-  return parts.filter(Boolean).join('\n\n');
-}
-
 async function summaryText(g: Gathered, input: EngineInput): Promise<string> {
   const t = input.translation;
   const first = g.entries[0];
@@ -1109,8 +1080,6 @@ async function assembleWithoutAi(input: EngineInput): Promise<EngineOutput> {
     ? await auditText(g, input)
     : input.goal === 'mensagem'
       ? await messageText(g, input)
-      : input.goal === 'pregacao'
-        ? await sermonText(g, input)
       : input.goal === 'resumo'
         ? await summaryText(g, input)
         : await studyText(g, input);

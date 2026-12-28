@@ -54,7 +54,6 @@ const GOALS: { id: AssistantGoal; hint: string }[] = [
   { id: 'livre', hint: 'Tirar uma dúvida, estudar uma palavra, um versículo ou um tema.' },
   { id: 'estudo', hint: 'Estudo em seções: texto, contexto, original, doutrina, Cristo e aplicação.' },
   { id: 'mensagem', hint: 'Para acompanhar a aula: texto-base, ideia central, pontos com versículos, perguntas para refletir e espaço para anotar.' },
-  { id: 'pregacao', hint: 'Mensagem para pregar: tema, texto-base, introdução, proposição, pontos, aplicação, conclusão e apelo.' },
   { id: 'resumo', hint: 'O essencial em poucos pontos, com os textos-chave.' },
 ];
 
@@ -65,7 +64,6 @@ const MATERIAL_REQUEST: Record<AssistantGoal | 'auditoria', string> = {
   livre: 'Estude este material.',
   estudo: 'Faça um estudo sistemático deste material.',
   mensagem: 'Monte uma folha de apoio a partir deste material.',
-  pregacao: 'Monte uma pregação a partir deste material.',
   resumo: 'Resuma este material.',
   auditoria: 'Confira este material: onde o autor está bem sustentado pelo texto e onde não está.',
 };

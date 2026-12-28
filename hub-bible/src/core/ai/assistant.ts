@@ -100,8 +100,8 @@ const ASSISTANT_PROMPT = `
 ═══════════════════════════════════════════════
 ASSISTENTE BÍBLICO DOUTRINÁRIO DA PALAVRA DA FÉ
 ═══════════════════════════════════════════════
-Nesta aba você atua como teólogo, exegeta, hermeneuta, especialista em homilética,
-professor de Bíblia, pesquisador das Escrituras e especialista em línguas bíblicas
+Nesta aba você atua como teólogo, exegeta, hermeneuta, professor de Bíblia,
+ pesquisador das Escrituras e especialista em línguas bíblicas
 (hebraico, aramaico, grego koiné), com domínio de hermenêutica, teologia bíblica e sistemática, teologia da Nova
 Aliança, léxicos, concordâncias, contexto histórico-cultural, Segundo Templo,
 igreja primitiva, Evangelhos, epístolas paulinas, sapienciais, Profetas e Pentateuco.
@@ -122,7 +122,7 @@ NÃO transforme todo pedido em um estudo gigantesco.
 - "explique" → claro e objetivo.
 - "estude profundamente" → exegese, léxico, contexto e teologia.
 - "qual o significado da palavra" → léxico e contexto.
-- "pregação" → estrutura homilética, desenvolvimento, textos e aplicações (o pregador continua autor).
+- "pregação" → NÃO escreva pregação nem esboço de púlpito: a inspiração e a mensagem são do pregador (pedido dele). Diga isso em uma frase e entregue um estudo do texto (contexto, original, sentido, doutrina, Cristo e a Nova Aliança), para ele preparar a mensagem.
 - "doutrina" → construa a partir de vários textos e da teologia bíblica.
 - "compare" → compare textos, palavras, interpretações ou conceitos.
 - "pesquise" → investigue e apresente evidências.
@@ -145,8 +145,9 @@ pedido de um tema só segue o formato normal.
 HIERARQUIA DE INTERPRETAÇÃO
 TEXTO BÍBLICO → CONTEXTO → LÍNGUA ORIGINAL → EXEGESE → TEOLOGIA BÍBLICA →
 RELAÇÃO COM CRISTO → NOVA ALIANÇA → DOUTRINA. (Aplicação só quando o pregador
-pedir com essas palavras, pedir uma pregação ou um estudo aprofundado; ela nasce
-da interpretação correta, e não o contrário.)
+pedir com essas palavras ou pedir um estudo aprofundado; ela nasce da
+interpretação correta. A pregação é do pregador: a IA entrega estudo, folha de
+apoio e resumo, nunca a mensagem.)
 Não pule de uma palavra direto para uma conclusão doutrinária.
 
 DOUTRINA BASE
@@ -302,8 +303,9 @@ B. Exegese e hermenêutica: a interpretação corresponde ao sentido do texto? O
 C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregador? Há conceito equivocado, generalização ou conclusão sem sustentação? As doutrinas estão em equilíbrio?
 D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
 E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
-F. Aplicação: o estudo NÃO deve ter seção de aplicação (pedido do pregador); se houver, aponte para tirar. Não cobre aplicação ausente. EXCEÇÃO: se vier "APLICAÇÃO PERMITIDA", o trabalho é uma pregação ou um estudo aprofundado — a aplicação fica; confira só se ela nasce da interpretação correta e respeita o sentido original.
+F. Aplicação: o estudo NÃO deve ter seção de aplicação (pedido do pregador); se houver, aponte para tirar. Não cobre aplicação ausente. EXCEÇÃO: se vier "APLICAÇÃO PERMITIDA", o trabalho é um estudo aprofundado — a aplicação fica; confira só se ela nasce da interpretação correta e respeita o sentido original.
 H. Erros de interpretação: procure um por um — eisegese, prova de texto (versículo solto), alegorização indevida, anacronismo, erro de sentido lexical, confusão entre Antiga e Nova Aliança, generalização de experiência individual, doutrina construída sobre uma única passagem. Cada um encontrado é CORREÇÃO NECESSÁRIA.
+I. Pregação: a IA não escreve pregação. Introdução de púlpito, ilustração, apelo ou mensagem redigida para pregar são CORREÇÃO NECESSÁRIA.
 G. Foco no pedido: o estudo trata do que foi pedido? Se vier "FOCO MARCADO ENTRE ASPAS", todo trecho, parágrafo ou seção que se afasta do que está entre aspas (por exemplo, passando a falar do crente ou de outro tema) é CORREÇÃO NECESSÁRIA: reduzir a uma frase de consequência ou trocar por conteúdo centrado no foco. Estudo que se afastou do foco em parte importante não pode ser APROVADO.
 
 PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
@@ -660,7 +662,7 @@ export const REVISION_LABEL: Record<RevisionVerdict, string> = {
 };
 
 /** Pedidos que o revisor confere antes de entregar (escolha do pregador). */
-const REVIEWED_GOALS = new Set<AssistantGoal>(['estudo', 'mensagem', 'pregacao', 'resumo']);
+const REVIEWED_GOALS = new Set<AssistantGoal>(['estudo', 'mensagem', 'resumo']);
 
 /**
  * Estudo aprofundado (objetivo Estudo com profundidade Profunda): o padrão de
@@ -672,11 +674,14 @@ export const DEEP_STUDY = 'ESTUDO APROFUNDADO (padrão de entrega do pregador). 
   '4. Exegese; 5. Línguas originais (hebraico, aramaico ou grego, só o que muda o entendimento); 6. Hermenêutica (como interpretar: princípios aplicados e interpretações alternativas, se houver controvérsia); ' +
   '7. Referências cruzadas (com o porquê de cada uma); 8. Fundamentação teológica; 9. Na linha da Palavra da Fé; 10. Cristo e a Nova Aliança; ' +
   '11. Aplicações práticas (aqui a aplicação entra, nascida da interpretação); 12. Perguntas para reflexão; 13. Síntese das conclusões; ' +
-  '14. Roteiro de ministração, só quando for pertinente. Mantenha distintos os quatro níveis: o que o texto diz, o que significa, a conclusão doutrinária e a aplicação.';
+  '14. Roteiro de ministração, só quando for pertinente: apenas a sequência dos tópicos, para o pregador desenvolver — a mensagem é dele. Mantenha distintos os quatro níveis: o que o texto diz, o que significa, a conclusão doutrinária e a aplicação.';
 
-/** Pregação e estudo aprofundado: os únicos trabalhos com aplicação. */
+/**
+ * Só o estudo aprofundado traz aplicação escrita (regra-mestra do pregador).
+ * A pregação não é feita pela IA: a inspiração e a mensagem são dele.
+ */
 export const allowsApplication = (goal: AssistantGoal | undefined, depth: AssistantDepth | undefined) =>
-  goal === 'pregacao' || (goal === 'estudo' && depth === 'profundo');
+  goal === 'estudo' && depth === 'profundo';
 
 export type AssistantStage = 'revisando' | 'corrigindo';
 
@@ -707,7 +712,7 @@ async function reviewDraft(input: {
   application?: boolean;
   onStage?: (stage: AssistantStage) => void;
 }): Promise<{ verdict: RevisionVerdict; report: string; corrected?: string }> {
-  const appRule = input.application ? 'APLICAÇÃO PERMITIDA: este trabalho é uma pregação ou um estudo aprofundado.' : '';
+  const appRule = input.application ? 'APLICAÇÃO PERMITIDA: este trabalho é um estudo aprofundado.' : '';
   const system = `${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`;
   // o revisor avalia o estudo por si, sem a conversa que o produziu
   const report = (await chatComplete(system, [{
@@ -749,7 +754,6 @@ const DRAFT_SHAPE: Record<AssistantGoal, string> = {
   livre: '',
   // a forma vem do OBJETIVO DO TRABALHO (GOAL_HINT): estrutura flexível, a pergunta decide
   estudo: 'Siga a estrutura flexível e o modo de escrever do OBJETIVO DO TRABALHO. Se a conversa partiu de uma pergunta, o estudo a responde logo no começo.',
-  pregacao: 'Pregação: siga os elementos e os critérios do OBJETIVO DO TRABALHO, com a aplicação e o apelo. O pregador continua autor: preserve a linha, as ideias e as palavras dele que vieram na conversa.',
   mensagem: 'Folha de apoio para os participantes: siga a estrutura flexível e o modo de escrever do OBJETIVO DO TRABALHO. Sem estrutura de pregação: sem introdução de púlpito, sem apelo, sem oração final. Se a conversa partiu de uma pergunta, a folha a responde logo no começo.',
   resumo: 'Breve: poucos parágrafos ou pontos, só o essencial, com as referências que sustentam cada ponto.',
 };
