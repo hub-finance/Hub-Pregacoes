@@ -13,6 +13,7 @@ import { SelectInput } from '../../components/ui';
 import { Markdown } from '../assistant/Markdown';
 import { previewLabel } from './VersePreview';
 import { BaseLine } from './BaseLine';
+import { BookCard } from './BookCard';
 import { t as tr } from '../../core/i18n';
 
 const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
@@ -422,6 +423,7 @@ export function AiContent({
         {tr("Escolha uma análise para")} <strong>{reference}</strong>
       </p>
 
+      <BookCard reference={reference} />
       <BaseLine reference={reference} chapterMode={chapterMode} />
 
       <div className="stack" style={{ gap: 'var(--sp-1)' }}>

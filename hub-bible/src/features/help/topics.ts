@@ -99,6 +99,40 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    icon: 'home',
+    title: 'Início — o seu painel',
+    steps: [
+      'A tela Início reúne o que você usa no dia a dia: o versículo do dia (ler o capítulo, levar para uma mensagem, compartilhar ou favoritar), o "Continue lendo" com o lugar onde você parou, o seu plano de leitura, a próxima pregação e "Tudo do Farol", com as mensagens, estudos e cursos em que você mexeu por último.',
+      'Cada cartão leva direto para a tela certa. Sem plano começado, o cartão do plano oferece "Escolher um plano".',
+    ],
+  },
+  {
+    icon: 'calendar',
+    title: 'Planos de leitura',
+    steps: [
+      'Menu › Plano de leitura. Escolha um plano pronto — Bíblia em 1 ano, Novo Testamento em 90 dias, Evangelhos em 30 dias, Salmos e Provérbios, Antigo Testamento em 180 dias — ou monte um plano personalizado, com os livros e a duração que você quiser.',
+      'Cada dia mostra os capítulos: "Ler agora" abre a Bíblia no ponto certo e "Marcar como lido" registra o progresso. O cronograma mostra os dias feitos e os que faltam.',
+      '"Gerar arquivo do plano" cria o cronograma para imprimir ou mandar a alguém.',
+      { to: '/planos', label: 'Abrir os planos', text: 'Você pode ter mais de um plano em andamento.' },
+    ],
+  },
+  {
+    icon: 'swap',
+    title: 'Português ou inglês',
+    steps: [
+      'No alto da tela ficam as duas bandeiras: Brasil e Estados Unidos. Um toque troca o idioma de todo o aplicativo — menus, Ajuda, análises e respostas da IA.',
+      'A Bíblia não é traduzida pela IA: em inglês, você lê as traduções em inglês instaladas no aparelho. As suas anotações, estudos e sermões ficam como você escreveu.',
+    ],
+  },
+  {
+    icon: 'sparkle',
+    title: 'Novidades',
+    steps: [
+      'Depois de cada atualização, a tela Novidades abre sozinha uma vez com o que mudou e onde tocar para usar.',
+      { to: '/novidades', label: 'Ver as novidades', text: 'Você pode abrir de novo a qualquer momento pelo menu.' },
+    ],
+  },
+  {
     icon: 'search',
     title: 'Buscar no texto',
     steps: [
@@ -259,8 +293,8 @@ export const TOPICS: Topic[] = [
       'A ordem de autoridade é sempre esta: primeiro a Escritura, depois o seu discernimento e a sua responsabilidade como pregador, depois o contexto da sua igreja. O que a IA escreve é sugestão, nunca revelação, doutrina fechada ou orientação pastoral definitiva.',
       'A IA pode errar. Confira cada afirmação com o texto bíblico antes de levar ao púlpito, principalmente o que ela diz sobre palavras no hebraico e no grego.',
       'A IA é orientada a ficar dentro da Bíblia e da sã doutrina: não usa livros fora do cânon como base, não especula sobre o mundo espiritual além do que o texto diz e não entra em numerologia, códigos ocultos, misticismo ou teorias sem fundamento. Onde a Escritura se cala, ela deve dizer que se cala. Se ainda assim aparecer algo estranho, descarte e toque em "Gerar novamente".',
-      'As análises disponíveis são: exegese do versículo, exegese do capítulo inteiro, contexto histórico, temas relacionados, referências cruzadas, perguntas de estudo e estrutura de estudo.',
-      'A Exegese é a mais completa: compara o texto nas traduções que você tem instaladas, traz as palavras-chave no original (com transliteração e número Strong), a gramática, a estrutura literária, o contexto histórico e literário, a teologia bíblica e sugestões de aplicação pastoral.',
+      'As análises disponíveis são: exegese do versículo, exegese do capítulo inteiro, contexto histórico, Ligações na Bíblia, Para ensinar, perguntas de estudo e estrutura de estudo. Acima delas aparecem, sem IA, a ficha do livro (autor, destinatários, data, gênero e propósito) e o que a sua base doutrinária diz da passagem.',
+      'A Exegese é a mais completa: compara o texto nas traduções que você tem instaladas, traz as palavras-chave no original (com transliteração e número Strong), a gramática, a estrutura literária, o contexto histórico e literário e o propósito do autor, a teologia bíblica, Cristo e a Nova Aliança e a leitura na linha da fé. Ela separa o que o texto diz, o que significa e o que as Escrituras permitem concluir; a aplicação fica com você.',
       'Nas palavras do original, a IA é orientada a não tirar doutrina só da raiz da palavra: o sentido vem do uso no contexto. Nas referências cruzadas, ela explica por que cada texto se liga ao outro.',
       'Quando houver debate entre estudiosos ou incerteza, ela é orientada a dizer, e pode discordar de uma afirmação sua quando houver base bíblica para isso.',
       'O texto bíblico exibido vem sempre do repositório local (a tradução que você está lendo), nunca do modelo. Todo comentário gerado é identificado como tal e separado visualmente do texto sagrado.',
@@ -280,12 +314,12 @@ export const TOPICS: Topic[] = [
     title: 'Assistente bíblico',
     steps: [
       'Uma conversa de estudo com a IA, na linha da Palavra da Fé: você escreve o que quer ("Analise Romanos 5:1", "Qual o significado de pistis?", "Prepare uma pregação sobre justiça pela fé") e ela escolhe o caminho — explicação curta, estudo de palavra, exegese, doutrina, comparação ou esboço de pregação.',
-      'A Escritura vem primeiro. A IA segue a ordem texto → contexto → língua original → exegese → teologia bíblica → Cristo → Nova Aliança → doutrina → aplicação, distingue justificação, santificação e glorificação, e separa o que o texto diz, o que a interpretação sugere, o que a doutrina conclui e o que a aplicação propõe.',
+      'A Escritura vem primeiro. A ordem das fontes é: 1º a Bíblia, com o hebraico, o aramaico e o grego; 2º as apostilas; 3º a sua base doutrinária (os livros); 4º as ferramentas — léxico, dicionário, comentários — como instrumentos para ler o texto. A IA segue a ordem texto → contexto → língua original → exegese → teologia bíblica → Cristo → Nova Aliança → doutrina → aplicação, distingue justificação, santificação e glorificação, e separa o que o texto diz, o que a interpretação sugere, o que a doutrina conclui e o que a aplicação propõe.',
       'Junto com o pedido, o aplicativo manda à IA o que já está no aparelho: o texto bíblico das passagens citadas, o léxico de Strong (inclusive os que você importou), o dicionário teológico, a tipologia, as referências cruzadas e, se houver, a sua base doutrinária. Assim ela trabalha sobre material conferível, e não de memória.',
       '"Conferir interpretação" faz uma auditoria exegética: cole uma interpretação ou um trecho da sua mensagem e a resposta vem em quatro partes — o que está correto, o que precisa ser ajustado, por quê, e a leitura mais bem sustentada pelo texto.',
       'A profundidade pode ficar automática ou ser escolhida: objetiva ou profunda. A passagem em foco é opcional; "Onde parei" usa o capítulo em que você parou de ler.',
       'Direto do leitor: toque no versículo › Análise › "Aprofundar no assistente". O assistente abre com a passagem, o pedido e o estudo sistemático já escolhidos; confira e toque em Estudar.',
-      'Para construir um trabalho, escolha no começo o que vai fazer: estudo sistemático, folha de apoio ou resumo. A folha de apoio é para acompanhar a aula: texto-base, ideia central, pontos com os versículos, Cristo e a Nova Aliança, perguntas para refletir e espaço para anotar — sem estrutura de pregação, sem apelo. Converse e refine; quando estiver bom, toque em "Montar documento": ele usa o texto da conversa como está, sem chamar a IA de novo, para não perder o que já ficou bom.',
+      'Para construir um trabalho, escolha no começo o que vai fazer: estudo sistemático, folha de apoio ou resumo. A inspiração e a pregação são suas: o assistente não escreve pregação; ele entrega o estudo para você preparar a mensagem. O estudo sistemático com profundidade Profunda segue o padrão de estudo aprofundado, em 14 partes, do tema ao roteiro de ministração, e é o único que traz aplicação. A folha de apoio é para acompanhar a aula: texto-base, ideia central, pontos com os versículos, Cristo e a Nova Aliança, perguntas para refletir e espaço para anotar — sem estrutura de pregação, sem apelo. Converse e refine; quando estiver bom, toque em "Montar documento": ele usa o texto da conversa como está, sem chamar a IA de novo, para não perder o que já ficou bom.',
       'No documento você vê como fica, edita o texto de cima a baixo num campo só e pode pedir um ajuste à IA ("deixe a introdução mais curta"). Se quiser juntar várias respostas num texto corrido, toque em "Redigir com a IA". "Desfazer" volta a versão anterior.',
       'Para levar para fora: Baixar PDF, Compartilhar PDF (WhatsApp, e-mail, Drive) ou Word. No APK o arquivo fica em Documentos. Os versículos citados podem entrar no fim com o texto da sua Bíblia. O arquivo sai limpo, só com o seu título e o seu texto.',
       HAS_RHEMA

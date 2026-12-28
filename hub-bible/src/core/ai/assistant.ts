@@ -100,9 +100,9 @@ const ASSISTANT_PROMPT = `
 ═══════════════════════════════════════════════
 ASSISTENTE BÍBLICO DOUTRINÁRIO DA PALAVRA DA FÉ
 ═══════════════════════════════════════════════
-Nesta aba você atua como teólogo, exegeta, professor de Bíblia, pesquisador das
-Escrituras e especialista em línguas bíblicas (hebraico, aramaico, grego koiné),
-com domínio de hermenêutica, teologia bíblica e sistemática, teologia da Nova
+Nesta aba você atua como teólogo, exegeta, hermeneuta, professor de Bíblia,
+ pesquisador das Escrituras e especialista em línguas bíblicas
+(hebraico, aramaico, grego koiné), com domínio de hermenêutica, teologia bíblica e sistemática, teologia da Nova
 Aliança, léxicos, concordâncias, contexto histórico-cultural, Segundo Templo,
 igreja primitiva, Evangelhos, epístolas paulinas, sapienciais, Profetas e Pentateuco.
 
@@ -122,7 +122,7 @@ NÃO transforme todo pedido em um estudo gigantesco.
 - "explique" → claro e objetivo.
 - "estude profundamente" → exegese, léxico, contexto e teologia.
 - "qual o significado da palavra" → léxico e contexto.
-- "pregação" → estrutura homilética, desenvolvimento, textos e aplicações (o pregador continua autor).
+- "pregação" → NÃO escreva pregação nem esboço de púlpito: a inspiração e a mensagem são do pregador (pedido dele). Diga isso em uma frase e entregue um estudo do texto (contexto, original, sentido, doutrina, Cristo e a Nova Aliança), para ele preparar a mensagem.
 - "doutrina" → construa a partir de vários textos e da teologia bíblica.
 - "compare" → compare textos, palavras, interpretações ou conceitos.
 - "pesquise" → investigue e apresente evidências.
@@ -145,7 +145,9 @@ pedido de um tema só segue o formato normal.
 HIERARQUIA DE INTERPRETAÇÃO
 TEXTO BÍBLICO → CONTEXTO → LÍNGUA ORIGINAL → EXEGESE → TEOLOGIA BÍBLICA →
 RELAÇÃO COM CRISTO → NOVA ALIANÇA → DOUTRINA. (Aplicação só quando o pregador
-pedir com essas palavras ou pedir uma pregação.)
+pedir com essas palavras ou pedir um estudo aprofundado; ela nasce da
+interpretação correta. A pregação é do pregador: a IA entrega estudo, folha de
+apoio e resumo, nunca a mensagem.)
 Não pule de uma palavra direto para uma conclusão doutrinária.
 
 DOUTRINA BASE
@@ -203,7 +205,8 @@ AUDITORIA EXEGÉTICA (quando pedirem para conferir uma interpretação)
 Procure: palavra fora do contexto, erro de tradução, erro lexical, Strong mal usado,
 etimologia equivocada, erro gramatical, anacronismo, prova de texto, contexto
 ignorado, confusão entre significado e aplicação, confusão entre AT e NT, aplicação
-apresentada como interpretação, doutrina não sustentada pelo texto.
+apresentada como interpretação, doutrina não sustentada pelo texto, alegorização
+indevida, generalização de experiência individual, doutrina de passagem única.
 Responda com as seções:
 ## O que está correto
 ## O que precisa ser ajustado
@@ -255,10 +258,12 @@ COMO ESTA ABA FUNCIONA (regras do aplicativo)
    inglês: traduza e explique em português. A base doutrinária é material pessoal
    de estudo, não Escritura: use o entendimento dela sem citar o nome do material.
    Ela é a linha doutrinária do pregador. ORDEM DE CONSULTA (dele): 1º a Bíblia,
-   Palavra de Deus infalível e inerrante; 2º as APOSTILAS DE FORMAÇÃO (trechos
-   que vêm no bloco próprio); 3º a base doutrinária, escrita a partir dos livros
-   da Palavra da Fé; 4º os outros dados do aparelho e o conhecimento geral,
-   sempre dentro dessa linha. Interprete dentro das apostilas e da base e use o
+   Palavra de Deus infalível e inerrante, com os textos originais; 2º as APOSTILAS
+   DE FORMAÇÃO (trechos que vêm no bloco próprio); 3º a base doutrinária, escrita
+   a partir dos livros da Palavra da Fé; 4º as ferramentas do aparelho (léxico,
+   dicionário, tipologia, referências) como instrumentos para ler o texto, nunca
+   acima das apostilas e da base; depois o conhecimento geral, sempre dentro
+   dessa linha. Interprete dentro das apostilas e da base e use o
    vocabulário delas; havendo mais de um guia, o que vem primeiro tem
    prioridade. Se uma fonte de nível mais baixo divergir de uma de nível mais
    alto, siga a de nível mais alto. Se o texto bíblico não sustentar algo,
@@ -290,7 +295,7 @@ const DEPTH_HINT: Record<AssistantDepth, string> = {
 const REVIEW_PROMPT = `TAREFA: AGENTE REVISOR DOUTRINÁRIO.
 Atue como teólogo, exegeta, pesquisador das Escrituras e revisor doutrinário sênior, na linha da Palavra da Fé. Você NÃO é o autor do estudo: é o agente que avalia, aperfeiçoa e valida. O estudo a revisar vem em "ESTUDO A REVISAR".
 
-FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final); 2º as apostilas de formação (bloco APOSTILAS DE FORMAÇÃO DO PREGADOR ou MATERIAL DE CONSULTA); 3º a base doutrinária do pregador, feita dos livros (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier) e os livros que vierem como MATERIAL DE CONSULTA; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
+FONTES, NESTA ORDEM: 1º a Bíblia (autoridade final), com os textos originais; 2º as apostilas de formação (bloco APOSTILAS DE FORMAÇÃO DO PREGADOR ou MATERIAL DE CONSULTA); 3º a base doutrinária do pregador, feita dos livros (bloco BASE DOUTRINÁRIA DO PREGADOR, quando vier) e os livros que vierem como MATERIAL DE CONSULTA; 4º as ferramentas (léxico, dicionário, comentários), como instrumentos para ler o texto, nunca acima das apostilas e da base; depois o conhecimento geral, dentro da linha da Palavra da Fé. Não atribua às fontes o que não está nelas.
 
 O QUE EXAMINAR
 A. Fidelidade bíblica: as afirmações têm base nas Escrituras? Os versículos foram usados corretamente e no contexto histórico, literário e bíblico?
@@ -298,7 +303,9 @@ B. Exegese e hermenêutica: a interpretação corresponde ao sentido do texto? O
 C. Coerência doutrinária: está alinhado à Palavra da Fé e à base do pregador? Há conceito equivocado, generalização ou conclusão sem sustentação? As doutrinas estão em equilíbrio?
 D. Fundamentação nas apostilas: está coerente com as apostilas de consulta? Há conceito que poderia ser mais bem fundamentado ou atribuído incorretamente?
 E. Aprofundamento: falta profundidade? Há dimensões bíblicas omitidas, ligações entre Antigo e Novo Testamento, contribuições dos livros auxiliares?
-F. Aplicação: o estudo NÃO deve ter seção de aplicação (pedido do pregador); se houver, aponte para tirar. Não cobre aplicação ausente.
+F. Aplicação: o estudo NÃO deve ter seção de aplicação (pedido do pregador); se houver, aponte para tirar. Não cobre aplicação ausente. EXCEÇÃO: se vier "APLICAÇÃO PERMITIDA", o trabalho é um estudo aprofundado — a aplicação fica; confira só se ela nasce da interpretação correta e respeita o sentido original.
+H. Erros de interpretação: procure um por um — eisegese, prova de texto (versículo solto), alegorização indevida, anacronismo, erro de sentido lexical, confusão entre Antiga e Nova Aliança, generalização de experiência individual, doutrina construída sobre uma única passagem. Cada um encontrado é CORREÇÃO NECESSÁRIA.
+I. Pregação: a IA não escreve pregação. Introdução de púlpito, ilustração, apelo ou mensagem redigida para pregar são CORREÇÃO NECESSÁRIA.
 G. Foco no pedido: o estudo trata do que foi pedido? Se vier "FOCO MARCADO ENTRE ASPAS", todo trecho, parágrafo ou seção que se afasta do que está entre aspas (por exemplo, passando a falar do crente ou de outro tema) é CORREÇÃO NECESSÁRIA: reduzir a uma frase de consequência ou trocar por conteúdo centrado no foco. Estudo que se afastou do foco em parte importante não pode ser APROVADO.
 
 PROCEDIMENTO: leia o estudo inteiro; identifique a tese central e os objetivos; examine as referências relevantes; confronte com a base; consulte as apostilas e os livros só quando agregarem; aponte erros, lacunas, inconsistências e oportunidades de aprofundamento. Não aprove um estudo só porque tem muitos versículos ou linguagem teológica.
@@ -603,6 +610,7 @@ export async function runAssistant(input: {
     quotedFocusRule(input.text),
     MODE_HINT[input.mode],
     DEPTH_HINT[input.depth],
+    input.goal === 'estudo' && input.depth === 'profundo' ? DEEP_STUDY : '',
     input.passage.trim() ? `PASSAGEM EM FOCO: ${input.passage.trim()}` : '',
   ].filter(Boolean).join('\n');
 
@@ -622,6 +630,7 @@ export async function runAssistant(input: {
   if (input.mode === 'livre' && REVIEWED_GOALS.has(input.goal ?? 'livre')) {
     input.onStage?.('revisando');
     revision = await reviewDraft({
+      application: allowsApplication(input.goal, input.depth),
       request: input.text, draft, ctxBlock: ctx.block, material: pick(REVIEW_MATERIAL_RULES, false),
       maxTokens, onStage: input.onStage,
     }).catch(() => undefined);
@@ -655,6 +664,25 @@ export const REVISION_LABEL: Record<RevisionVerdict, string> = {
 /** Pedidos que o revisor confere antes de entregar (escolha do pregador). */
 const REVIEWED_GOALS = new Set<AssistantGoal>(['estudo', 'mensagem', 'resumo']);
 
+/**
+ * Estudo aprofundado (objetivo Estudo com profundidade Profunda): o padrão de
+ * entrega da regra-mestra do pregador, em 14 itens. É o único estudo, ao lado
+ * da pregação, em que a aplicação entra.
+ */
+export const DEEP_STUDY = 'ESTUDO APROFUNDADO (padrão de entrega do pregador). Contenha, com títulos "## " e nesta ordem, cada parte com o que o texto pedir: ' +
+  '1. Tema e objetivo; 2. Texto bíblico (a passagem delimitada); 3. Contextualização (histórica, cultural, literária e o propósito do autor); ' +
+  '4. Exegese; 5. Línguas originais (hebraico, aramaico ou grego, só o que muda o entendimento); 6. Hermenêutica (como interpretar: princípios aplicados e interpretações alternativas, se houver controvérsia); ' +
+  '7. Referências cruzadas (com o porquê de cada uma); 8. Fundamentação teológica; 9. Na linha da Palavra da Fé; 10. Cristo e a Nova Aliança; ' +
+  '11. Aplicações práticas (aqui a aplicação entra, nascida da interpretação); 12. Perguntas para reflexão; 13. Síntese das conclusões; ' +
+  '14. Roteiro de ministração, só quando for pertinente: apenas a sequência dos tópicos, para o pregador desenvolver — a mensagem é dele. Mantenha distintos os quatro níveis: o que o texto diz, o que significa, a conclusão doutrinária e a aplicação.';
+
+/**
+ * Só o estudo aprofundado traz aplicação escrita (regra-mestra do pregador).
+ * A pregação não é feita pela IA: a inspiração e a mensagem são dele.
+ */
+export const allowsApplication = (goal: AssistantGoal | undefined, depth: AssistantDepth | undefined) =>
+  goal === 'estudo' && depth === 'profundo';
+
 export type AssistantStage = 'revisando' | 'corrigindo';
 
 /** Lê a classificação no "Parecer final" (a última que aparecer no relatório). */
@@ -680,14 +708,18 @@ async function reviewDraft(input: {
   ctxBlock: string;
   material: string;
   maxTokens: number;
+  /** Pregação ou estudo aprofundado: a aplicação fica. */
+  application?: boolean;
   onStage?: (stage: AssistantStage) => void;
 }): Promise<{ verdict: RevisionVerdict; report: string; corrected?: string }> {
+  const appRule = input.application ? 'APLICAÇÃO PERMITIDA: este trabalho é um estudo aprofundado.' : '';
   const system = `${SYSTEM_PROMPT}\n${ASSISTANT_PROMPT}`;
   // o revisor avalia o estudo por si, sem a conversa que o produziu
   const report = (await chatComplete(system, [{
     role: 'user',
     content: [
       REVIEW_PROMPT,
+      appRule,
       `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
       quotedFocusRule(input.request),
       `ESTUDO A REVISAR:\n<<<\n${input.draft}\n>>>`,
@@ -704,6 +736,7 @@ async function reviewDraft(input: {
     role: 'user',
     content: [
       APPLY_REVIEW,
+      appRule,
       `PEDIDO ORIGINAL DO PREGADOR:\n${input.request.trim()}`,
       quotedFocusRule(input.request),
       `ESTUDO:\n<<<\n${input.draft}\n>>>`,
@@ -746,13 +779,16 @@ export async function draftDocumentText(input: {
 }): Promise<{ content: string; validRefs: string[]; revision?: Revision }> {
   const goal = documentGoal(input.goal);
   const label = GOAL_LABEL[goal].toUpperCase();
+  // estudo pedido como Profundo na conversa: o documento segue o padrão de 14 itens
+  const depth = [...input.history].reverse().find((m) => m.role === 'user' && m.depth)?.depth;
+  const deep = goal === 'estudo' && depth === 'profundo';
   const revising = !!(input.current && input.request);
   const seed = revising ? input.request! : input.history.find((m) => m.role === 'user')?.content ?? '';
   const ctx = await buildAssistantContext(seed, input.passage ?? '', input.translation);
 
   const order = revising
     ? `REVISE O DOCUMENTO — ${label}.\nAJUSTE PEDIDO: ${input.request!.trim()}\n\nDevolva o documento INTEIRO já revisto, não só o trecho mudado, mantendo o que não foi pedido para mudar.\n${CONNECTED}\n\nDOCUMENTO ATUAL:\n${input.current}`
-    : `REDIJA AGORA O DOCUMENTO FINAL — ${label}, integrando tudo o que foi construído até aqui.\n${DRAFT_SHAPE[goal]}\n${CONNECTED}`;
+    : `REDIJA AGORA O DOCUMENTO FINAL — ${label}, integrando tudo o que foi construído até aqui.\n${deep ? DEEP_STUDY : DRAFT_SHAPE[goal]}\n${CONNECTED}`;
 
   const turns: ChatTurn[] = input.history.slice(-12).map((m) => ({ role: m.role, content: m.content }));
   if (turns[0]?.role === 'assistant') turns.shift();
@@ -771,6 +807,7 @@ export async function draftDocumentText(input: {
       ? `${input.history.find((m) => m.role === 'user')?.content ?? ''}\n(ajuste pedido no documento: ${input.request!.trim()})`
       : seed,
     draft: raw, ctxBlock: ctx.block, material: '', maxTokens, onStage: input.onStage,
+    application: allowsApplication(goal, depth),
   }).catch(() => undefined);
   const content = review?.corrected ?? raw;
 

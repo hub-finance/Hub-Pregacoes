@@ -9,6 +9,7 @@
 import { db } from '../db/db';
 import { CANON_BY_OSIS } from './canon';
 import type { ParsedReference } from './reference';
+import { getChapter } from './repository';
 
 export const PACK_FORMAT = 'hub-bible/base-doutrinaria';
 /** Chave da base no aparelho; a sincronização também a usa. */
@@ -180,14 +181,78 @@ export interface GuideMatch {
   steps: PackStep[];
 }
 
+/**
+ * As palavras de cada versículo de um capítulo (índice 0 = versículo 1), lidas
+ * da Almeida embutida. Servem para saber se um guia ou uma apostila que cita
+ * um versículo do capítulo fala do que o texto em volta dele fala — ou só o
+ * cita de passagem.
+ */
+export type ChapterWords = string[][];
+
+export async function chapterWords(book: string, chapter: number): Promise<ChapterWords> {
+  const verses = await getChapter('pt_almeida', book, chapter).catch(() => [] as string[]);
+  return verses.map((v) => themeStems(v).filter((w) => !NARRATIVE_STOP.has(w)));
+}
+/** Palavras de ligação da Almeida (já reduzidas à raiz) que não dizem o assunto. */
+const NARRATIVE_STOP = new Set(
+  ('tambem porem tendo aquele aquela daquel disse disser dizend depois tanto quanto entao assim nenhum ningue ' +
+    'alguem alguma qualqu portan havend tinha tinham tendes fazeis respon pergun mesmos mesmo contin segund ' +
+    'porven seguin porqua dentre esta estas estes aquilo naquel nesse neste desta deste dessa desse disto ' +
+    'porque pois logo eis vosso vossa vossos vossas nosso nossa delas deles todos sendo estav estava havia ' +
+    'tornou disseram fosse fossem seria seja sejam fazer feito feita').split(' '),
+);
+
+/**
+ * Quantas palavras do texto aparecem nos versículos em volta dos que ele cita
+ * (três antes e três depois), no melhor caso. Um passo sobre cura que cita
+ * Hb 10.12 quase não usa as palavras de Hb 10.9-15 (sacrifício, oferta,
+ * santificados); um passo sobre a fé que cita Mc 11.23 usa as de Mc 11.20-26.
+ */
+export function hitsAround(text: string, words: ChapterWords, cited: Array<{ verse: number; verseEnd?: number }>): number {
+  const mine = new Set(themeStems(text));
+  let best = 0;
+  for (const c of cited) {
+    const around = new Set(words.slice(Math.max(0, c.verse - 4), (c.verseEnd ?? c.verse) + 3).flat());
+    best = Math.max(best, [...mine].filter((w) => around.has(w)).length);
+  }
+  return best;
+}
+
+/**
+ * Mínimo de palavras em comum com o texto em volta para contar como do
+ * capítulo. O passo do guia é curto e já foi escrito sobre o versículo: duas
+ * bastam. O parágrafo de apostila é longo e pega palavras soltas: pede três.
+ */
+export const AROUND_MIN = 3;
+const AROUND_MIN_STEP = 2;
+
+/** Os versículos do capítulo que o passo cita. */
+function citedInChapter(step: PackStep, ref: ParsedReference): Array<{ verse: number; verseEnd: number }> {
+  return step.textos.map(parseOsisText)
+    .filter((t): t is NonNullable<typeof t> => !!t && t.book === ref.book && t.chapter === ref.chapter);
+}
+
+/**
+ * Os guias que usam a passagem. No capítulo inteiro, com `words`, o passo que
+ * cita um só versículo dele precisa também falar do que o texto em volta fala:
+ * um passo sobre cura que cita Hb 10.23 não trata de Hebreus 10 (pedido do
+ * pregador — a análise sem IA de Hebreus 10 saía falando de cura).
+ */
 export function findGuidesForPassage(
   pack: DoctrinalPack,
   ref: ParsedReference,
   wholeChapter: boolean,
   limit = 2,
+  words?: ChapterWords,
 ): GuideMatch[] {
+  const onTopic = (s: PackStep) => {
+    if (!wholeChapter || !words?.length) return true;
+    const cited = citedInChapter(s, ref);
+    return new Set(cited.map((c) => c.verse)).size >= 2 ||
+      hitsAround(`${s.conceito} ${s.resumo} ${s.explicacao}`, words, cited) >= AROUND_MIN_STEP;
+  };
   return pack.guias
-    .map((guide) => ({ guide, steps: guide.passos.filter((s) => stepMatches(s, ref, wholeChapter)) }))
+    .map((guide) => ({ guide, steps: guide.passos.filter((s) => stepMatches(s, ref, wholeChapter) && onTopic(s)) }))
     .filter((m) => m.steps.length > 0)
     .sort((a, b) => b.steps.length - a.steps.length)
     .slice(0, limit);
@@ -284,10 +349,11 @@ export function buildPackIndex(pack: DoctrinalPack, matches: GuideMatch[] = []):
  * linha da Palavra da Fé.
  */
 export const DOCTRINAL_ORDER =
-  'ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia — a Palavra de Deus, infalível e inerrante, autoridade final; ' +
-  '2º esta base doutrinária; 3º os demais dados do aparelho e o conhecimento geral, sempre dentro da linha da Palavra da Fé ' +
-  'e desta base. Se uma fonte do 3º nível divergir da base, siga a base. Se o texto bíblico não sustentar algo da base, ' +
-  'a Bíblia prevalece: diga isso com respeito e mostre o texto.';
+  'ORDEM DE CONSULTA (definida pelo pregador): 1º a Bíblia — a Palavra de Deus, infalível e inerrante, autoridade final —, ' +
+  'com os textos originais quando ajudarem; 2º as apostilas de formação, quando vierem; 3º esta base doutrinária; ' +
+  '4º as ferramentas (léxico, dicionário, comentários) como instrumentos para ler o texto e o conhecimento geral, sempre ' +
+  'dentro da linha da Palavra da Fé e desta base. Se uma fonte de nível mais baixo divergir da base, siga a base. Se o texto ' +
+  'bíblico não sustentar algo da base, a Bíblia prevalece: diga isso com respeito e mostre o texto.';
 
 /** Monta a seção da base para a IA: guias que batem com o pedido + índice dos outros. */
 export function buildDoctrinalSection(pack: DoctrinalPack, matches: GuideMatch[]): string {

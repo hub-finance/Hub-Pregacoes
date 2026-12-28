@@ -15,7 +15,7 @@ import { db } from '../db/db';
 import { HAS_RHEMA } from '../edition';
 import { LOCAL_USER, type Study } from '../db/types';
 import { findInlineReferences, type ParsedReference } from '../bible/reference';
-import { themeStems } from '../bible/doctrinalPack';
+import { AROUND_MIN, chapterWords, hitsAround, themeStems, type ChapterWords } from '../bible/doctrinalPack';
 import { withoutInstitution } from './assistantMaterials';
 import { readMaterialFile, type MaterialPart } from './materialImport';
 
@@ -120,15 +120,29 @@ export async function findInHandouts(
   const stems = themeStems(request);
   if (!stems.length && !refs.length) return [];
 
+  // capítulos pedidos inteiros: as palavras de cada versículo, para conferir o trecho
+  const chapters = new Map<string, ChapterWords>();
+  for (const r of refs) if (!r.verse) chapters.set(`${r.book}.${r.chapter}`, await chapterWords(r.book, r.chapter));
+
   const scored: Array<HandoutPassage & { score: number }> = [];
   for (const h of list) {
     const parts = await readHandout(h.attachmentId);
     for (const part of parts) {
       for (const p of paragraphs(withoutInstitution(part.text))) {
         const cited = findInlineReferences(p).map((m) => m.ref);
-        const matching = cited.filter((c) => refs.some((r) => sameVerse(c, r)));
+        let matching = cited.filter((c) => refs.some((r) => sameVerse(c, r)));
         const words = new Set(themeStems(p));
         const themeHits = stems.filter((s) => words.has(s)).length;
+        // capítulo inteiro: citar um versículo dele de passagem não basta (uma lição
+        // de cura que cita Hb 10.12 não trata de Hebreus 10). O trecho precisa citar
+        // dois versículos do capítulo ou falar do que o texto em volta do citado fala.
+        for (const [key, verses] of chapters) {
+          const inChapter = matching.filter((c) => `${c.book}.${c.chapter}` === key && c.verse);
+          if (!inChapter.length || new Set(inChapter.map((c) => c.verse)).size >= 2) continue;
+          const asked = refs.some((r) => r.verse && inChapter.some((c) => sameVerse(c, r)));
+          const around = inChapter.map((c) => ({ verse: c.verse!, verseEnd: c.verseEnd }));
+          if (!asked && hitsAround(p, verses, around) < AROUND_MIN) matching = matching.filter((c) => !inChapter.includes(c));
+        }
         // uma palavra só do tema, sem passagem, é fraca demais ("vida", "graça" soltas)
         if (!matching.length && themeHits < Math.min(2, stems.length)) continue;
         scored.push({ part: partTitle(part.title, h.name), text: p, refs: matching, score: matching.length * 4 + themeHits * 2 });

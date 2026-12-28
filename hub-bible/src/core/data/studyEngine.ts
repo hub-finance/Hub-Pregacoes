@@ -38,6 +38,7 @@ import { engineCheck } from './engineCheck';
 import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
 import type { AssistantGoal } from '../ai/assistantDocument';
+import { bookIntroMarkdown } from '../bible/bookIntros';
 import { keySentences, readMaterialTheology, sentencesAbout, sentencesCiting, type AssistantMaterial, type CitedRef, type MaterialReading, type PartReading } from './assistantMaterials';
 import { t as tr } from '../i18n';
 
@@ -361,6 +362,9 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
   for (const r of keyTexts) seenRef.add(refKey(r));
   const anchor = keyTexts.find((r) => r.verse) ?? null;
+  // os capítulos pedidos inteiros, antes de virarem versículos-chave: as apostilas
+  // precisam saber que o pedido é o capítulo, para não puxar trecho que só o cita
+  const wholeChapters = refs.filter((r) => !r.verse);
 
   /*
    * Verbetes do dicionário: pelo tema escrito e pelo versículo. Pedido do
@@ -594,7 +598,12 @@ async function gather(input: EngineInput): Promise<Gathered> {
   }
 
   // as apostilas do Rhema: 2º na ordem do pregador, antes da base (os livros)
-  const handouts = await findInHandouts(input.text, [...(anchor ? [anchor] : []), ...texts], 3).catch(() => []);
+  const handouts = await findInHandouts(input.text, [
+    ...wholeChapters,
+    // os versículos-chave que o motor escolheu dentro do capítulo pedido não foram pedidos:
+    // contam pelo capítulo, com a conferência do texto em volta
+    ...[...(anchor ? [anchor] : []), ...texts].filter((r) => !wholeChapters.some((c) => c.book === r.book && c.chapter === r.chapter)),
+  ], 3).catch(() => []);
   if (handouts.length) sources.add(tr('apostilas'));
 
   // pedido só por tema: os versículos da base do pregador viram os textos do estudo
@@ -876,6 +885,7 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
     ['Nas apostilas', handoutSection(g)],
     ['Na sua linha doutrinária', packSection(g)],
     ['Contexto', [
+      bookLine(g),
       anchor ? await immediateContext(t, anchor) : '',
       g.cross.length ? tr('Referências cruzadas: {list}.', { list: g.cross.map((r) => `[${formatReference(r)}]`).join(', ') }) : '',
     ].filter(Boolean).join('\n\n')],
@@ -889,7 +899,26 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
   return [
     blocks.filter(([, body]) => body.trim()).map(([title, body], i) => section(`${i + 1}. ${tr(title)}`, body)).join('\n\n'),
     relatedLine(g),
+    section('Os quatro níveis', FOUR_LEVELS.map((l) => `- ${tr(l)}`).join('\n')),
   ].filter(Boolean).join('\n\n');
+}
+
+/**
+ * Roteiro da regra-mestra do pregador para fechar o estudo sem IA: o aparelho
+ * dá o texto e as fontes; os outros níveis são dele, e cada um nasce do anterior.
+ */
+const FOUR_LEVELS = [
+  'O que o texto diz (dado textual): o que está escrito, nos versículos acima.',
+  'O que o texto significa (interpretação): leia no capítulo, no livro e no propósito do autor.',
+  'O que as Escrituras permitem concluir (doutrina): confirme em outros textos; nunca em um versículo só.',
+  'Como responder a essa verdade (aplicação): só depois das três anteriores, e respeitando o sentido original.',
+];
+
+/** A ficha do livro do texto principal (autor, destinatários, data, gênero, propósito). */
+function bookLine(g: Gathered): string {
+  const book = (g.main ?? g.keyTexts[0])?.book;
+  const card = book ? bookIntroMarkdown(book) : '';
+  return card ? `**${bookName(book!)}**\n\n${card}` : '';
 }
 
 /** Espaço para o participante escrever, no fim da folha de apoio. */
@@ -915,7 +944,10 @@ function reflectQuestions(points: Array<{ concept: string; ref?: ParsedReference
  * Folha de apoio (o antigo objetivo "mensagem"): o conteúdo do estudo em
  * folha para acompanhar a aula — sem introdução de púlpito e sem apelo.
  */
-async function messageText(g: Gathered, input: EngineInput): Promise<string> {
+/** Os pontos da folha e da pregação: a base do pregador primeiro, depois o dicionário, depois os textos. */
+async function messagePoints(g: Gathered, input: EngineInput): Promise<{
+  main: ParsedReference | undefined; points: string[]; asked: Array<{ concept: string; ref?: ParsedReference }>;
+}> {
   const t = input.translation;
   const main = g.main ?? g.keyTexts[0];
   const points: string[] = [];
@@ -944,6 +976,12 @@ async function messageText(g: Gathered, input: EngineInput): Promise<string> {
       asked.push({ concept: 'este texto', ref: r });
     }
   }
+  return { main, points, asked };
+}
+
+async function messageText(g: Gathered, input: EngineInput): Promise<string> {
+  const t = input.translation;
+  const { main, points, asked } = await messagePoints(g, input);
   const parts = [
     section('Texto-base', main ? await quote(t, main) : ''),
     section('Ideia central', g.pack[0] ? g.pack[0].resumo : g.entries[0] ? firstSentence(g.entries[0].definicao) : ''),
