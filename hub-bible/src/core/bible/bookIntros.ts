@@ -171,11 +171,13 @@ export function bookIntroMarkdown(osis: string): string {
   const b = bookIntro(osis);
   if (!b) return '';
   const en = getLang() === 'en';
+  // ponto final só quando falta ("d.C." já termina em ponto); uma linha por item
+  const end = (v: string) => (/[.!?)]$/.test(v) ? v : `${v}.`);
   return [
-    `**${en ? 'Author' : 'Autor'}:** ${b.author}.`,
-    `**${en ? 'First readers' : 'Destinatários'}:** ${b.audience}.`,
-    `**${en ? 'Date' : 'Data'}:** ${b.date}.`,
-    `**${en ? 'Genre' : 'Gênero'}:** ${b.genre}.`,
-    `**${en ? 'Purpose' : 'Propósito'}:** ${b.purpose}`,
-  ].join('\n');
+    `**${en ? 'Author' : 'Autor'}:** ${end(b.author)}`,
+    `**${en ? 'First readers' : 'Destinatários'}:** ${end(b.audience)}`,
+    `**${en ? 'Date' : 'Data'}:** ${end(b.date)}`,
+    `**${en ? 'Genre' : 'Gênero'}:** ${end(b.genre)}`,
+    `**${en ? 'Purpose' : 'Propósito'}:** ${end(b.purpose)}`,
+  ].join('\n\n');
 }

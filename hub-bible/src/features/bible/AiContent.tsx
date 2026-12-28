@@ -6,7 +6,9 @@ import { parseReference } from '../../core/bible/reference';
 import { bookName } from '../../core/bible/canon';
 import { getChapter } from '../../core/bible/repository';
 import { findAnalysis, saveAnalysis } from '../../core/data/aiAnalyses';
-import { analysisText, analysisToDocument } from '../../core/ai/analysisExport';
+import { analysisText, analysisToDocument, combinedAnalysesDocument } from '../../core/ai/analysisExport';
+import type { AssistantDocument } from '../../core/ai/assistantDocument';
+import { bookIntroMarkdown } from '../../core/bible/bookIntros';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { useToast } from '../../components/Toast';
 import { SelectInput } from '../../components/ui';
@@ -63,8 +65,8 @@ interface VersePreview {
  * Depois da análise pronta: baixar em PDF ou mandar para Estudos em HTML
  * (pedido do dono). Mesmos formatos e cores do "Gerar em HTML" do assistente.
  */
-function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
-  result: AiResponse; taskLabel: string; reference: string; translation: string; onNavigate: () => void;
+function TakeStudy({ makeDoc, translation, onNavigate, heading = 'Levar este estudo' }: {
+  makeDoc: () => AssistantDocument | Promise<AssistantDocument>; translation: string; onNavigate: () => void; heading?: string;
 }) {
   const navigate = useNavigate();
   const { notify } = useToast();
@@ -75,7 +77,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
   const run = async (kind: 'estudos' | 'pdf') => {
     setBusy(kind);
     try {
-      const doc = analysisToDocument(result, taskLabel, reference);
+      const doc = await makeDoc();
       if (kind === 'pdf') {
         const [{ exportDocument }, { deliverFile }] = await Promise.all([
           import('../../core/ai/assistantDocument'),
@@ -98,7 +100,7 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
   };
   return (
     <div className="card stack ai-take" style={{ gap: 'var(--sp-3)' }}>
-      <strong>{tr("Levar este estudo")}</strong>
+      <strong>{tr(heading)}</strong>
       <div className="grid grid-2" style={{ gap: 'var(--sp-2)' }}>
         <SelectInput
           label={tr("Formato")}
@@ -136,6 +138,76 @@ function TakeStudy({ result, taskLabel, reference, translation, onNavigate }: {
       <p className="small dim" style={{ margin: 0 }}>
         {tr("No Centro de Estudos ele abre no Modo Aula, com a Bíblia ao lado. Os versículos citados entram com o texto da sua Bíblia.")}
       </p>
+    </div>
+  );
+}
+
+/** Ordem de leitura no estudo junto: contexto, exegese, ligações, ensino, perguntas, estrutura. */
+const COMBINE_ORDER: AiTaskKind[] = ['contexto-historico', 'exegese-capitulo', 'exegese', 'ligacoes', 'para-ensinar', 'perguntas-de-estudo', 'estrutura-de-estudo'];
+
+/**
+ * Junta as análises já salvas da passagem num estudo só, em HTML ou PDF
+ * (pedido do dono). Não chama a IA: usa o texto salvo no aparelho.
+ */
+function CombineAnalyses({ tasks, reference, translation, onNavigate }: {
+  tasks: { id: AiTaskKind; label: string }[]; reference: string; translation: string; onNavigate: () => void;
+}) {
+  const ordered = [...tasks].sort((a, b) => COMBINE_ORDER.indexOf(a.id) - COMBINE_ORDER.indexOf(b.id));
+  const [chosen, setChosen] = useState<Set<AiTaskKind>>(() => new Set(ordered.map((t) => t.id)));
+  const [open, setOpen] = useState(false);
+  const [withBook, setWithBook] = useState(true);
+  const toggle = (id: AiTaskKind) => setChosen((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const makeDoc = async () => {
+    const parts: { label: string; result: AiResponse }[] = [];
+    for (const t of ordered) {
+      if (!chosen.has(t.id)) continue;
+      const a = await findAnalysis(t.id, reference, translation);
+      if (!a) continue;
+      parts.push({
+        label: tr(t.label),
+        result: {
+          segments: a.segments.map((s) => ({ kind: s.kind as 'scripture' | 'ai-comment', title: s.title, text: s.text, reference: s.reference })),
+          suggestedReferences: a.suggestedReferences,
+          provider: a.provider,
+          disclaimer: a.disclaimer,
+        },
+      });
+    }
+    if (!parts.length) throw new Error(tr('Marque pelo menos uma análise.'));
+    const book = parseReference(reference)?.book;
+    const card = withBook && book ? bookIntroMarkdown(book) : '';
+    return combinedAnalysesDocument(
+      parts, reference, tr('Estudo'),
+      card ? { label: tr('O livro de {name}', { name: bookName(book!) }), markdown: card } : undefined,
+    );
+  };
+  if (!open) {
+    return (
+      <button type="button" className="btn ai-combine-btn" onClick={() => setOpen(true)}>
+        <Icon name="list" size={18} />
+        <span>{tr('Juntar as análises em um estudo')}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="card stack ai-combine" style={{ gap: 'var(--sp-2)' }}>
+      <strong>{tr('Juntar as análises em um estudo')}</strong>
+      <p className="small dim" style={{ margin: 0 }}>{tr('Um documento só, com as análises salvas desta passagem — sem gastar IA de novo.')}</p>
+      <label className="row" style={{ gap: 'var(--sp-2)', minHeight: 44 }}>
+        <input type="checkbox" checked={withBook} onChange={() => setWithBook((v) => !v)} />
+        <span>{tr('Ficha do livro')}</span>
+      </label>
+      {ordered.map((t) => (
+        <label key={t.id} className="row" style={{ gap: 'var(--sp-2)', minHeight: 44 }}>
+          <input type="checkbox" checked={chosen.has(t.id)} onChange={() => toggle(t.id)} />
+          <span>{tr(t.label)}</span>
+        </label>
+      ))}
+      <TakeStudy makeDoc={makeDoc} translation={translation} onNavigate={onNavigate} heading="Levar o estudo junto" />
     </div>
   );
 }
@@ -400,9 +472,7 @@ export function AiContent({
             </p>
             {activeTask && (
               <TakeStudy
-                result={result}
-                taskLabel={taskList.find((t) => t.id === activeTask)?.label ?? 'Estudo'}
-                reference={reference}
+                makeDoc={() => analysisToDocument(result, tr(taskList.find((t) => t.id === activeTask)?.label ?? 'Estudo'), reference)}
                 translation={translation}
                 onNavigate={onNavigate}
               />
@@ -444,6 +514,16 @@ export function AiContent({
           </button>
         ))}
       </div>
+
+      {savedTasks.size >= 2 && (
+        <CombineAnalyses
+          key={reference + [...savedTasks].join()}
+          tasks={taskList.filter((t) => savedTasks.has(t.id))}
+          reference={reference}
+          translation={translation}
+          onNavigate={onNavigate}
+        />
+      )}
 
       {needsKey && (
         <div className="notice ai-needs-key" role="status">

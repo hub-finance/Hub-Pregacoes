@@ -34,6 +34,19 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-28-juntar-analises',
+    title: 'As análises num estudo só',
+    items: [
+      { title: 'Juntar as análises', text: 'Na Bíblia › Análise, com duas ou mais análises salvas da passagem, toque em "Juntar as análises em um estudo". Marque quais entram e a ficha do livro, escolha o formato e as cores, e mande para o Centro de Estudos em HTML ou baixe em PDF. Não gasta IA de novo.' },
+    ],
+    en: {
+      title: 'The analyses in one study',
+      items: [
+        { title: 'Combine the analyses', text: 'In Bible › Analysis, with two or more saved analyses of the passage, tap "Combine the analyses into one study". Tick which ones go in and the book card, choose format and colors, and send it to the Study Center as HTML or download a PDF. No new AI use.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-28-regra-mestra',
     title: 'Estudo pela regra-mestra',
     items: [
