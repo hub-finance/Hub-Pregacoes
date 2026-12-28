@@ -1617,4 +1617,14 @@ export const EN: Record<string, string> = {
   "apostilas": "handouts",
   "{n} guias na sua base. Orientam a Análise da Bíblia e os estudos; com a Sincronização, chegam aos seus outros aparelhos.": "{n} guides in your base. They guide the Bible Analysis and the studies; with Sync, they reach your other devices.",
   "Importe o arquivo da sua base doutrinária. Ela fica no seu aparelho (e nos outros, com a Sincronização) e orienta a Análise e os estudos.": "Import your doctrinal base file. It stays on your device (and on your others, with Sync) and guides the Analysis and the studies.",
+  // ----- objetivo Pregação (regra-mestra) -----
+  'Pregação': 'Sermon',
+  'Título da pregação': 'Sermon title',
+  'Mensagem para pregar: tema, texto-base, introdução, proposição, pontos, aplicação, conclusão e apelo.': 'A message to preach: theme, main text, introduction, proposition, points, application, conclusion and appeal.',
+  'Monte uma pregação a partir deste material.': 'Build a sermon from this material.',
+  'Contextualização': 'Context',
+  'Proposição': 'Proposition',
+  'Fundamentação': 'Supporting texts',
+  'Ilustrações': 'Illustrations',
+  'Sugestão da sua base ou do dicionário: escreva a verdade central com as suas palavras.': 'Suggestion from your base or the dictionary: write the central truth in your own words.',
 };

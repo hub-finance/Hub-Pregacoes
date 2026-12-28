@@ -30,12 +30,13 @@ import { locale, t } from '../i18n';
  * agora é a **Folha de apoio** (pedido do pregador): o conteúdo de sempre,
  * sem a estrutura de pregação — sem introdução de púlpito, sem apelo.
  */
-export type AssistantGoal = 'livre' | 'estudo' | 'mensagem' | 'resumo';
+export type AssistantGoal = 'livre' | 'estudo' | 'mensagem' | 'pregacao' | 'resumo';
 
 export const GOAL_LABEL: Record<AssistantGoal, string> = {
   livre: 'Pergunta livre',
   estudo: 'Estudo sistemático',
   mensagem: 'Folha de apoio',
+  pregacao: 'Pregação',
   resumo: 'Resumo',
 };
 
@@ -44,6 +45,7 @@ export const GOAL_TITLE_LABEL: Record<AssistantGoal, string> = {
   livre: 'Título do estudo',
   estudo: 'Título do estudo',
   mensagem: 'Título da folha de apoio',
+  pregacao: 'Título da pregação',
   resumo: 'Título do resumo',
 };
 
@@ -98,6 +100,16 @@ export const GOAL_HINT: Record<AssistantGoal, string> = {
     'perguntas para refletir que não se respondam só com "sim" ou "não"; declaração de fé curta. ' +
     'Sem seção de aplicação (pedido do pregador). ' +
     'Se quiser espaço para os participantes escreverem, termine com "## Para anotar", só o título — o aplicativo põe as linhas.\n' + TEACHING_STYLE,
+  pregacao:
+    'OBJETIVO DO TRABALHO: pregação (regra-mestra do pregador). A homilética organiza a interpretação correta para a ministração; ' +
+    'o pregador continua autor da mensagem. Elementos da mensagem — todos têm lugar, mas sem molde rígido nem frases de efeito: ' +
+    '## Tema (o assunto central); texto-base (a passagem principal, delimitada); título (a identidade da mensagem); ' +
+    'introdução (apresenta o assunto); contextualização (situa o ouvinte no texto: autor, destinatários, momento, o que vem antes e depois); ' +
+    'proposição (a verdade central, numa frase); desenvolvimento (os pontos que o próprio texto dá, cada um explicado a partir dele, ligados por transições); ' +
+    'fundamentação (outros textos que confirmam, sem versículo solto); ilustrações (no máximo duas, do cotidiano, nunca inventadas como testemunho); ' +
+    'aplicação (aqui ela entra: nasce da interpretação, concreta, sem fórmula); conclusão (reafirma a proposição); apelo (resposta prática e espiritual). ' +
+    'Critérios: fidelidade ao texto, coerência doutrinária, progressão lógica, clareza, revelação de Cristo e da Nova Aliança, aplicação prática e convicção espiritual. ' +
+    'Interprete antes de aplicar: a aplicação respeita o sentido original do texto.\n' + TEACHING_STYLE,
   resumo:
     'OBJETIVO DO TRABALHO: resumo. Condense o essencial em poucos pontos bem escolhidos, com títulos "## " curtos e as referências que sustentam cada ponto. ' +
     'Qualidade, não quantidade.',
