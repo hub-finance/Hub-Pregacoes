@@ -38,6 +38,7 @@ import { engineCheck } from './engineCheck';
 import { validateReferences } from '../ai/provider';
 import { findRequestReferences, type AssistantDepth, type AssistantMode } from '../ai/assistant';
 import type { AssistantGoal } from '../ai/assistantDocument';
+import { bookIntroMarkdown } from '../bible/bookIntros';
 import { keySentences, readMaterialTheology, sentencesAbout, sentencesCiting, type AssistantMaterial, type CitedRef, type MaterialReading, type PartReading } from './assistantMaterials';
 import { t as tr } from '../i18n';
 
@@ -884,6 +885,7 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
     ['Nas apostilas', handoutSection(g)],
     ['Na sua linha doutrinária', packSection(g)],
     ['Contexto', [
+      bookLine(g),
       anchor ? await immediateContext(t, anchor) : '',
       g.cross.length ? tr('Referências cruzadas: {list}.', { list: g.cross.map((r) => `[${formatReference(r)}]`).join(', ') }) : '',
     ].filter(Boolean).join('\n\n')],
@@ -897,7 +899,26 @@ async function studyText(g: Gathered, input: EngineInput): Promise<string> {
   return [
     blocks.filter(([, body]) => body.trim()).map(([title, body], i) => section(`${i + 1}. ${tr(title)}`, body)).join('\n\n'),
     relatedLine(g),
+    section('Os quatro níveis', FOUR_LEVELS.map((l) => `- ${tr(l)}`).join('\n')),
   ].filter(Boolean).join('\n\n');
+}
+
+/**
+ * Roteiro da regra-mestra do pregador para fechar o estudo sem IA: o aparelho
+ * dá o texto e as fontes; os outros níveis são dele, e cada um nasce do anterior.
+ */
+const FOUR_LEVELS = [
+  'O que o texto diz (dado textual): o que está escrito, nos versículos acima.',
+  'O que o texto significa (interpretação): leia no capítulo, no livro e no propósito do autor.',
+  'O que as Escrituras permitem concluir (doutrina): confirme em outros textos; nunca em um versículo só.',
+  'Como responder a essa verdade (aplicação): só depois das três anteriores, e respeitando o sentido original.',
+];
+
+/** A ficha do livro do texto principal (autor, destinatários, data, gênero, propósito). */
+function bookLine(g: Gathered): string {
+  const book = (g.main ?? g.keyTexts[0])?.book;
+  const card = book ? bookIntroMarkdown(book) : '';
+  return card ? `**${bookName(book!)}**\n\n${card}` : '';
 }
 
 /** Espaço para o participante escrever, no fim da folha de apoio. */
@@ -989,7 +1010,7 @@ async function sermonText(g: Gathered, input: EngineInput): Promise<string> {
     section('Texto-base', main ? await quote(t, main) : ''),
     section('Título', WRITE),
     section('Introdução', WRITE),
-    section('Contextualização', [main ? await immediateContext(t, main) : '', WRITE].filter(Boolean).join('\n\n')),
+    section('Contextualização', [bookLine(g), main ? await immediateContext(t, main) : '', WRITE].filter(Boolean).join('\n\n')),
     section('Proposição', proposal ? `${proposal}\n\n*${tr('Sugestão da sua base ou do dicionário: escreva a verdade central com as suas palavras.')}*` : WRITE),
     section('Desenvolvimento', points.join('\n\n')),
     section('Fundamentação', support.length ? await quotes(t, support) : ''),
