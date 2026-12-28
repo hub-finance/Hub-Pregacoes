@@ -49,3 +49,34 @@ export function analysisToDocument(result: AiResponse, taskLabel: string, refere
     updatedAt: Date.now(),
   };
 }
+
+/**
+ * Várias análises salvas da mesma passagem num estudo só (pedido do dono): a
+ * ficha do livro, depois cada análise como um tópico, na ordem de leitura —
+ * contexto antes da exegese, a exegese antes das ligações e da estrutura.
+ * Nada é gerado de novo: é o texto que já está salvo no aparelho.
+ */
+export function combinedAnalysesDocument(
+  parts: { label: string; result: AiResponse }[],
+  reference: string,
+  title: string,
+  bookCard?: { label: string; markdown: string },
+): AssistantDocument {
+  const refs = [...new Set(parts.flatMap((p) => p.result.suggestedReferences))];
+  const sections: string[] = [];
+  if (bookCard?.markdown) sections.push(`## ${bookCard.label}\n\n${bookCard.markdown}`);
+  for (const { label, result } of parts) {
+    // os títulos internos de cada análise descem um nível: o tópico é a análise
+    const body = withHeadings(analysisText(result)).replace(/^(#{1,5})(\s)/gm, (_, h: string, s: string) => `${h.length < 3 ? '###' : h + '#'}${s}`);
+    sections.push(`## ${label}\n\n${body}`);
+  }
+  const full = `${title} — ${reference}`;
+  return {
+    title: full,
+    goal: 'estudo',
+    text: `# ${full}\n\n${bracketRefs(sections.join('\n\n'), refs)}`,
+    validRefs: refs,
+    includeVerses: true,
+    updatedAt: Date.now(),
+  };
+}
