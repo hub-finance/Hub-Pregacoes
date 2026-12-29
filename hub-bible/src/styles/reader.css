@@ -1681,6 +1681,12 @@
 
 /* apresentação do assistente: títulos pequenos e listas compactas */
 .assistant-intro { margin-bottom: var(--sp-3); }
+/* fechada: só uma etiqueta pequena; aberta: vira cartão */
+.assistant-intro-flag { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 6px 14px; border-radius: var(--r-full); background: var(--surface-2); border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; color: var(--accent-strong); cursor: pointer; list-style: none; flex-wrap: wrap; }
+.assistant-intro-flag::-webkit-details-marker { display: none; }
+.assistant-intro-flag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.assistant-intro[open] { padding: var(--sp-3); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--r-md); background: var(--surface); }
+.assistant-intro[open] > .assistant-intro-flag { background: none; border: none; padding: 0; border-radius: 0; }
 .assistant-intro-h { margin: var(--sp-2) 0 0; font-size: 0.95rem; color: var(--accent-strong); }
 .assistant-intro-list { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; line-height: 1.5; list-style: disc; }
 ol.assistant-intro-list { list-style: decimal; }

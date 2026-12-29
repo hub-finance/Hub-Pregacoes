@@ -1,15 +1,14 @@
 import { useState } from 'react';
+import { Icon } from '../../components/Icon';
 import { HAS_RHEMA } from '../../core/edition';
 import { getLang } from '../../core/i18n';
 
 /**
  * Apresentação do assistente (pedido do dono): o que ele faz, o que entrega,
- * como trabalha e o revisor doutrinário. Abre sozinha na primeira visita e
- * depois fica fechada, a um toque. O texto descreve o que o código faz de
+ * como trabalha e o revisor doutrinário. Fica fechada numa etiqueta pequena
+ * e só abre ao toque, para não ocupar a tela (pedido dele). O texto descreve o que o código faz de
  * fato — se o fluxo mudar, mude aqui também.
  */
-
-const SEEN_KEY = 'hub-bible:assistant-intro-seen';
 
 interface Content {
   title: string;
@@ -128,19 +127,13 @@ const EN: Content = {
 
 export function AssistantIntro() {
   const c = getLang() === 'en' ? EN : PT;
-  const [open, setOpen] = useState(() => {
-    try { return !localStorage.getItem(SEEN_KEY); } catch { return false; }
-  });
-  const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
-    const isOpen = e.currentTarget.open;
-    setOpen(isOpen);
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* sem armazenamento: abre de novo na próxima */ }
-  };
+  const [open, setOpen] = useState(false);
   return (
-    <details className="card base-line assistant-intro" open={open} onToggle={onToggle}>
-      <summary>
-        <strong>{c.title}</strong>
-        <span className="small dim"> — {c.sub}</span>
+    <details className="assistant-intro" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="assistant-intro-flag">
+        <Icon name="info" size={16} />
+        <span>{c.title}</span>
+        {open && <span className="small dim">— {c.sub}</span>}
       </summary>
       <div className="stack" style={{ gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
         <p style={{ margin: 0 }}>{c.what}</p>
