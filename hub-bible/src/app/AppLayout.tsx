@@ -26,15 +26,13 @@ const THEME_LABEL: Record<ResolvedTheme, string> = {
   grafite: 'grafite e menta',
   indigo: 'índigo noturno',
   amarelo: 'preto e amarelo',
-  classico: 'clássico',
-  estudo: 'estudo',
   petroleo: 'petróleo e ouro',
 };
 
 /* A lua serve aos dois temas escuros: o que muda entre eles é a cor da tela,
    e o ícone já vem tingido por ela. */
 const themeIcon = (theme: ResolvedTheme): IconName =>
-  theme === 'marinho' || theme === 'petroleo' || theme === 'bordo' || theme === 'institucional' || theme === 'classico' || theme === 'estudo' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
+  theme === 'marinho' || theme === 'petroleo' || theme === 'bordo' || theme === 'institucional' ? 'sun' : theme === 'sepia' ? 'sepia' : 'moon';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   /* O provider precisa envolver `children` para que as telas registrem a busca
@@ -85,7 +83,7 @@ function AppShell({ children }: { children: ReactNode }) {
 
   const cycleTheme = () => {
     // do papel ao mais escuro, na ordem em que a vista desce a luz
-    const base = ['estudo', 'classico', 'sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
+    const base = ['sepia', 'institucional', 'marinho', 'bordo', 'ministerial', 'indigo', 'grafite', 'preto', 'amarelo'] as const;
     // o tema exclusivo só existe na edição limitada
     const order: ResolvedTheme[] = SPECIAL_EDITION ? ['petroleo', ...base] : [...base];
     const current = order.indexOf(resolvedTheme);

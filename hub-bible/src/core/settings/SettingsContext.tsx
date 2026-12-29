@@ -12,7 +12,7 @@ import { HIGHLIGHT_CATEGORIES } from '../categories';
 import { setLang, type Lang } from '../i18n';
 import { OWNER_NAME, SPECIAL_EDITION } from '../edition';
 
-export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'classico' | 'estudo' | 'petroleo';
+export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' | 'preto' | 'marinho' | 'bordo' | 'grafite' | 'indigo' | 'amarelo' | 'petroleo';
 
 /**
  * Temas que saíram (pedido do pregador) e o mais parecido que fica no lugar:
@@ -22,7 +22,8 @@ export type ThemeChoice = 'system' | 'sepia' | 'ministerial' | 'institucional' |
 // saíram em 05/12/2026, a pedido do dono, e vão para o Marinho e ouro)
 // Claro e Noite azul saíram em 09/12/2026: repetiam o Marinho e ouro e o
 // Ministerial, e o dono preferiu menos temas, cada um com cara própria
-const RETIRED_THEMES: Record<string, ThemeChoice> = { dark: 'preto', celeste: 'marinho', jardim: 'marinho', safira: 'marinho', esmeralda: 'marinho', light: 'marinho', azul: 'ministerial' };
+// Clássico e Estudo saíram em 29/12/2026, a pedido do dono: vão para o Institucional, também claro
+const RETIRED_THEMES: Record<string, ThemeChoice> = { classico: 'institucional', estudo: 'institucional', dark: 'preto', celeste: 'marinho', jardim: 'marinho', safira: 'marinho', esmeralda: 'marinho', light: 'marinho', azul: 'ministerial' };
 
 /** O tema de fato aplicado — `system` já resolvido em claro ou escuro. */
 export type ResolvedTheme = Exclude<ThemeChoice, 'system'>;
@@ -38,8 +39,6 @@ const THEME_COLOR: Record<ResolvedTheme, string> = {
   grafite: '#121921',
   indigo: '#1c1747',
   amarelo: '#000000',
-  classico: '#ffffff',
-  estudo: '#111111',
   petroleo: '#0a3238',
 };
 

@@ -1796,6 +1796,11 @@ input.study-section-title:focus {
 .app-shell.immersive .bottom-nav {
   display: none;
 }
+/* As barras flutuam, então o começo do capítulo precisa de espaço próprio:
+   sem ele, o título e o número grande ficavam por baixo delas. */
+.app-shell.immersive .bible-content {
+  padding-top: calc(var(--topbar-h) + 60px);
+}
 
 @media (min-width: 900px) {
   .app-shell.immersive .page {
