@@ -40,6 +40,21 @@ const VETOED: Vetoed[] = [
     answer: 'O crente foi feito justiça de Deus [2 Coríntios 5:21]; é santo e justificado [1 Coríntios 6:11].',
   },
   {
+    label: 'uma vez salvo, salvo para sempre',
+    pattern: /uma\s+vez\s+salvo,?\s+(?:salvo\s+)?para\s+sempre|seguran[çc]a\s+eterna\s+incondicional|perseveran[çc]a\s+dos\s+santos|nunca\s+(?:pode|poder[áa])\s+perder\s+a\s+salva[çc][ãa]o/i,
+    answer: 'Quem está em Cristo tem segurança plena [Romanos 8:1], mas pode retroceder da fé [Hebreus 3:12-14] [Hebreus 10:38-39]; a eleição é em Cristo [Efésios 1:4].',
+  },
+  {
+    label: 'selo indelével do Espírito',
+    pattern: /selo\s+indel[ée]vel|selados?\s+(?:de\s+modo\s+)?indelev/i,
+    answer: 'O selo é marca de propriedade e penhor da herança [Efésios 1:13-14]; "não entristeçais o Espírito Santo, no qual estais selados" [Efésios 4:30].',
+  },
+  {
+    label: 'eleição incondicional',
+    pattern: /elei[çc][ãa]o\s+incondicional|predestina[çc][ãa]o\s+(?:dupla|para\s+a\s+perdi[çc][ãa]o)|predestinados?\s+(?:à|a|para\s+a)\s+perdi[çc][ãa]o|gra[çc]a\s+irresist[íi]vel/i,
+    answer: 'A eleição é em Cristo [Efésios 1:4-5]; a salvação se recebe pela fé [Efésios 2:8], e Deus quer que todos se salvem [1 Timóteo 2:4].',
+  },
+  {
     label: 'o Espírito Santo entra e sai do crente',
     pattern: /esp[íi]rito\s+(?:santo\s+)?(?:entra\s+e\s+sai|sai\s+do\s+(?:crente|crist[ãa]o))/i,
     answer: 'Ele habita para sempre [João 14:16-17]; o crente é templo do Espírito [1 Coríntios 6:19].',

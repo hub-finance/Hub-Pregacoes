@@ -34,6 +34,23 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-29-salvacao-perseveranca',
+    title: 'Eleição e perseverança na sua linha',
+    items: [
+      { title: 'A IA segue a sua linha', text: 'A eleição e a predestinação são em Cristo; quem está nele tem segurança plena, mas pode retroceder da fé. A IA não ensina mais "uma vez salvo, salvo para sempre" nem chama o selo do Espírito de "indelével".' },
+      { title: 'Revisor e conferência', text: 'O revisor doutrinário corrige esses pontos, e sem IA a "Conferência automática" avisa se aparecer "uma vez salvo, salvo para sempre", "selo indelével" ou "eleição incondicional".' },
+      { title: 'Estudos já salvos', text: 'Um estudo ou análise feito antes não muda sozinho: abra e toque em "Gerar novamente".' },
+    ],
+    en: {
+      title: 'Election and perseverance in your line',
+      items: [
+        { title: 'AI follows your line', text: 'Election and predestination are in Christ; whoever is in him has full security, yet can fall back from the faith. AI no longer teaches "once saved, always saved" nor calls the seal of the Spirit "indelible".' },
+        { title: 'Reviewer and check', text: 'The doctrinal reviewer corrects these points, and without AI the "Automatic check" warns if "once saved, always saved", "indelible seal" or "unconditional election" appears.' },
+        { title: 'Studies already saved', text: 'A study or analysis made earlier does not change by itself: open it and tap "Generate again".' },
+      ],
+    },
+  },
+  {
     id: '2026-12-29-analise-do-livro',
     title: 'Análise do livro inteiro',
     items: [
