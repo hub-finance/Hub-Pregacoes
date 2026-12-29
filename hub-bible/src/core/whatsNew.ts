@@ -39,12 +39,14 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       { title: 'Versículo, capítulo e livro', text: 'Na análise do capítulo (a estrelinha no alto da Bíblia), escolha "Livro inteiro": Exegese do livro, Contexto histórico, Ligações na Bíblia e Estrutura de estudo, sobre o livro todo e em forma compacta.' },
       { title: 'Exegese do livro', text: 'Dados de orientação, visão geral, como ler bem o livro, uma caminhada capítulo a capítulo, os temas centrais, palavras do original e Cristo e a Nova Aliança. Fica salva e entra no "Juntar as análises em um estudo".' },
+      { title: 'Conheça o assistente', text: 'No alto do Assistente, um cartão apresenta o que ele entrega, como trabalha e o que o revisor doutrinário confere antes de cada estudo chegar a você.' },
     ],
     en: {
       title: 'Whole-book analysis',
       items: [
         { title: 'Verse, chapter and book', text: 'In the chapter analysis (the sparkle at the top of the Bible), choose "Whole book": Book exegesis, Historical context, Connections in the Bible and Study outline, about the whole book and in compact form.' },
         { title: 'Book exegesis', text: 'Orientation facts, overview, how to read the book well, a walk through it chapter by chapter, central themes, original words and Christ and the New Covenant. It is saved and goes into "Combine the analyses into one study".' },
+        { title: 'Meet the assistant', text: 'At the top of the Assistant, a card presents what it delivers, how it works and what the doctrinal reviewer checks before each study reaches you.' },
       ],
     },
   },

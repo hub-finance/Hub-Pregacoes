@@ -1,3 +1,4 @@
+import { AssistantIntro } from './AssistantIntro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
@@ -52,7 +53,7 @@ const MODES: { id: AssistantMode; label: string }[] = [
 
 const GOALS: { id: AssistantGoal; hint: string }[] = [
   { id: 'livre', hint: 'Tirar uma dúvida, estudar uma palavra, um versículo ou um tema.' },
-  { id: 'estudo', hint: 'Estudo em seções: texto, contexto, original, doutrina, Cristo e aplicação.' },
+  { id: 'estudo', hint: 'Estudo em seções: texto, contexto, original, doutrina e Cristo. Na profundidade Profunda, o estudo aprofundado em 14 partes, com aplicação.' },
   { id: 'mensagem', hint: 'Para acompanhar a aula: texto-base, ideia central, pontos com versículos, perguntas para refletir e espaço para anotar.' },
   { id: 'resumo', hint: 'O essencial em poucos pontos, com os textos-chave.' },
 ];
@@ -686,6 +687,7 @@ export default function AssistantPage() {
         title={t("Assistente bíblico")}
         lead={t("Pesquisa, exegese e doutrina na linha da Palavra da Fé. A Escritura primeiro; você no comando.")}
       />
+      <AssistantIntro />
       {/* os botões ficam numa linha própria: ao lado do título, no celular, espremiam o texto */}
       <div className="row row-wrap assistant-toolbar">
         <label className="assistant-font">

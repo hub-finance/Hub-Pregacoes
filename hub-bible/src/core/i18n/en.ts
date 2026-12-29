@@ -1324,7 +1324,7 @@ export const EN: Record<string, string> = {
   "Cinza": "Gray",
   "Pedido livre": "Open request",
   "Tirar uma dúvida, estudar uma palavra, um versículo ou um tema.": "Ask a question, study a word, a verse or a theme.",
-  "Estudo em seções: texto, contexto, original, doutrina, Cristo e aplicação.": "Study in sections: text, context, original, doctrine, Christ and application.",
+  'Estudo em seções: texto, contexto, original, doutrina e Cristo. Na profundidade Profunda, o estudo aprofundado em 14 partes, com aplicação.': 'Study in sections: text, context, original, doctrine and Christ. With In-depth depth, the 14-part in-depth study, with application.',
   "Para acompanhar a aula: texto-base, ideia central, pontos com versículos, perguntas para refletir e espaço para anotar.": "To follow the class: key text, central idea, points with verses, reflection questions and space for notes.",
   "O essencial em poucos pontos, com os textos-chave.": "The essentials in a few points, with the key texts.",
   "Estude este material.": "Study this material.",
