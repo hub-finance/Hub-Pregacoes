@@ -19,8 +19,6 @@ import './styles/petroleo.css';
 import './styles/bordo.css';
 import './styles/paletas.css';
 import './styles/shell.css';
-import './styles/classico.css';
-import './styles/estudo.css';
 import { registerReaderFonts } from './styles/fonts';
 
 registerReaderFonts();

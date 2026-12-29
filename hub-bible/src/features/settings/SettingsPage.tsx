@@ -93,8 +93,6 @@ export default function SettingsPage() {
             onChange={(theme) => update({ theme: theme as ThemeChoice })}
             options={[
               { value: 'system', label: 'Seguir o sistema' },
-              { value: 'estudo', label: 'Estudo (preto, azul-marinho e cinza)' },
-              { value: 'classico', label: 'Clássico (branco, como a Bíblia impressa)' },
               { value: 'sepia', label: 'Sépia' },
               { value: 'ministerial', label: 'Ministerial (azul-marinho)' },
               { value: 'institucional', label: 'Institucional (claro com menu azul)' },

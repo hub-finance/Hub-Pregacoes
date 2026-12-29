@@ -34,6 +34,21 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-29-temas-saem',
+    title: 'Menos temas',
+    items: [
+      { title: 'Clássico e Estudo saíram', text: 'A pedido, os temas Clássico (branco com vermelho) e Estudo (branco com azul-marinho e menu preto) saíram. Quem usava um deles passa ao Institucional, também claro. Troque em Configurações › Tema ou no ícone de sol no alto.' },
+      { title: 'Conheça o assistente', text: 'O cartão do assistente agora fica numa etiqueta pequena e só abre quando você toca.' },
+    ],
+    en: {
+      title: 'Fewer themes',
+      items: [
+        { title: 'Classic and Study removed', text: 'As requested, the Classic (white with red) and Study (white with navy and black menu) themes were removed. Anyone using one moves to Institutional, also light. Change it in Settings › Theme or with the sun icon at the top.' },
+        { title: 'Meet the assistant', text: 'The assistant card now sits in a small tag and only opens when you tap it.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-29-salvacao-perseveranca',
     title: 'Eleição e perseverança na sua linha',
     items: [
