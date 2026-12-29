@@ -25,7 +25,8 @@ export type AiTaskKind =
   | 'estrutura-de-estudo'
   | 'referencias-cruzadas'
   | 'exegese'
-  | 'exegese-capitulo';
+  | 'exegese-capitulo'
+  | 'exegese-livro';
 
 export interface AiRequest {
   task: AiTaskKind;
@@ -34,6 +35,8 @@ export interface AiRequest {
   passage?: string;
   topic?: string;
   locale?: string;
+  /** O livro inteiro, não uma passagem (Análise › Livro inteiro). */
+  bookScope?: { name: string; chapters: number };
 }
 
 export interface AiSegment {

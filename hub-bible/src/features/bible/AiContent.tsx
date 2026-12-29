@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { getAiProvider, type AiResponse, type AiTaskKind } from '../../core/ai/provider';
 import { parseReference } from '../../core/bible/reference';
 import { bookName } from '../../core/bible/canon';
-import { getChapter } from '../../core/bible/repository';
+import { getBookMeta, getChapter } from '../../core/bible/repository';
 import { findAnalysis, saveAnalysis } from '../../core/data/aiAnalyses';
 import { analysisText, analysisToDocument, combinedAnalysesDocument } from '../../core/ai/analysisExport';
 import type { AssistantDocument } from '../../core/ai/assistantDocument';
@@ -30,6 +30,14 @@ const TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
 
 const CHAPTER_TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
   { id: 'exegese-capitulo', label: 'Exegese do capítulo', icon: '📖' },
+  { id: 'contexto-historico', label: 'Contexto histórico', icon: '📜' },
+  { id: 'ligacoes', label: 'Ligações na Bíblia', icon: '🔗' },
+  { id: 'estrutura-de-estudo', label: 'Estrutura de estudo', icon: '📋' },
+];
+
+/** Livro inteiro: a mesma sequência do capítulo, sobre o livro (pedido do pregador). */
+const BOOK_TASKS: { id: AiTaskKind; label: string; icon: string }[] = [
+  { id: 'exegese-livro', label: 'Exegese do livro', icon: '🗺️' },
   { id: 'contexto-historico', label: 'Contexto histórico', icon: '📜' },
   { id: 'ligacoes', label: 'Ligações na Bíblia', icon: '🔗' },
   { id: 'estrutura-de-estudo', label: 'Estrutura de estudo', icon: '📋' },
@@ -143,7 +151,7 @@ function TakeStudy({ makeDoc, translation, onNavigate, heading = 'Levar este est
 }
 
 /** Ordem de leitura no estudo junto: contexto, exegese, ligações, ensino, perguntas, estrutura. */
-const COMBINE_ORDER: AiTaskKind[] = ['contexto-historico', 'exegese-capitulo', 'exegese', 'ligacoes', 'para-ensinar', 'perguntas-de-estudo', 'estrutura-de-estudo'];
+const COMBINE_ORDER: AiTaskKind[] = ['exegese-livro', 'contexto-historico', 'exegese-capitulo', 'exegese', 'ligacoes', 'para-ensinar', 'perguntas-de-estudo', 'estrutura-de-estudo'];
 
 /**
  * Junta as análises já salvas da passagem num estudo só, em HTML ou PDF
@@ -228,9 +236,20 @@ function DeepenInAssistant({ reference, onNavigate }: { reference: string; onNav
 }
 
 export function AiContent({
-  reference, passage, translation, onNavigate, chapterMode,
+  book, reference: passageRef, passage: passageText, translation, onNavigate, chapterMode,
 }: Props) {
-  const taskList = chapterMode ? CHAPTER_TASKS : TASKS;
+  // no modo capítulo dá para trocar para o livro inteiro; a análise do livro
+  // fica salva com o nome do livro, a mesma em qualquer capítulo dele
+  const [bookMode, setBookMode] = useState(false);
+  const [chapters, setChapters] = useState(0);
+  useEffect(() => {
+    if (!chapterMode) return;
+    getBookMeta(translation, book).then((m) => setChapters(m?.chapters ?? 0)).catch(() => {});
+  }, [chapterMode, translation, book]);
+  const inBook = !!chapterMode && bookMode;
+  const reference = inBook ? bookName(book) : passageRef;
+  const passage = inBook ? '' : passageText;
+  const taskList = inBook ? BOOK_TASKS : chapterMode ? CHAPTER_TASKS : TASKS;
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResponse | null>(null);
   const [error, setError] = useState('');
@@ -320,6 +339,7 @@ export function AiContent({
         translation,
         reference,
         passage,
+        bookScope: inBook ? { name: reference, chapters } : undefined,
       });
       if (!abortRef.current) {
         setResult(response);
@@ -333,7 +353,7 @@ export function AiContent({
     } finally {
       if (!abortRef.current) setLoading(false);
     }
-  }, [translation, reference, passage, loadCached]);
+  }, [translation, reference, passage, loadCached, inBook, chapters]);
 
   const handleBack = () => {
     abortRef.current = true;
@@ -489,12 +509,22 @@ export function AiContent({
 
   return (
     <div className="stack" style={{ padding: 'var(--sp-3)', gap: 'var(--sp-2)' }}>
+      {chapterMode && (
+        <div className="tabs ai-scope" role="group" aria-label={tr('Alcance da análise')}>
+          <button type="button" className={`tab${!bookMode ? ' active' : ''}`} aria-pressed={!bookMode} onClick={() => setBookMode(false)}>
+            {tr('Capítulo')}
+          </button>
+          <button type="button" className={`tab${bookMode ? ' active' : ''}`} aria-pressed={bookMode} onClick={() => setBookMode(true)}>
+            {tr('Livro inteiro')}
+          </button>
+        </div>
+      )}
       <p className="small dim" style={{ margin: 0 }}>
         {tr("Escolha uma análise para")} <strong>{reference}</strong>
       </p>
 
       <BookCard reference={reference} />
-      <BaseLine reference={reference} chapterMode={chapterMode} />
+      {!inBook && <BaseLine reference={reference} chapterMode={chapterMode} />}
 
       <div className="stack" style={{ gap: 'var(--sp-1)' }}>
         {taskList.map((task) => (

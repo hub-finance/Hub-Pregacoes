@@ -1678,3 +1678,11 @@
 /* A base doutrinária do pregador na aba Análise, sem IA */
 .base-line { padding: var(--sp-3); border-left: 3px solid var(--accent); }
 .base-line > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1); }
+
+/* apresentação do assistente: títulos pequenos e listas compactas */
+.assistant-intro { margin-bottom: var(--sp-3); }
+.assistant-intro-h { margin: var(--sp-2) 0 0; font-size: 0.95rem; color: var(--accent-strong); }
+.assistant-intro-list { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; line-height: 1.5; list-style: disc; }
+ol.assistant-intro-list { list-style: decimal; }
+.assistant-intro-list li { display: list-item; }
+.assistant-intro-list li::marker { color: var(--accent); font-weight: 600; }

@@ -6,6 +6,7 @@
  * outro lugar que não a API escolhida.
  */
 
+import { bookIntroMarkdown } from '../bible/bookIntros';
 import { findInHandouts, handoutsBlock } from '../data/handouts';
 import type { AiProvider, AiRequest, AiResponse, AiSegment, AiTaskKind } from './provider';
 import { AI_DISCLAIMER, validateReferences } from './provider';
@@ -206,6 +207,36 @@ Seção própria, SEPARADA da exegese acima: aqui é leitura doutrinária, não 
 ═══════════════════════════════════════════════
 - Liste as passagens paralelas e referências cruzadas mais importantes.
 - Para cada uma, explique a conexão temática ou textual.
+
+${EXEGESIS_RULES}`,
+
+  'exegese-livro': `Faça a exegese do LIVRO INTEIRO indicado, em forma de panorama COMPACTO: no máximo cerca de duas páginas. O pregador quer entender e ler bem o livro depressa — selecione o essencial, não reconte o livro.
+Use exatamente estas seções:
+
+## 1. Dados de orientação
+- Autor, destinatários, data (se for debatida, as principais posições e a mais sustentada), gênero e a ocasião: o problema ou a situação que o livro enfrenta. Uma linha cada.
+
+## 2. Visão geral
+- O propósito do autor em uma ou duas frases.
+- A estrutura em grandes divisões, com os capítulos de cada uma (ex.: "1–2 — ...").
+
+## 3. Para ler bem este livro
+- De 3 a 5 cuidados de leitura: o que o gênero pede, o que observar, o pano de fundo indispensável e os erros comuns de interpretação deste livro. Hermenêutica, não aplicação.
+
+## 4. Caminhada pelo livro
+- O argumento em sequência: uma linha por capítulo, mostrando como um leva ao outro. Em livro com mais de 30 capítulos, use blocos de capítulos em vez de um por um.
+
+## 5. Temas centrais
+- De 3 a 5 temas, cada um em uma linha com os versículos-chave.
+
+## 6. Palavras do original
+- De 3 a 5 termos-chave em hebraico, aramaico ou grego, com transliteração e sentido.
+
+## 7. Cristo e a Nova Aliança
+- Como o livro aponta para Cristo ou se cumpre nele, sem alegorizar; o que muda (ou não) na Nova Aliança.
+
+## 8. Ligações na Bíblia
+- Como o livro se liga ao Antigo e ao Novo Testamento, em poucos itens.
 
 ${EXEGESIS_RULES}`,
 
@@ -693,9 +724,43 @@ function buildPrompt(request: AiRequest, comparison?: string): string {
 
 function maxTokensForTask(task: AiTaskKind): number {
   if (task === 'exegese-capitulo') return 12288;
+  if (task === 'exegese-livro') return 8192;
   if (task === 'exegese') return 8192;
   if (task === 'ligacoes' || task === 'para-ensinar' || task === 'estrutura-de-estudo') return 3072;
   return 2048;
+}
+
+/**
+ * O livro inteiro (Análise › Livro inteiro, pedido do pregador): mesma
+ * sequência das análises do capítulo, mas sobre o livro. Não manda o texto do
+ * livro (seria enorme) nem os trechos de apostila de uma passagem; a ficha do
+ * livro vai junto como ponto de partida, e as referências são conferidas na
+ * Bíblia do aparelho como em toda análise.
+ */
+async function runBookScope(
+  request: AiRequest,
+  config: ReturnType<typeof loadAiConfig>,
+  providerId: Exclude<AiProviderId, 'none'>,
+  label: string,
+): Promise<AiResponse> {
+  const scope = request.bookScope!;
+  const parsed = parseReference(scope.name);
+  const card = parsed ? bookIntroMarkdown(parsed.book) : '';
+  const header = `ESCOPO: o LIVRO INTEIRO de ${scope.name} (${scope.chapters} capítulos), não uma passagem nem um capítulo. Trate o livro como um todo e seja COMPACTO: selecione o essencial, cerca de uma página (duas no máximo). Onde o pedido abaixo fala em "passagem", leia "o livro".`;
+  const task = request.task === 'exegese-livro' ? TASK_PROMPTS['exegese-livro'] : TASK_PROMPTS[request.task];
+  const userPrompt = `${header}\n\n${task}\n\nLivro: ${scope.name} (${scope.chapters} capítulos)${card ? `\n\nFicha do livro (do aparelho, para conferir):\n${card}` : ''}\n\nTradução em uso: ${request.translation}`;
+  const model = config.model || PROVIDER_DEFAULTS[providerId];
+  const swaps = activeSwaps();
+  const raw = simplifyWords(
+    await getApiCaller(providerId)(config.apiKey, model, `${SYSTEM_PROMPT}\n${vocabularyRule(swaps)}${languageRule()}`, [{ role: 'user', content: userPrompt }], Math.max(maxTokensForTask(request.task), 4096)),
+    swaps,
+  );
+  return {
+    segments: cleanResponse(raw),
+    suggestedReferences: await validateReferences(request.translation, extractReferences(raw)),
+    provider: label,
+    disclaimer: AI_DISCLAIMER,
+  };
 }
 
 function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvider {
@@ -714,6 +779,7 @@ function createChatProvider(providerId: Exclude<AiProviderId, 'none'>): AiProvid
       const config = loadAiConfig();
       if (!config.apiKey) throw new Error(t('Configure a chave de API nas Configurações.'));
 
+      if (request.bookScope) return runBookScope(request, config, providerId, this.label);
       let comparison = '';
       if ((request.task === 'exegese' || request.task === 'exegese-capitulo') && request.reference) {
         comparison = await buildTranslationComparison(
