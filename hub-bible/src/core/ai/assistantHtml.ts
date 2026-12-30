@@ -32,10 +32,9 @@ import type { Devotional, Sermon, Study } from '../db/types';
  * azul-marinho, tópicos em cartões brancos com a barra dourada (pedido do
  * dono, com as fotos do Início e do assistente como modelo). Tem cores
  * próprias: a escolha de cores não muda este formato.
- * analise: a folha da aula (menu, tópicos clicáveis, cronômetro) com a cara
- * da tela de análise da Bíblia — letra sem serifa, painel azul-claro com o
- * filete azul e títulos em azul (pedido do dono, com a foto da análise como
- * modelo; ele quis interativa como os outros HTMLs). Tem cores próprias.
+ * analise: a mesma folha da aula, sem mudar o desenho, só com a letra da
+ * tela de análise (sem serifa) e os dois azuis dela, escuro e claro (pedido
+ * do dono). Tem cores próprias.
  */
 export type HtmlFormat = 'topicos' | 'aula' | 'a4' | 'painel' | 'analise';
 /** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
@@ -436,14 +435,7 @@ const AULA_ANALISE = `<style>
 :root{--red:#1B4E88;--red2:#2361A6;--gray:#EEF2F8;--bg:#E9EEF5}
 body,body *:not(svg):not(path){font-family:'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif!important}
 .top{background:#17263D}.ib,.mq{background:#2A3D5C}.lab{color:#C9D4E5}#tmr.over .big{color:#9CC8F6}
-body{background:#fff}
-.sheet{line-height:1.7;color:#17263D;background:#EEF2F8;border-left:4px solid #2361A6;border-radius:14px;box-shadow:none}
-.sheet p{text-align:left;text-indent:0;hyphens:manual;margin:0 0 .8em}
-.cover h1{text-transform:none;color:#17263D;font-size:1.75em;line-height:1.25;margin-top:.5em;letter-spacing:0}
-.k{color:#55657D;letter-spacing:0;font-size:.85em}
-h2{font-weight:600;color:#1B4E88;letter-spacing:0;line-height:1.3}
-h3{color:#2361A6}
-.v:before{background:#2361A6}.mk.here{background:#E5EEFA;box-shadow:0 0 0 3px #2361A6}
+.v:before{background:#2361A6}.mk.here{background:#EEF2F8;box-shadow:0 0 0 3px #2361A6}
 .drawer a.cur,.x{background:#EEF2F8!important}
 </style>`;
 
