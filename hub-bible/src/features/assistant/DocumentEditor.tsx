@@ -280,10 +280,11 @@ export function DocumentEditor({
               { value: 'aula', label: t("Aula — folha de apostila (com tópicos e cronômetro)") },
               { value: 'a4', label: t("Apostila em página A4") },
               { value: 'painel', label: t("Estudo no estilo do app (azul-marinho e dourado)") },
+              { value: 'analise', label: t("Estudo como na tela de análise (azul-claro, letra sem serifa)") },
             ]}
           />
           {/* o estudo no estilo do app tem cores próprias */}
-          {htmlFormat !== 'painel' && (
+          {htmlFormat !== 'painel' && htmlFormat !== 'analise' && (
             <SelectInput
               label={t("Cores")}
               value={htmlPalette}

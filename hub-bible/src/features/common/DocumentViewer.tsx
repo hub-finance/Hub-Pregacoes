@@ -161,7 +161,7 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
   const [htmlBusy, setHtmlBusy] = useState(false);
   const [htmlError, setHtmlError] = useState('');
   const [htmlPalette, setHtmlPalette] = useState<'azul' | 'vermelho' | 'vinho' | 'escuro'>('azul');
-  const makeHtml = async (format: 'topicos' | 'aula' | 'a4' | 'painel') => {
+  const makeHtml = async (format: 'topicos' | 'aula' | 'a4' | 'painel' | 'analise') => {
     setHtmlBusy(true);
     setHtmlError('');
     try {
@@ -676,6 +676,9 @@ export function DocumentViewer({ attachment, dense, zoom: outerZoom, trim, onPag
           </button>
           <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('painel')}>
             {t("Estudo no estilo do app (azul-marinho e dourado)")}
+          </button>
+          <button className="btn" disabled={htmlBusy} onClick={() => makeHtml('analise')}>
+            {t("Estudo como na tela de análise (azul-claro, letra sem serifa)")}
           </button>
           {htmlError && <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>{htmlError}</p>}
         </div>
