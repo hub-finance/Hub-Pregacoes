@@ -1799,7 +1799,7 @@ input.study-section-title:focus {
 /* As barras flutuam, então o começo do capítulo precisa de espaço próprio:
    sem ele, o título e o número grande ficavam por baixo delas. */
 .app-shell.immersive .bible-content {
-  padding-top: calc(var(--topbar-h) + 60px);
+  padding-top: calc(var(--topbar-h) + 60px - var(--sp-4) - 12px);
 }
 
 @media (min-width: 900px) {

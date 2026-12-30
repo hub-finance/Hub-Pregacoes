@@ -39,6 +39,7 @@ const ENTRIES: WhatsNewEntry[] = [
     items: [
       { title: 'Clássico e Estudo saíram', text: 'A pedido, os temas Clássico (branco com vermelho) e Estudo (branco com azul-marinho e menu preto) saíram. Quem usava um deles passa ao Institucional, também claro. Troque em Configurações › Tema ou no ícone de sol no alto.' },
       { title: 'Conheça o assistente', text: 'O cartão do assistente agora fica numa etiqueta pequena e só abre quando você toca.' },
+      { title: 'Estudo com a cara da análise', text: 'Ao mandar uma análise para o Centro de Estudos, o formato novo "Estudo como na tela de análise" (já vem marcado) leva a mesma letra e o mesmo painel azul-claro da tela. Também aparece em "Gerar em HTML" no assistente.' },
       { title: 'Número do capítulo à vista', text: 'Na Bíblia, o título e o número grande do capítulo ficavam cobertos pela barra de cima. Agora começam logo abaixo dela, no celular e no tablet.' },
     ],
     en: {
@@ -46,6 +47,7 @@ const ENTRIES: WhatsNewEntry[] = [
       items: [
         { title: 'Classic and Study removed', text: 'As requested, the Classic (white with red) and Study (white with navy and black menu) themes were removed. Anyone using one moves to Institutional, also light. Change it in Settings › Theme or with the sun icon at the top.' },
         { title: 'Meet the assistant', text: 'The assistant card now sits in a small tag and only opens when you tap it.' },
+        { title: 'Study that looks like the analysis', text: 'When you send an analysis to the Study Center, the new format "Study like the analysis screen" (selected by default) keeps the same font and light-blue panel as the screen. It is also in "Generate HTML" in the assistant.' },
         { title: 'Chapter number in view', text: 'In the Bible, the chapter title and big number were covered by the top bar. Now they start right below it, on phone and tablet.' },
       ],
     },

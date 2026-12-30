@@ -79,7 +79,7 @@ function TakeStudy({ makeDoc, translation, onNavigate, heading = 'Levar este est
   const navigate = useNavigate();
   const { notify } = useToast();
   const { settings } = useSettings();
-  const [format, setFormat] = useState<'aula' | 'topicos' | 'a4' | 'painel'>('aula');
+  const [format, setFormat] = useState<'aula' | 'topicos' | 'a4' | 'painel' | 'analise'>('analise');
   const [palette, setPalette] = useState<'azul' | 'vermelho' | 'vinho' | 'escuro'>('azul');
   const [busy, setBusy] = useState<'' | 'estudos' | 'pdf'>('');
   const run = async (kind: 'estudos' | 'pdf') => {
@@ -118,10 +118,11 @@ function TakeStudy({ makeDoc, translation, onNavigate, heading = 'Levar este est
             { value: 'aula', label: 'Aula — folha de apostila' },
             { value: 'topicos', label: 'Mensagem por tópicos' },
             { value: 'a4', label: 'Apostila em página A4' },
+            { value: 'analise', label: 'Estudo como na tela de análise (azul-claro, letra sem serifa)' },
             { value: 'painel', label: 'Estudo no estilo do app (azul-marinho e dourado)' },
           ]}
         />
-        {format !== 'painel' && <SelectInput
+        {format !== 'painel' && format !== 'analise' && <SelectInput
           label={tr("Cores")}
           value={palette}
           onChange={(v) => setPalette(v as typeof palette)}

@@ -520,6 +520,7 @@ export const EN: Record<string, string> = {
   "Estrutura de estudo": "Study outline",
   "Estudo (preto, azul-marinho e cinza)": "Study (black, navy and gray)",
   "Estudo no estilo do app (azul-marinho e dourado)": "Study in the app's style (navy and gold)",
+  "Estudo como na tela de análise (azul-claro, letra sem serifa)": "Study like the analysis screen (light blue, sans-serif)",
   "Exegese": "Exegesis",
   "Família": "Family",
   "Fé": "Faith",
