@@ -434,10 +434,14 @@ AULA_COLORS.escuro = AULA_COLORS.azul;
 /** A folha da aula com a cara da tela de análise. */
 const AULA_ANALISE = `<style>
 :root{--red:#1B4E88;--red2:#2361A6;--gray:#EEF2F8;--bg:#E9EEF5}
-body,.sheet,h1,h2,h3,.top,.drawer{font-family:'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif!important}
+body,body *:not(svg):not(path){font-family:'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif!important}
 .top{background:#17263D}.ib,.mq{background:#2A3D5C}.lab{color:#C9D4E5}#tmr.over .big{color:#9CC8F6}
-.sheet{line-height:1.65;box-shadow:0 6px 24px rgba(23,38,61,.10)}
-h2{font-weight:600;color:#1B4E88;letter-spacing:0}
+body{background:#fff}
+.sheet{line-height:1.7;color:#17263D;background:#EEF2F8;border-left:4px solid #2361A6;border-radius:14px;box-shadow:none}
+.sheet p{text-align:left;text-indent:0;hyphens:manual;margin:0 0 .8em}
+.cover h1{text-transform:none;color:#17263D;font-size:1.75em;line-height:1.25;margin-top:.5em;letter-spacing:0}
+.k{color:#55657D;letter-spacing:0;font-size:.85em}
+h2{font-weight:600;color:#1B4E88;letter-spacing:0;line-height:1.3}
 h3{color:#2361A6}
 .v:before{background:#2361A6}.mk.here{background:#E5EEFA;box-shadow:0 0 0 3px #2361A6}
 .drawer a.cur,.x{background:#EEF2F8!important}
