@@ -32,9 +32,10 @@ import type { Devotional, Sermon, Study } from '../db/types';
  * azul-marinho, tópicos em cartões brancos com a barra dourada (pedido do
  * dono, com as fotos do Início e do assistente como modelo). Tem cores
  * próprias: a escolha de cores não muda este formato.
- * analise: a mesma cara da tela de análise da Bíblia — letra sem serifa,
- * painel azul-claro com o filete azul à esquerda e títulos em azul (pedido
- * do dono, com a foto da análise como modelo). Também tem cores próprias.
+ * analise: a folha da aula (menu, tópicos clicáveis, cronômetro) com a cara
+ * da tela de análise da Bíblia — letra sem serifa, painel azul-claro com o
+ * filete azul e títulos em azul (pedido do dono, com a foto da análise como
+ * modelo; ele quis interativa como os outros HTMLs). Tem cores próprias.
  */
 export type HtmlFormat = 'topicos' | 'aula' | 'a4' | 'painel' | 'analise';
 /** Azul-marinho e dourado (o padrão) ou vermelho e preto. */
@@ -406,61 +407,6 @@ ${body}
 `;
 }
 
-/* ───────────── Análise — como a tela de análise da Bíblia ───────────── */
-
-function analiseHtml(message: Message, origin: string): string {
-  const topics = message.topicos.map((t) =>
-    `<section>\n<h2>${t.etiqueta ? `<span class="kicker">${escapeHtml(t.etiqueta)}</span><span class="sep"> — </span>` : ''}${escapeHtml(t.titulo)}</h2>\n${t.blocos.map(blockHtml).join('\n')}\n</section>`);
-  const intro = message.abertura.length ? `<section>\n${message.abertura.map(blockHtml).join('\n')}\n</section>` : '';
-  return `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(message.titulo)}</title>
-${paletteMeta('azul')}
-<style>
-@page{size:A4;margin:16mm 14mm}
-*{box-sizing:border-box}
-html{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;color:#17263D;font:400 1.06rem/1.7 'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif}
-.folha{max-width:48rem;margin:0 auto;padding:28px 20px 56px}
-.origem{margin:0 0 4px;color:#55657D;font-size:1rem}
-h1{margin:0 0 18px;color:#17263D;font-size:1.7rem;line-height:1.25;font-weight:700}
-.painel{background:#EEF2F8;border-left:4px solid #2361A6;border-radius:14px;padding:20px 22px}
-section+section{margin-top:1.4em}
-h2{margin:0 0 .5em;color:#1B4E88;font-size:1.32rem;line-height:1.3;font-weight:600;break-after:avoid}
-h2 .kicker{display:block;margin-bottom:2px;color:#2361A6;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-h2 .sep{display:none}
-h3{margin:1em 0 .35em;color:#2361A6;font-size:1.1rem;font-weight:600;break-after:avoid}
-p{margin:0 0 .8em}
-section>:last-child{margin-bottom:0}
-strong,b{color:#17263D;font-weight:700}
-ul{margin:0 0 .9em;padding-left:1.3em}
-li{margin-bottom:.35em}
-li::marker{color:#2361A6}
-blockquote{margin:.8em 0 1em;padding:.7em 1em;background:#fff;border-left:3px solid #2361A6;border-radius:0 10px 10px 0;break-inside:avoid}
-blockquote p{margin:0;font-style:italic}
-cite{display:block;margin-top:.4em;font-style:normal;font-weight:700;font-size:.86em;color:#1B4E88}
-.destaque{margin:.8em 0;padding:.7em 1em;background:#E5EEFA;border-radius:10px}
-.refs{color:#1B4E88;font-weight:600}
-@media (max-width:600px){.folha{padding:18px 12px 40px}.painel{padding:16px 14px}}
-@media print{.folha{padding:0;max-width:none}}
-</style>
-</head>
-<body>
-<main class="folha">
-${origin ? `<p class="origem">${escapeHtml(origin)}</p>` : ''}<h1>${escapeHtml(message.titulo)}</h1>
-<div class="painel">
-${[intro, ...topics].filter(Boolean).join('\n')}
-</div>
-</main>
-<script type="application/json" id="mensagem">${scriptJson(message)}</script>
-</body>
-</html>
-`;
-}
-
 /* ───────────── Aula — folha de apostila (desenho do dono) ───────────── */
 
 /** Cores da folha: o modelo nasce em vinho e creme; as outras sobrepõem. */
@@ -484,6 +430,18 @@ const AULA_COLORS: Record<HtmlPalette, string> = {
 
 // no claro, a folha escura usa o azul e dourado
 AULA_COLORS.escuro = AULA_COLORS.azul;
+
+/** A folha da aula com a cara da tela de análise. */
+const AULA_ANALISE = `<style>
+:root{--red:#1B4E88;--red2:#2361A6;--gray:#EEF2F8;--bg:#E9EEF5}
+body,.sheet,h1,h2,h3,.top,.drawer{font-family:'Source Sans 3','Source Sans Pro',Calibri,'Segoe UI',Roboto,Arial,sans-serif!important}
+.top{background:#17263D}.ib,.mq{background:#2A3D5C}.lab{color:#C9D4E5}#tmr.over .big{color:#9CC8F6}
+.sheet{line-height:1.65;box-shadow:0 6px 24px rgba(23,38,61,.10)}
+h2{font-weight:600;color:#1B4E88;letter-spacing:0}
+h3{color:#2361A6}
+.v:before{background:#2361A6}.mk.here{background:#E5EEFA;box-shadow:0 0 0 3px #2361A6}
+.drawer a.cur,.x{background:#EEF2F8!important}
+</style>`;
 
 /** Texto com **negrito** no HTML da folha (o modelo insere como HTML). */
 const aulaRich = (text: string) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -511,7 +469,7 @@ function aulaBlocks(blocks: Block[]): AulaBlock[] {
 const slugOf = (title: string) =>
   `${title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'aula'}-${Date.now().toString(36)}`;
 
-function aulaHtml(message: Message, palette: HtmlPalette, origin: string): string {
+function aulaHtml(message: Message, palette: HtmlPalette, origin: string, look = ''): string {
   const dados = {
     slug: slugOf(message.titulo),
     titulo: message.titulo,
@@ -532,7 +490,7 @@ function aulaHtml(message: Message, palette: HtmlPalette, origin: string): strin
   return modeloAula
     .replace('__TITULO__', () => escapeHtml(message.titulo))
     .replace('__DADOS__', () => scriptJson(dados))
-    .replace('</head>', () => `${paletteMeta(palette)}${AULA_COLORS[palette]}\n</head>`);
+    .replace('</head>', () => `${paletteMeta(palette)}${look || AULA_COLORS[palette]}\n</head>`);
 }
 
 /**
@@ -542,7 +500,7 @@ function aulaHtml(message: Message, palette: HtmlPalette, origin: string): strin
 export function messageHtml(message: Message, format: HtmlFormat, palette: HtmlPalette = 'azul', origin = ''): string {
   if (format === 'aula') return aulaHtml(message, palette, origin);
   if (format === 'painel') return painelHtml(message, origin);
-  if (format === 'analise') return analiseHtml(message, origin);
+  if (format === 'analise') return aulaHtml(message, 'azul', origin, AULA_ANALISE);
   return format === 'a4' ? a4Html(message, palette) : topicsHtml(message, palette);
 }
 
