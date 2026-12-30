@@ -34,6 +34,21 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2026-12-30-palavras-simples',
+    title: 'IA com palavras mais simples',
+    items: [
+      { title: 'Palavra do dia a dia', text: 'A IA agora prefere palavras simples às difíceis: "leis sobre alimentos" em vez de "rituais dietéticos", por exemplo. Termos teológicos como justificação e aliança continuam, explicados na primeira vez.' },
+      { title: 'Folha da análise', text: 'Ao mandar uma análise para o Centro de Estudos, a folha é a mesma da aula — hora, cronômetro, menu e tópicos — com a letra e os azuis da tela de análise.' },
+    ],
+    en: {
+      title: 'AI with simpler words',
+      items: [
+        { title: 'Everyday words', text: 'AI now prefers simple words over difficult ones: "food laws" instead of "dietary rituals", for example. Theological terms like justification and covenant remain, explained the first time.' },
+        { title: 'Analysis sheet', text: 'When you send an analysis to the Study Center, the sheet is the same as the lesson one — clock, timer, menu and topics — with the font and blues of the analysis screen.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-29-temas-saem',
     title: 'Menos temas',
     items: [
