@@ -38,8 +38,10 @@ export default function PlanDetailPage() {
   }, [id]);
 
   const completed = useMemo(() => new Set(plan?.completedDays ?? []), [plan]);
-  // plano com datas (o da igreja): o dia de hoje; sem datas, o próximo não lido
-  const current = plan ? todayDay(plan) ?? nextPendingDay(plan) : 1;
+  // plano com datas (o da igreja): o dia de hoje enquanto não for lido; lido,
+  // passa ao próximo que falta, para o leitor poder adiantar a leitura
+  const todayN = plan ? todayDay(plan) : undefined;
+  const current = plan ? (todayN && !completed.has(todayN) ? todayN : nextPendingDay(plan)) : 1;
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center' });
@@ -94,6 +96,7 @@ export default function PlanDetailPage() {
           <>
             <div className="row">
               <span className="badge">{t("Dia")} {today.day}</span>
+              {todayN !== undefined && today.day > todayN && <span className="badge">{t("adiantado")}</span>}
               {today.date && <span className="small dim">{dateLabel(today.date)}</span>}
               <span className="spacer" />
               <span className="small dim">{sizeLabel(today)}</span>
@@ -104,7 +107,7 @@ export default function PlanDetailPage() {
                 {t("Ler agora")}
               </button>
               <button className="btn" onClick={() => mark(today.day)}>
-                {t("Marcar como lido")}
+                {completed.has(today.day) ? t("Reabrir o dia") : t("Marcar como lido")}
               </button>
             </div>
           </>
