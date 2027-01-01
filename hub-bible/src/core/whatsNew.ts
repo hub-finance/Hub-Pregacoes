@@ -35,14 +35,16 @@ export interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     id: '2026-12-30-palavras-simples',
-    title: 'IA com palavras mais simples',
+    title: 'Planos intercalados e palavras mais simples',
     items: [
+      { title: 'Planos intercalados', text: 'Dois planos novos em Menu › Plano de leitura: Bíblia em 1 ano e Bíblia em 6 meses, intercaladas. Cada dia traz três trilhas — Antigo Testamento, Novo Testamento e Salmos ou Provérbios —, em vez de um livro inteiro antes do outro. Os planos em ordem continuam.' },
       { title: 'Palavra do dia a dia', text: 'A IA agora prefere palavras simples às difíceis: "leis sobre alimentos" em vez de "rituais dietéticos", por exemplo. Termos teológicos como justificação e aliança continuam, explicados na primeira vez.' },
       { title: 'Folha da análise', text: 'Ao mandar uma análise para o Centro de Estudos, a folha é a mesma da aula — hora, cronômetro, menu e tópicos — com a letra e os azuis da tela de análise.' },
     ],
     en: {
-      title: 'AI with simpler words',
+      title: 'Interleaved plans and simpler words',
       items: [
+        { title: 'Interleaved plans', text: 'Two new plans in Menu › Reading plan: Bible in 1 year and Bible in 6 months, interleaved. Each day brings three tracks — Old Testament, New Testament and Psalms or Proverbs — instead of a whole book before the next. The in-order plans remain.' },
         { title: 'Everyday words', text: 'AI now prefers simple words over difficult ones: "food laws" instead of "dietary rituals", for example. Theological terms like justification and covenant remain, explained the first time.' },
         { title: 'Analysis sheet', text: 'When you send an analysis to the Study Center, the sheet is the same as the lesson one — clock, timer, menu and topics — with the font and blues of the analysis screen.' },
       ],

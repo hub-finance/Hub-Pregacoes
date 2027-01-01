@@ -110,7 +110,7 @@ export const TOPICS: Topic[] = [
     icon: 'calendar',
     title: 'Planos de leitura',
     steps: [
-      'Menu › Plano de leitura. Escolha um plano pronto — Bíblia em 1 ano, Novo Testamento em 90 dias, Evangelhos em 30 dias, Salmos e Provérbios, Antigo Testamento em 180 dias — ou monte um plano personalizado, com os livros e a duração que você quiser.',
+      'Menu › Plano de leitura. Escolha um plano pronto — Bíblia em 1 ano (em ordem ou intercalada), Bíblia em 6 meses intercalada, Novo Testamento em 90 dias, Evangelhos em 30 dias, Salmos e Provérbios, Antigo Testamento em 180 dias — ou monte um plano personalizado, com os livros e a duração que você quiser.',
       'Cada dia mostra os capítulos: "Ler agora" abre a Bíblia no ponto certo e "Marcar como lido" registra o progresso. O cronograma mostra os dias feitos e os que faltam.',
       '"Gerar arquivo do plano" cria o cronograma para imprimir ou mandar a alguém.',
       { to: '/planos', label: 'Abrir os planos', text: 'Você pode ter mais de um plano em andamento.' },
