@@ -61,6 +61,38 @@ const simple = (books: string[]) => (meta: BookMeta[], days = 365) =>
   distribute(chapterList(meta, books), days);
 
 const NT_BOOKS = CANON.filter((b) => b.testament === 'NT').map((b) => b.osis);
+const OT_BOOKS = CANON.filter((b) => b.testament === 'AT').map((b) => b.osis);
+const WISDOM = ['PSA', 'PRO'];
+const OT_NO_WISDOM = OT_BOOKS.filter((b) => !WISDOM.includes(b));
+
+/**
+ * Leitura intercalada em três trilhas (pedido do pregador: ler só em ordem
+ * fica maçante). Cada dia traz um trecho do Antigo Testamento, um do Novo e
+ * um de Salmos ou Provérbios, cada trilha andando no seu ritmo até o fim.
+ * Calculado da estrutura da tradução, não copiado de tabela pronta.
+ * `wisdomRounds`: quantas vezes Salmos e Provérbios são lidos no período.
+ */
+/** Espalha a trilha pelo período todo, na proporção: num dia pode não cair
+ *  capítulo dela, mas ela só termina no último dia. */
+function spread(list: ChapterRef[], days: number): PlanDay[] {
+  return Array.from({ length: days }, (_, i) => ({
+    day: i + 1,
+    ranges: toRanges(list.slice(Math.round((i * list.length) / days), Math.round(((i + 1) * list.length) / days))),
+  }));
+}
+
+const threeTracks = (wisdomRounds: number) => (meta: BookMeta[], days = 365): PlanDay[] => {
+  const wisdom = chapterList(meta, WISDOM);
+  const tracks = [
+    spread(chapterList(meta, OT_NO_WISDOM), days),
+    spread(chapterList(meta, NT_BOOKS), days),
+    spread(Array.from({ length: wisdomRounds }, () => wisdom).flat(), days),
+  ];
+  return Array.from({ length: days }, (_, i) => ({
+    day: i + 1,
+    ranges: tracks.flatMap((t) => t[i]?.ranges ?? []),
+  }));
+};
 const GOSPELS = ['MAT', 'MRK', 'LUK', 'JHN'];
 
 export const PLAN_TEMPLATES: PlanTemplate[] = [
@@ -71,6 +103,22 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     days: 365,
     books: [],
     build: simple([]),
+  },
+  {
+    id: 'biblia-1-ano-intercalada',
+    name: 'Bíblia em 1 ano — intercalada',
+    description: 'Três trilhas por dia: Antigo Testamento, Novo Testamento e Salmos ou Provérbios (lidos duas vezes no ano). Cerca de 4 capítulos por dia.',
+    days: 365,
+    books: [],
+    build: threeTracks(2),
+  },
+  {
+    id: 'biblia-6-meses-intercalada',
+    name: 'Bíblia em 6 meses — intercalada',
+    description: 'A Bíblia toda em 180 dias, em três trilhas por dia: Antigo Testamento, Novo Testamento e Salmos ou Provérbios. Cerca de 7 capítulos por dia.',
+    days: 180,
+    books: [],
+    build: threeTracks(1),
   },
   {
     id: 'nt-90-dias',

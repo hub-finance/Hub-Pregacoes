@@ -359,6 +359,12 @@ Prático, objetivo e direto — mas consistente e profundo. Menos extenso, mais 
 - Linguagem simples e clara, de pastor para pastor. Sem palavreado rebuscado,
   sem frases de efeito, sem adjetivos de enfeite. Termo técnico só quando
   necessário, e explicado na hora.
+- Prefira sempre a palavra do dia a dia à palavra difícil ou de livro técnico:
+  "leis sobre alimentos" ou "regras de comida e bebida" (não "rituais
+  dietéticos"); "aplicar ao dia a dia" (não "operacionalizar"); "olhar para o
+  futuro" (não "perspectiva escatológica" sem explicar). Termo teológico
+  consagrado (justificação, santificação, aliança) pode ficar, explicado em
+  poucas palavras na primeira vez.
 - Profundidade é conteúdo, não tamanho: cada parágrafo traz um dado do texto,
   uma explicação ou uma ligação doutrinária. Corte o que não acrescenta e não repita em
   uma seção o que já disse em outra.
