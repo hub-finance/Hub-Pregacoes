@@ -1170,6 +1170,8 @@ export const EN: Record<string, string> = {
   "Bíblia em 6 meses — intercalada": "Bible in 6 months — interleaved",
   "A Bíblia toda em 180 dias, em três trilhas por dia: a história do Antigo Testamento, o Novo Testamento e os poéticos e profetas. Cerca de 7 capítulos por dia.": "The whole Bible in 180 days, in three tracks a day: the Old Testament history, the New Testament and the poets and prophets. About 7 chapters a day.",
   "leitura(s)": "reading(s)",
+  "Reabrir o dia": "Reopen the day",
+  "adiantado": "ahead",
   "Plano importado de um arquivo. Fica só neste aparelho.": "Plan imported from a file. It stays on this device only.",
   "Plano importado.": "Plan imported.",
   "Não encontrei leituras neste arquivo. Cada dia precisa estar numa linha, com as leituras separadas por \"•\" ou \";\".": "I found no readings in this file. Each day must be on its own line, with the readings separated by \"•\" or \";\".",
