@@ -99,6 +99,7 @@ export const TOPICS_EN: Topic[] = [
     title: 'Reading plans',
     steps: [
       'Menu › Reading Plan. Choose a ready plan — Bible in 1 year (in order or interleaved), Bible in 6 months interleaved, New Testament in 90 days, Gospels in 30 days, Psalms and Proverbs, Old Testament in 180 days — or build a custom plan with the books and length you want.',
+      'Your church\'s plan: under "Your church\'s plan", tap "Import plan (PDF or text)" and choose the file. Each line with readings becomes a day, with verse passages and the date when the plan has one. The plan stays on your device only.',
       'Each day shows the chapters: "Read now" opens the Bible at the right place and "Mark as read" records your progress. The schedule shows the days done and the days left.',
       '"Generate plan file" creates the schedule to print or send to someone.',
       { to: '/planos', label: 'Open the plans', text: 'You can have more than one plan going.' },

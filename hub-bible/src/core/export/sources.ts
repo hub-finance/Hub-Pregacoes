@@ -2,7 +2,7 @@ import { db } from '../db/db';
 import { escapeHtml } from '../backup';
 import { blocksFromSermon, mainScriptureOf, newBlock } from '../data/sermonContent';
 import { sectionsOf, sectionTitle } from '../data/studySections';
-import { bookName } from '../bible/canon';
+import { dayReadings } from '../plans/templates';
 import type {
   Devotional,
   ExportSource,
@@ -162,9 +162,6 @@ export function libraryBlocks(doc: LibraryDoc): SermonBlock[] {
   return blocks;
 }
 
-const rangeLabel = ([book, from, to]: [string, number, number]) =>
-  from === to ? `${bookName(book)} ${from}` : `${bookName(book)} ${from}-${to}`;
-
 /**
  * O plano de leitura como documento: a descrição do plano e, semana a semana,
  * uma tabela com o dia, a leitura e se já foi lida. Tudo vem do próprio plano.
@@ -176,7 +173,7 @@ export function planBlocks(plan: ReadingPlan): SermonBlock[] {
   for (let start = 0; start < plan.days.length; start += 7) {
     const week = plan.days.slice(start, start + 7);
     blocks.push(newBlock('section', escapeHtml(`Semana ${start / 7 + 1} — dias ${week[0].day} a ${week[week.length - 1].day}`)));
-    const rows = week.map((d) => `| ${d.day} | ${escapeHtml(d.ranges.map(rangeLabel).join(' · '))} | ${done.has(d.day) ? '✓' : '☐'} |`);
+    const rows = week.map((d) => `| ${d.day} | ${escapeHtml(dayReadings(d).join(' · '))} | ${done.has(d.day) ? '✓' : '☐'} |`);
     blocks.push(newBlock('text', ['| Dia | Leitura | Lido |', '|---|---|---|', ...rows].join('<br>')));
   }
   return blocks;

@@ -34,6 +34,23 @@ export interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    id: '2027-01-01-plano-igreja',
+    title: 'Plano da sua igreja',
+    items: [
+      { title: 'Importe o plano da igreja', text: 'Em Menu › Plano de leitura › Plano da sua igreja, toque em "Importar plano (PDF ou texto)" e escolha o arquivo. Cada dia vira uma leitura para marcar, com os trechos por versículo (Lucas 5:27-39) e a data de cada dia. O plano fica só no seu aparelho.' },
+      { title: 'Hoje no plano', text: 'Num plano com datas, a leitura em destaque é a do dia de hoje, para você ler junto com a igreja.' },
+      { title: 'Intercalados com os profetas', text: 'Os planos intercalados de 1 ano e de 6 meses agora trazem, por dia, a história do Antigo Testamento, o Novo Testamento e os Salmos, sábios e profetas. Vale para planos começados a partir de agora; os já começados continuam como estão.' },
+    ],
+    en: {
+      title: "Your church's plan",
+      items: [
+        { title: "Import your church's plan", text: 'In Menu › Reading plan › Your church\'s plan, tap "Import plan (PDF or text)" and choose the file. Each day becomes a reading to mark, with verse passages (Luke 5:27-39) and the date of each day. The plan stays on your device only.' },
+        { title: 'Today in the plan', text: "In a plan with dates, the highlighted reading is today's, so you read along with your church." },
+        { title: 'Interleaved with the prophets', text: 'The 1-year and 6-month interleaved plans now bring, each day, the Old Testament history, the New Testament and the Psalms, wisdom books and prophets. This applies to plans started from now on; plans already started stay as they are.' },
+      ],
+    },
+  },
+  {
     id: '2026-12-30-palavras-simples',
     title: 'Planos intercalados e palavras mais simples',
     items: [

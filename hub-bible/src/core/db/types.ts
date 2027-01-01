@@ -263,6 +263,14 @@ export interface PlanDay {
   day: number;
   /** Lista de intervalos: [livro OSIS, capítulo inicial, capítulo final]. */
   ranges: Array<[string, number, number]>;
+  /**
+   * Leituras com versículo (planos importados): [livro, cap. inicial, vers.
+   * inicial, cap. final, vers. final]; versículo 0 = capítulo inteiro.
+   * Quando existe, é o que se mostra; `ranges` continua valendo para contar.
+   */
+  passages?: Array<[string, number, number, number, number]>;
+  /** Data do dia (AAAA-MM-DD), em planos presos ao calendário. */
+  date?: string;
 }
 
 export interface ReadingPlan {
