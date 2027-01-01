@@ -1,5 +1,5 @@
 import { db, now, uid } from '../db/db';
-import { LOCAL_USER, type BookMeta, type ReadingPlan } from '../db/types';
+import { LOCAL_USER, type BookMeta, type PlanDay, type ReadingPlan } from '../db/types';
 import { buildCustomPlan, getTemplate, type PlanTemplate } from '../plans/templates';
 
 /** Planos de leitura do usuário — criação, progresso e histórico. */
@@ -40,6 +40,32 @@ export async function startPlan(
   await db.plans.put(plan);
   return plan;
 }
+
+/** Plano vindo de um arquivo (PDF, texto): fica só no aparelho do usuário. */
+export async function importPlan(name: string, days: PlanDay[], description = ''): Promise<ReadingPlan> {
+  const timestamp = now();
+  const plan: ReadingPlan = {
+    id: uid('plan_'),
+    userId: LOCAL_USER,
+    templateId: 'importado',
+    name: name.trim() || 'Plano importado',
+    description,
+    totalDays: days.length,
+    days,
+    completedDays: [],
+    startedAt: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+  await db.plans.put(plan);
+  return plan;
+}
+
+/** Em plano com datas, o dia marcado para hoje (se houver). */
+export const todayDay = (plan: ReadingPlan, today = new Date()): number | undefined => {
+  const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  return plan.days.find((d) => d.date === key)?.day;
+};
 
 export async function toggleDay(planId: string, day: number): Promise<ReadingPlan | undefined> {
   const plan = await db.plans.get(planId);

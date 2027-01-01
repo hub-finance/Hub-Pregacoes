@@ -3,19 +3,22 @@ import { Icon } from '../../components/Icon';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ProgressBar, Spinner } from '../../components/ui';
 import { useToast } from '../../components/Toast';
-import { bookName } from '../../core/bible/canon';
-import { getPlan, nextPendingDay, planProgress, toggleDay } from '../../core/data/plans';
-import { dayChapterCount } from '../../core/plans/templates';
+import { getPlan, nextPendingDay, planProgress, todayDay, toggleDay } from '../../core/data/plans';
+import { dayChapterCount, dayReadings } from '../../core/plans/templates';
+import { locale } from '../../core/i18n';
 import type { PlanDay, ReadingPlan } from '../../core/db/types';
 import { exportLink } from '../common/EditorShell';
 import { t } from '../../core/i18n';
 
-const rangeLabel = (range: [string, number, number]) =>
-  range[1] === range[2]
-    ? `${bookName(range[0])} ${range[1]}`
-    : `${bookName(range[0])} ${range[1]}-${range[2]}`;
+export const dayLabel = (day: PlanDay) => dayReadings(day).join(' · ');
 
-export const dayLabel = (day: PlanDay) => day.ranges.map(rangeLabel).join(' · ');
+/** "sex, 1 de jan." — a data do dia, em planos presos ao calendário. */
+const dateLabel = (iso?: string) =>
+  iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+
+/** "3 leituras" em plano com trechos; "4 capítulo(s)" nos demais. */
+const sizeLabel = (day: PlanDay) =>
+  day.passages?.length ? `${day.passages.length} ${t('leitura(s)')}` : `${dayChapterCount(day)} ${t('capítulo(s)')}`;
 
 /** Detalhe do plano: leitura do dia, progresso e histórico. */
 export default function PlanDetailPage() {
@@ -35,7 +38,8 @@ export default function PlanDetailPage() {
   }, [id]);
 
   const completed = useMemo(() => new Set(plan?.completedDays ?? []), [plan]);
-  const current = plan ? nextPendingDay(plan) : 1;
+  // plano com datas (o da igreja): o dia de hoje; sem datas, o próximo não lido
+  const current = plan ? todayDay(plan) ?? nextPendingDay(plan) : 1;
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center' });
@@ -62,6 +66,8 @@ export default function PlanDetailPage() {
   };
 
   const openDay = (day: PlanDay) => {
+    const verse = day.passages?.[0];
+    if (verse) return navigate(`/biblia/${verse[0]}/${verse[1]}${verse[2] ? `?v=${verse[2]}` : ''}`);
     const first = day.ranges[0];
     if (first) navigate(`/biblia/${first[0]}/${first[1]}`);
   };
@@ -88,8 +94,9 @@ export default function PlanDetailPage() {
           <>
             <div className="row">
               <span className="badge">{t("Dia")} {today.day}</span>
+              {today.date && <span className="small dim">{dateLabel(today.date)}</span>}
               <span className="spacer" />
-              <span className="small dim">{dayChapterCount(today)} {t("capítulo(s)")}</span>
+              <span className="small dim">{sizeLabel(today)}</span>
             </div>
             <p className="card-title">{dayLabel(today)}</p>
             <div className="row row-wrap">
@@ -135,7 +142,7 @@ export default function PlanDetailPage() {
                     {dayLabel(day)}
                   </span>
                   <span className="list-meta">
-                    {t("Dia")} {day.day} · {dayChapterCount(day)} {t("capítulo(s)")}
+                    {t("Dia")} {day.day}{day.date ? ` · ${dateLabel(day.date)}` : ''} · {sizeLabel(day)}
                   </span>
                 </button>
               </li>

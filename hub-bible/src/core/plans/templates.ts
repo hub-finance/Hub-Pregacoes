@@ -1,5 +1,5 @@
 import type { BookMeta, PlanDay } from '../db/types';
-import { CANON } from '../bible/canon';
+import { CANON, bookName } from '../bible/canon';
 
 /**
  * Geração de planos de leitura.
@@ -20,11 +20,13 @@ export interface PlanTemplate {
 
 type ChapterRef = [string, number];
 
-const chapterList = (meta: BookMeta[], books: string[]): ChapterRef[] => {
+/** `keepOrder`: segue a ordem dada em `books`, em vez da ordem da Bíblia. */
+const chapterList = (meta: BookMeta[], books: string[], keepOrder = false): ChapterRef[] => {
   const wanted = books.length ? books : CANON.map((b) => b.osis);
   const order = new Map(CANON.map((b, i) => [b.osis, i]));
   const list: ChapterRef[] = [];
-  for (const osis of [...wanted].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))) {
+  const sorted = keepOrder ? wanted : [...wanted].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+  for (const osis of sorted) {
     const info = meta.find((m) => m.osis === osis);
     if (!info) continue;
     for (let c = 1; c <= info.chapters; c++) list.push([osis, c]);
@@ -62,15 +64,19 @@ const simple = (books: string[]) => (meta: BookMeta[], days = 365) =>
 
 const NT_BOOKS = CANON.filter((b) => b.testament === 'NT').map((b) => b.osis);
 const OT_BOOKS = CANON.filter((b) => b.testament === 'AT').map((b) => b.osis);
-const WISDOM = ['PSA', 'PRO'];
-const OT_NO_WISDOM = OT_BOOKS.filter((b) => !WISDOM.includes(b));
+// Antigo Testamento em duas trilhas: a história (Gênesis a Ester) e os
+// poéticos com os profetas (Jó a Malaquias), para a voz dos profetas correr
+// junto com a história em vez de ficar toda para o fim do ano.
+const OT_HISTORY = OT_BOOKS.slice(0, OT_BOOKS.indexOf('JOB'));
+// Começa pelos Salmos, que abrem o ano em oração; depois os sábios e Jó,
+// e os profetas na ordem da Bíblia.
+const OT_POETS_PROPHETS = ['PSA', 'PRO', 'ECC', 'SNG', 'JOB', ...OT_BOOKS.slice(OT_BOOKS.indexOf('ISA'))];
 
 /**
  * Leitura intercalada em três trilhas (pedido do pregador: ler só em ordem
- * fica maçante). Cada dia traz um trecho do Antigo Testamento, um do Novo e
- * um de Salmos ou Provérbios, cada trilha andando no seu ritmo até o fim.
+ * fica maçante). Cada dia traz a história do Antigo Testamento, o Novo
+ * Testamento e os poéticos e profetas, cada trilha no seu ritmo até o fim.
  * Calculado da estrutura da tradução, não copiado de tabela pronta.
- * `wisdomRounds`: quantas vezes Salmos e Provérbios são lidos no período.
  */
 /** Espalha a trilha pelo período todo, na proporção: num dia pode não cair
  *  capítulo dela, mas ela só termina no último dia. */
@@ -81,12 +87,11 @@ function spread(list: ChapterRef[], days: number): PlanDay[] {
   }));
 }
 
-const threeTracks = (wisdomRounds: number) => (meta: BookMeta[], days = 365): PlanDay[] => {
-  const wisdom = chapterList(meta, WISDOM);
+const threeTracks = (meta: BookMeta[], days = 365): PlanDay[] => {
   const tracks = [
-    spread(chapterList(meta, OT_NO_WISDOM), days),
+    spread(chapterList(meta, OT_HISTORY), days),
     spread(chapterList(meta, NT_BOOKS), days),
-    spread(Array.from({ length: wisdomRounds }, () => wisdom).flat(), days),
+    spread(chapterList(meta, OT_POETS_PROPHETS, true), days),
   ];
   return Array.from({ length: days }, (_, i) => ({
     day: i + 1,
@@ -107,18 +112,18 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
     id: 'biblia-1-ano-intercalada',
     name: 'Bíblia em 1 ano — intercalada',
-    description: 'Três trilhas por dia: Antigo Testamento, Novo Testamento e Salmos ou Provérbios (lidos duas vezes no ano). Cerca de 4 capítulos por dia.',
+    description: 'Três trilhas por dia: a história do Antigo Testamento (Gênesis a Ester), o Novo Testamento e os poéticos e profetas (Salmos a Malaquias). Cerca de 3 capítulos por dia.',
     days: 365,
     books: [],
-    build: threeTracks(2),
+    build: threeTracks,
   },
   {
     id: 'biblia-6-meses-intercalada',
     name: 'Bíblia em 6 meses — intercalada',
-    description: 'A Bíblia toda em 180 dias, em três trilhas por dia: Antigo Testamento, Novo Testamento e Salmos ou Provérbios. Cerca de 7 capítulos por dia.',
+    description: 'A Bíblia toda em 180 dias, em três trilhas por dia: a história do Antigo Testamento, o Novo Testamento e os poéticos e profetas. Cerca de 7 capítulos por dia.',
     days: 180,
     books: [],
-    build: threeTracks(1),
+    build: threeTracks,
   },
   {
     id: 'nt-90-dias',
@@ -179,6 +184,20 @@ export function buildCustomPlan(meta: BookMeta[], books: string[], days: number)
 }
 
 export const getTemplate = (id: string) => PLAN_TEMPLATES.find((t) => t.id === id);
+
+/** "Lucas 5:27-39", "Êxodo 6:28-8:32", "Gênesis 1-2", "Obadias 1". */
+export function passageLabel([book, c1, v1, c2, v2]: [string, number, number, number, number]): string {
+  const name = bookName(book);
+  if (!v1) return c1 === c2 ? `${name} ${c1}` : `${name} ${c1}-${c2}`;
+  if (c1 === c2) return v2 && v2 !== v1 ? `${name} ${c1}:${v1}-${v2}` : `${name} ${c1}:${v1}`;
+  return `${name} ${c1}:${v1}-${c2}:${v2 || ''}`.replace(/:$/, '');
+}
+
+/** As leituras do dia, já escritas. */
+export const dayReadings = (day: PlanDay): string[] =>
+  day.passages?.length
+    ? day.passages.map(passageLabel)
+    : day.ranges.map(([b, f, to]) => (f === to ? `${bookName(b)} ${f}` : `${bookName(b)} ${f}-${to}`));
 
 /** Total de capítulos de um dia. */
 export const dayChapterCount = (day: PlanDay): number =>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -9,10 +9,12 @@ import { useAsync } from '../../hooks';
 import { useSettings } from '../../core/settings/SettingsContext';
 import { getMeta } from '../../core/bible/repository';
 import { PLAN_TEMPLATES, type PlanTemplate } from '../../core/plans/templates';
-import { listPlans, nextPendingDay, planProgress, removePlan, startPlan } from '../../core/data/plans';
+import { importPlan, listPlans, nextPendingDay, planProgress, removePlan, startPlan } from '../../core/data/plans';
+import { parsePlanText, type ImportedPlan } from '../../core/plans/importPlan';
+import { dayReadings } from '../../core/plans/templates';
 import type { ReadingPlan } from '../../core/db/types';
 import { bookName } from '../../core/bible/canon';
-import { t } from '../../core/i18n';
+import { locale, t } from '../../core/i18n';
 
 /** Planos de leitura — seção 16 da especificação. */
 export default function PlansPage() {
@@ -27,6 +29,47 @@ export default function PlansPage() {
   const [selectedBooks, setSelectedBooks] = useState<string[]>([]);
 
   const books = meta.data?.books ?? [];
+
+  // importar o plano da igreja (PDF ou texto): fica só neste aparelho
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [imported, setImported] = useState<{ text: string; name: string; year: string; result: ImportedPlan } | null>(null);
+  const [reading, setReading] = useState(false);
+
+  const readFile = async (file: File) => {
+    setReading(true);
+    try {
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      const text = isPdf
+        ? await (await import('../../core/data/materialImport')).pdfToText(await file.arrayBuffer())
+        : await file.text();
+      const year = String(new Date().getFullYear());
+      const result = parsePlanText(text, books, Number(year));
+      if (!result.days.length) {
+        notify(t('Não encontrei leituras neste arquivo. Cada dia precisa estar numa linha, com as leituras separadas por "•" ou ";".'));
+        return;
+      }
+      const name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+pdf$/i, '').replace(/^[0-9a-f]{6,}\s+/i, '').trim();
+      setImported({ text, name, year, result });
+    } catch {
+      notify(t('Não foi possível ler este arquivo.'));
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const changeYear = (year: string) => {
+    if (!imported) return;
+    const y = Number(year);
+    setImported({ ...imported, year, result: y > 1900 ? parsePlanText(imported.text, books, y) : imported.result });
+  };
+
+  const confirmImport = async () => {
+    if (!imported) return;
+    const plan = await importPlan(imported.name, imported.result.days, t('Plano importado de um arquivo. Fica só neste aparelho.'));
+    setImported(null);
+    notify(t('Plano importado.'));
+    navigate(`/planos/${plan.id}`);
+  };
   const isCustom = creating?.id === 'personalizado';
 
   const preview = useMemo(() => {
@@ -132,6 +175,34 @@ export default function PlansPage() {
         </div>
       </section>
 
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">{t("Plano da sua igreja")}</h2>
+        </div>
+        <article className="card stack">
+          <p className="small muted">
+            {t("Tem o plano de leitura da sua igreja em PDF ou texto? Importe o arquivo: cada dia vira uma leitura para marcar, com a data quando o plano tiver. O plano fica só neste aparelho.")}
+          </p>
+          <div className="row">
+            <button className="btn btn-sm btn-primary" onClick={() => fileRef.current?.click()} disabled={reading || !books.length}>
+              <Icon name="upload" size={16} />
+              {reading ? t("Lendo o arquivo…") : t("Importar plano (PDF ou texto)")}
+            </button>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/pdf,.pdf,text/plain,.txt"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void readFile(file);
+            }}
+          />
+        </article>
+      </section>
+
       {!(plans ?? []).length && (
         <EmptyState
           icon="calendar"
@@ -139,6 +210,52 @@ export default function PlansPage() {
           description={t("Escolha um dos planos acima e acompanhe seu progresso dia a dia.")}
         />
       )}
+
+      <Sheet
+        open={!!imported}
+        title={t("Importar plano")}
+        onClose={() => setImported(null)}
+        size="lg"
+        footer={
+          <>
+            <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setImported(null)}>
+              {t("Cancelar")}
+            </button>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={confirmImport}>
+              {t("Importar plano")}
+            </button>
+          </>
+        }
+      >
+        {imported && (
+          <>
+            <TextInput label={t("Nome do plano")} value={imported.name} onChange={(name) => setImported({ ...imported, name })} />
+            {imported.result.days[0]?.date && (
+              <TextInput label={t("Ano das datas")} value={imported.year} onChange={changeYear} inputMode="numeric" />
+            )}
+            <div className="notice notice-accent">
+              <Icon name="calendar" size={20} style={{ flex: 'none' }} />
+              <span>
+                {t('{n} dias de leitura encontrados.', { n: imported.result.days.length })}
+                {imported.result.skipped.length > 0 && ` ${t('{n} linha(s) não entendida(s) ficaram de fora.', { n: imported.result.skipped.length })}`}
+              </span>
+            </div>
+            <ul className="list">
+              {imported.result.days.slice(0, 3).map((d) => (
+                <li key={d.day} className="list-item">
+                  <span className="list-body">
+                    <span className="list-title">{dayReadings(d).join(' · ')}</span>
+                    <span className="list-meta">{t("Dia")} {d.day}{d.date ? ` · ${new Date(`${d.date}T12:00:00`).toLocaleDateString(locale())}` : ''}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {imported.result.skipped.length > 0 && (
+              <p className="small dim">{t("Não entendi:")} {imported.result.skipped.slice(0, 3).join(' / ')}</p>
+            )}
+          </>
+        )}
+      </Sheet>
 
       <Sheet
         open={!!creating}
